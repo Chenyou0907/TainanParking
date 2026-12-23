@@ -29,6 +29,8 @@ public partial class MainWindow : Window
     public MainWindow(string dataFolder)
     {
         InitializeComponent();
+        Title += "  " + Releases.Tag;
+        VersionText.Text = "臺南智慧停車系統  " + Releases.Tag;
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
         Height = Math.Min(Height,SystemParameters.WorkArea.Height);
         Loaded += async (_,_) => {

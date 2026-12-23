@@ -392,6 +392,19 @@
    <Border Grid.Row="2" Name="Settings" Style="{StaticResource Panel}" Padding="26" Visibility="Collapsed">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
      <StackPanel>
+      <Border Background="{DynamicResource Alternate}" CornerRadius="10" Padding="16,12" Margin="0,0,0,20">
+       <DockPanel>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+         <Button Name="CheckVersion" Click="CheckUpdates" Style="{StaticResource Primary}" Content="檢查更新"/>
+         <Button Content="歷代版本與下載" Click="VersionHistory"/>
+        </StackPanel>
+        <StackPanel>
+         <TextBlock Name="VersionText" FontSize="17" FontWeight="Bold"/>
+         <TextBlock Name="UpdateStatus" Style="{StaticResource Description}" Margin="0,4,8,0"
+          Text="按「檢查更新」查詢 GitHub 正式版。下載和安裝由你決定。"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
       <TextBlock Text="顯示與更新" Style="{StaticResource Heading}"/>
       <WrapPanel Margin="0,16,0,10">
        <Button Click="ToggleTheme" Content="切換深淺色" Margin="0,0,24,0"/>

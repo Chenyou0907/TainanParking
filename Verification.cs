@@ -14,6 +14,10 @@ internal static class Verification
             Console.WriteLine($"PASS {++passed} {label}");
         }
 
+        Check(Releases.ParseTag(Releases.Tag)==Releases.Current &&
+            Releases.ParseTag("v1.10.0")>Releases.ParseTag("v1.9.9"),"正式版辨識與數字排序");
+        Check(Releases.ParseTag("v1.3.0-beta")==null && Releases.ParseTag("v1.3")==null &&
+            Releases.ParseTag("latest")==null,"排除預覽版與無效標籤");
         var camera=new MapCamera();
         var center=new System.Windows.Point(7000000,3600000);
         var offset=new System.Windows.Vector(101,-63);

@@ -1,0 +1,48 @@
+# 版本沿革
+
+[最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
+
+## [v1.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.3.0)　版本管理與更新檢查
+
+主視窗與偏好設定顯示版本。可手動查詢 GitHub 最新正式版，查閱歷代變更與下載舊版。
+
+從本版起，Parking.csproj 的 Version 會同步顯示在主視窗、偏好設定及 Windows 檔案內容。檢查更新只讀取公開的最新正式版，不會自動覆蓋執行檔。
+
+## [v1.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.2.0)　互動地圖
+
+加入拖曳、滾輪縮放、雙擊放大和一鍵回到選取場站，沿途載入圖磚，車位與熱圖同步移動。
+
+對應原始提交 [0019518](https://github.com/Chenyou0907/TainanParking/commit/0019518)。
+
+## [v1.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.1.0)　智慧推薦與停車紀錄
+
+增加七種車位、試算與智慧排序、雨天加分、熱圖、短期推估、QR 導航、深淺色、計時和月統計。
+
+對應原始提交 [f117cea](https://github.com/Chenyou0907/TainanParking/commit/f117cea)。
+
+## [v1.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.0.0)　即時車位查詢
+
+查詢一般小型車空位、地圖、附近替代場、收藏與趨勢，勾選後匯出 CSV 或 JSON。
+
+對應原始提交 [1d8c904](https://github.com/Chenyou0907/TainanParking/commit/1d8c904)。
+
+前三版依既有 Git 提交補標。由對應提交重建的執行檔在發行時指定版號，原始碼與 PDF 保留原貌。
+
+## 更換版本
+
+1. 在「偏好設定」按「歷代版本與下載」，選擇要使用的版本，下載檔名結尾為 `win-x64.exe` 的檔案。
+2. 結束計時、關閉程式，備份 `%LOCALAPPDATA%\TainanParking`，再開啟下載的檔案。
+3. 各版使用相同的本機資料夾。回到舊版只更換程式，資料不會自動回到較早狀態。v1.0.0 無法管理新版的停車計時與特殊車位紀錄。
+
+## 發行方式
+
+採用「主版號.次版號.修訂號」。不相容改動增加主版號，相容的新功能增加次版號，修正錯誤增加修訂號。已發布的標籤與下載檔保留，修正另發新版。
+
+在專案目錄完成版本設定、測試、報告與變更紀錄並提交後，使用 PowerShell 執行下列命令。打包只讀取指定提交，版號不符或輸出目錄已存在時會停止。
+
+```powershell
+$version = ([xml](Get-Content Parking.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ }
+./Package.ps1 -Version $version -Ref HEAD
+```
+
+驗證輸出後，將相同提交標記為對應的 v 版號。在 GitHub Releases 附上 EXE、原始碼 ZIP、報告 PDF 與 SHA256SUMS.txt。

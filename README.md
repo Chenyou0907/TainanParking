@@ -1,5 +1,9 @@
 # 臺南智慧停車系統
 
+[下載 Windows x64 最新版](https://github.com/Chenyou0907/TainanParking/releases/latest) · [版本沿革](CHANGELOG.md) · [歷代下載](https://github.com/Chenyou0907/TainanParking/releases)
+
+目前版本 **v1.3.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
+
 以 C# 和 WPF 製作的 Windows 停車助手。從臺南市七類車位中選出目的地，查看附近使用率、比較停車費，在手機開啟導航，離場後統計每月實付金額。
 
 ![車位地圖與替代停車場](overview.png)
@@ -49,10 +53,11 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 | Lots.cs、Planner.cs | 市府資料、車位狀態、匯出、費率、排序、推估、天氣與 QR 生成 |
 | MapCamera.cs、Visuals.cs | 滑鼠手勢、縮放、圖磚投影、熱圖、行政區排行與 OxyPlot 圖表 |
 | Store.cs、Trips.cs、TimerView.cs | SQLite、計時器、提醒與月統計 |
+| Releases.cs、Package.ps1 | 版本顯示、手動檢查更新、依提交打包及產生 SHA-256 檔案清單 |
 | Verification.cs | 隔離功能檢查與進階連線檢查 |
 
 ```powershell
 dotnet run --project Parking.csproj -c Release -p:Verify=true -- --live
 ```
 
-移除 `-- --live` 可離線執行 34 項檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。
+移除 `-- --live` 可離線執行 36 項檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。
