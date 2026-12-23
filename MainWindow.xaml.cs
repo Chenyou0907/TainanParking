@@ -15,6 +15,7 @@ public sealed record Row(Lot Lot, bool Initial, string Title, string Status, str
 
 public partial class MainWindow : Window
 {
+    private List<Lot> feed = [];
     private List<Lot> lots = [];
     private readonly HashSet<string> marked = [];
     private HashSet<string> stars = [];
@@ -24,23 +25,35 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMinutes(1) };
     private static readonly string[] Modes = ["全部狀態","有空位","充足","偏少","已滿","過期","異常"];
 
-    public MainWindow()
+    public MainWindow() : this(Store.Folder) { }
+    public MainWindow(string dataFolder)
     {
         InitializeComponent();
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
         Height = Math.Min(Height,SystemParameters.WorkArea.Height);
         Loaded += async (_,_) => {
+            VehicleBox.ItemsSource=Lot.Types.Values;
+            VehicleBox.SelectedIndex=0;
+            Order.ItemsSource=new[]{"綜合推薦","距離最近","費用最低","空位最多"};
+            Radius.ItemsSource=new[]{"1 公里","3 公里","5 公里","全市"};
+            Order.SelectedIndex=0;
+            Radius.SelectedIndex=1;
             Mode.ItemsSource = Modes;
             Mode.SelectedIndex = 0;
             try
             {
-                store = new Store(Store.Folder);
+                store = new Store(dataFolder);
                 stars = store.Stars();
-                lots = store.Last();
+                lots = feed = store.Last();
+                ApplyTheme(store.Light);
+                active=store.Active();
             }
             catch { StoreError(); }
             SetZones();
             ready = true;
+            clock.Tick+=(_,_)=>Tick();
+            clock.Start();
+            Tick();
             Display();
             timer.Tick += async (_,_) => {
                 if (Automatic.IsChecked == true) await RefreshAsync();
@@ -49,7 +62,7 @@ public partial class MainWindow : Window
             timer.Start();
             await RefreshAsync();
         };
-        Closed += (_,_) => { ready = false; timer.Stop(); store?.Dispose(); };
+        Closed += (_,_) => { ready = false; timer.Stop(); clock.Stop(); store?.Dispose(); };
     }
     void StoreError()
     {
@@ -73,6 +86,7 @@ public partial class MainWindow : Window
     {
         if (busy) return;
         busy = true;
+        _=UpdateWeather();
         Refresh.IsEnabled = false;
         Connection.Text = "讀取市府資料中…";
         string[] alerts = [];
@@ -81,18 +95,19 @@ public partial class MainWindow : Window
             var fresh = await Feed.Fetch();
             if (!ready) return;
             var now = Lot.Now;
-            alerts = Lot.Alerts(lots, fresh, stars, now);
-            lots = fresh;
+            alerts = Lot.Alerts(Favorites(feed),Favorites(fresh),stars,now);
+            feed=fresh;
+            ProjectType();
             marked.IntersectWith(lots.Select(x => x.Code));
-            try { store?.Save(lots, now); } catch { StoreError(); }
+            try { store?.Save(feed, now); } catch { StoreError(); }
             SetZones();
-            Connection.Foreground = (Brush)FindResource("Mint");
+            Connection.SetResourceReference(TextBlock.ForegroundProperty,"Mint");
             Connection.Text = $"連線成功　{now:HH:mm:ss} 取得";
-            if (store != null) Tell("勾選左側方格即可匯出，點選場名可查看附近車位。");
+            if (store != null) Tell(PageHint());
         }
         catch (Exception ex)
         {
-            Connection.Foreground = Brushes.Orange;
+            Connection.SetResourceReference(TextBlock.ForegroundProperty,"Amber");
             Connection.Text = lots.Count == 0 ? "無法連線" : "更新失敗，顯示上次資料";
             Tell($"請稍後重新整理。{ex.Message}");
         }
@@ -106,7 +121,10 @@ public partial class MainWindow : Window
         }
     }
 
-    static string ColorOf(string state) => state switch
+    string ColorOf(string state) => light ? state switch
+    {
+        "充足"=>"#007559","偏少"=>"#934900","已滿"=>"#BC324A",_=>"#596B82"
+    } : state switch
     {
         "充足" => "#52E4C2", "偏少" => "#FFBE62", "已滿" => "#FF8086", _ => "#A5B3C8"
     };
@@ -122,7 +140,7 @@ public partial class MainWindow : Window
         var query = Search.Text.Trim();
         Hint.Visibility = query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         visible = lots.Where(x => (District.SelectedIndex <= 0 || x.Zone == (string)District.SelectedItem)
-            && (OnlyStars.IsChecked != true || stars.Contains(x.Code))
+            && (StarsTab.IsChecked != true || stars.Contains(x.Key))
             && (Mode.SelectedIndex switch {
                  <= 0 => true, 1 => x.Fresh(now) && x.Free > 0, _ => x.State(now) == (string)Mode.SelectedItem })
             && (x.Name + x.Address + x.Zone + x.Code).Contains(query,StringComparison.OrdinalIgnoreCase))
@@ -133,13 +151,14 @@ public partial class MainWindow : Window
         FullText.Text = good.Count(x => x.Free == 0).ToString();
         BadText.Text = (visible.Count - good.Count).ToString();
         var rows = visible.Select(x => new Row(x,marked.Contains(x.Code),
-            (stars.Contains(x.Code) ? "★ " : "") + x.Name,x.State(now),ColorOf(x.State(now)))).ToList();
+            (stars.Contains(x.Key) ? "★ " : "") + x.Name,x.State(now),ColorOf(x.State(now)))).ToList();
         Table.ItemsSource = rows;
+        var previousCode=current?.Code;
         var focus = rows.Find(r => r.Lot.Code == (preferred ?? current?.Code)) ?? rows.FirstOrDefault();
         Table.SelectedItem = focus;
         current = focus?.Lot;
-        if (preferred != null && focus != null) Table.ScrollIntoView(focus);
-        Empty.Text = lots.Count == 0 ? "沒有可用資料，請重新整理" : "查無結果，請調整篩選條件";
+        if (focus != null && (preferred != null || current?.Code!=previousCode)) Table.ScrollIntoView(focus);
+        Empty.Text = lots.Count == 0 ? "沒有可用資料，請重新整理" : StarsTab.IsChecked==true ? "沒有符合條件的收藏，請在總覽加入收藏" : "查無結果，請調整篩選條件";
         Empty.Visibility = rows.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         changing = false;
         UpdateCount();
@@ -162,8 +181,8 @@ public partial class MainWindow : Window
             var now = Lot.Now;
             LotName.ToolTip = LotName.Text = lot.Name;
             Address.Text = lot.Address;
-            Favorite.Content = stars.Contains(lot.Code) ? "★ 已收藏" : "☆ 收藏";
-            Navigate.IsEnabled = lot.Located;
+            Favorite.Content = stars.Contains(lot.Key) ? "★ 已收藏" : "☆ 收藏";
+            Scan.IsEnabled = Navigate.IsEnabled = lot.Located;
             Info.Text = $"{lot.State(now)}　剩餘 {lot.Space} 格　{lot.Updated:yyyy/MM/dd HH:mm:ss}";
             Info.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ColorOf(lot.State(now))));
             Rate.ToolTip = Rate.Text = lot.Fee.Length > 0 ? lot.Fee : "市府未提供費率，請依現場公告";
@@ -181,22 +200,19 @@ public partial class MainWindow : Window
                     Source = OtherLots, Mode = System.Windows.Data.BindingMode.OneWay });
                 button.Content = line;
                 button.Click += (_,_) => {
-                    changing = true;
-                    Search.Clear(); Mode.SelectedIndex = District.SelectedIndex = 0; OnlyStars.IsChecked = false;
-                    changing = false;
-                    Display(candidate.Code);
+                    FocusSite(candidate.Code);
                     Tell("已切換至附近停車場，並清除清單篩選。");
                 };
                 OtherLots.Children.Add(button);
             }
             if (OtherLots.Children.Count == 0) OtherLots.Children.Add(new TextBlock { Text="沒有可比較的座標或可用場站" });
         }
-        ShowView();
+        RenderPage();
     }
     void ToggleStar(object sender, RoutedEventArgs e)
     {
         if (current == null) return;
-        var code = current.Code;
+        var code = current.Key;
         bool add = stars.Add(code);
         if (!add) stars.Remove(code);
         Tell(add ? "已收藏。執行期間，從已滿轉為有空位時會提醒。" : "已取消收藏");
@@ -250,7 +266,7 @@ public partial class MainWindow : Window
     void Directions(object sender, RoutedEventArgs e)
     {
         if (current is { Located: true } x)
-            Open(FormattableString.Invariant($"https://www.google.com/maps/dir/?api=1&destination={x.Lat},{x.Lon}&travelmode=driving"));
+            Open(x.Route);
     }
     void Credit(object sender, RoutedEventArgs e) => Open("https://www.openstreetmap.org/copyright");
 }

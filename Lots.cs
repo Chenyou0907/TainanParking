@@ -8,9 +8,28 @@ using System.Text.Unicode;
 
 namespace Parking;
 
+public record Capacity(int? Free,int? Total);
+
 public sealed record Lot(string Code, string Name, string Zone, string Address, string Fee,
     int? Free, int? Total, DateTime? Updated, double? Lat, double? Lon)
 {
+    public static readonly Dictionary<string,string> Types = new() {
+        ["car"]="一般小型車", ["moto"]="一般機車", ["carDis"]="身障小型車",
+        ["carWoman"]="婦幼小型車", ["carGreen"]="綠能小型車",
+        ["largeCar"]="大型車", ["motoDis"]="身障機車"
+    };
+    public Dictionary<string,Capacity> Spaces { get; init; } = [];
+    public string Vehicle { get; init; } = "car";
+    public string Key => Vehicle=="car" ? Code : Vehicle+":"+Code;
+    public string Kind => Types[Vehicle];
+    public string Route => FormattableString.Invariant(
+        $"https://www.google.com/maps/dir/?api=1&destination={Lat},{Lon}&travelmode=driving");
+    public Lot? As(string type)
+    {
+        if (Vehicle==type) return this;
+        if (!Spaces.TryGetValue(type,out var pair) || !(pair.Total>0)) return null;
+        return this with { Vehicle=type, Free=pair.Free, Total=pair.Total };
+    }
     public static DateTime Now => DateTime.UtcNow.AddHours(8);
     public bool Located => Lat is >= 22 and <= 24 && Lon is >= 119 and <= 121;
     public string TimeText => Updated?.ToString("MM/dd HH:mm") ?? "未知";
@@ -42,10 +61,10 @@ public sealed record Lot(string Code, string Name, string Zone, string Address, 
     public static string[] Alerts(IEnumerable<Lot> before, IEnumerable<Lot> after,
         HashSet<string> stars, DateTime now)
     {
-        var full = before.Where(x => stars.Contains(x.Code) && x.State(now) == "已滿")
-                         .Select(x => x.Code).ToHashSet();
-        return after.Where(x => full.Contains(x.Code) && x.Fresh(now) && x.Free > 0)
-            .Select(x => x.Name).ToArray();
+        var full = before.Where(x => stars.Contains(x.Key) && x.State(now) == "已滿")
+                         .Select(x => x.Key).ToHashSet();
+        return after.Where(x => full.Contains(x.Key) && x.Fresh(now) && x.Free > 0)
+            .Select(x => $"{x.Name}（{x.Kind}）").ToArray();
     }
 }
 
@@ -74,7 +93,9 @@ public static class Feed
             DateTime? updated = DateTime.TryParseExact(Read("update_time"), "yyyy-MM-dd HH:mm:ss",
                 CultureInfo.InvariantCulture,DateTimeStyles.None,out var dt) ? dt : null;
             lots.Add(new(code, Read("name"), Read("zone"), Read("address"), Read("chargeFee"),
-                         Num("car"), Num("car_total"), updated, Coord(0), Coord(1)));
+                         Num("car"), Num("car_total"), updated, Coord(0), Coord(1)) {
+                Spaces=Lot.Types.Keys.ToDictionary(k=>k,k=>new Capacity(Num(k),Num(k+"_total")))
+            });
         }
         if (!lots.Any(x => x.ValidNumbers && x.Updated != null))
             throw new InvalidDataException("沒有可辨識的車位資料");
@@ -97,16 +118,16 @@ public static class Export
         if (Path.GetExtension(file).Equals(".json", StringComparison.OrdinalIgnoreCase))
         {
             File.WriteAllText(file, JsonSerializer.Serialize(rows.Select(x => new {
-                x.Code, x.Name, x.Zone, x.Address, x.Free, x.Total, x.Updated,
+                x.Code, x.Kind, x.Name, x.Zone, x.Address, x.Free, x.Total, x.Updated,
                 Status = x.State(time), x.Lat, x.Lon, x.Fee
             }), new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) }));
             return;
         }
         using var stream = new StreamWriter(file, false, new UTF8Encoding(true));
-        stream.WriteLine("代碼,場名,行政區,地址,剩餘小型車位,總小型車位,更新時間,狀態,緯度,經度,費率");
+        stream.WriteLine("代碼,車位類別,場名,行政區,地址,剩餘格位,總格位,更新時間,狀態,緯度,經度,費率");
         foreach (var x in rows)
         {
-            string[] fields = [x.Code,x.Name,x.Zone,x.Address,x.Free.ToString() ?? "",x.Total.ToString() ?? "",
+            string[] fields = [x.Code,x.Kind,x.Name,x.Zone,x.Address,x.Free.ToString() ?? "",x.Total.ToString() ?? "",
                 x.Updated?.ToString("yyyy-MM-dd HH:mm:ss") ?? "", x.State(time),
                 x.Lat?.ToString(CultureInfo.InvariantCulture) ?? "",x.Lon?.ToString(CultureInfo.InvariantCulture) ?? "",x.Fee];
             stream.WriteLine(string.Join(",",fields.Select(Quote)));

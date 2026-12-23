@@ -12,8 +12,7 @@ namespace Parking;
 
 public partial class MainWindow
 {
-    void TabChanged(object sender,RoutedEventArgs e) { if (ready) ShowView(); }
-    void MapResized(object sender,SizeChangedEventArgs e) { if (ready && MapTab.IsChecked == true) ShowView(); }
+    void MapResized(object sender,SizeChangedEventArgs e) { if (ready && Surface.IsVisible) ShowView(); }
     int zoom = 15, generation;
     void Zoom(object sender,RoutedEventArgs e)
     {
@@ -23,16 +22,41 @@ public partial class MainWindow
     void ShowView()
     {
         int version = ++generation;
-        bool map = MapTab.IsChecked == true;
+        bool map = ChartTab.IsChecked != true;
+        ViewTitle.Text=map ? heat ? "使用率　綠低 · 黃中 · 紅高" : "附近空位" :
+            pie ? "空位與使用中" : current?.Name??"空位趨勢";
+        SwitchView.Content=map ? heat?"數字標記":"使用熱圖" : pie?"空位趨勢":"使用比例";
         MapPanel.Visibility = map ? Visibility.Visible : Visibility.Collapsed;
         Chart.Visibility = ChartNote.Visibility = map ? Visibility.Collapsed : Visibility.Visible;
         if (map) { _ = DrawMap(version); return; }
-        var model = new PlotModel { Background = OxyColor.Parse("#152236"),
-            TextColor = OxyColor.Parse("#E6EDF7"), DefaultFont = "Microsoft JhengHei UI",
+        var model = new PlotModel { Background = OxyColor.Parse(light?"#FFFFFF":"#142236"),
+            TextColor = OxyColor.Parse(light?"#102E40":"#E6EDF7"), DefaultFont = "Microsoft JhengHei UI",
             DefaultFontSize = 12, TitleFontSize = 15, PlotAreaBorderThickness = new OxyThickness(0),
             Padding = new OxyThickness(7,4,7,25) };
         var now = Lot.Now;
-        if (PieTab.IsChecked == true)
+        List<(DateTime Time,int Free)> samples = [];
+        try { if (current != null && store != null) samples = store.History(current.Key, now); }
+        catch { StoreError(); }
+        var future=current==null?null:Planner.Predict(samples,current,now);
+        Prediction.ToolTip=Prediction.Text=future==null ? "暫無推估　需最近一小時至少 4 筆、跨度 10 分鐘，最新回報在 10 分鐘內" :
+            $"預估空位　15 分後 {future[0]} 格　30 分後 {future[1]} 格　60 分後 {future[2]} 格";
+        Ranking.Children.Clear();
+        var groups=visible.Where(l=>l.Fresh(now)).GroupBy(l=>l.Zone)
+            .Select(g=>new {Zone=g.Key, Used=1-(double)g.Sum(l=>l.Free!.Value)/g.Sum(l=>l.Total!.Value)})
+            .OrderByDescending(g=>g.Used);
+        foreach (var district in groups)
+        {
+            var row=new DockPanel { Margin=new Thickness(0,4,10,5) };
+            row.Children.Add(new TextBlock { Text=district.Zone, Width=85 });
+            var rate=new TextBlock { Text=$"{district.Used:P1}", Width=72, TextAlignment=TextAlignment.Right };
+            DockPanel.SetDock(rate,Dock.Right);
+            row.Children.Add(rate);
+            row.Children.Add(new ProgressBar { Value=district.Used, Maximum=1, Height=8, BorderThickness=new Thickness(0),
+                Foreground=(Brush)FindResource("Mint"), Background=(Brush)FindResource("Input") });
+            Ranking.Children.Add(row);
+        }
+        if (Ranking.Children.Count==0) Ranking.Children.Add(new TextBlock{ Text="無有效車位資料" });
+        if (pie)
         {
             var valid = visible.Where(l => l.Fresh(now)).ToList();
             int total = valid.Sum(l => l.Total ?? 0), free = valid.Sum(l => l.Free ?? 0);
@@ -41,7 +65,7 @@ public partial class MainWindow
             {
                 var donut = new PieSeries { InnerDiameter = .64, Diameter = .97,
                     StartAngle = -90, StrokeThickness = 0, OutsideLabelFormat = null, InsideLabelFormat = null };
-                if (free > 0) donut.Slices.Add(new PieSlice("空位",free) { Fill = OxyColor.Parse("#52E4C2") });
+                if (free > 0) donut.Slices.Add(new PieSlice("空位",free) { Fill = OxyColor.Parse(light?"#008471":"#52E4C2") });
                 if (total > free) donut.Slices.Add(new PieSlice("使用中",total-free) { Fill = OxyColor.Parse("#638BFF") });
                 model.Series.Add(donut);
                 model.Title = $"篩選範圍使用率　{1.0 - (double)free / total:P1}";
@@ -50,15 +74,12 @@ public partial class MainWindow
         }
         else
         {
-            List<(DateTime Time,int Free)> samples = [];
-            try { if (current != null && store != null) samples = store.History(current.Code, now); }
-            catch { StoreError(); }
             model.Title = samples.Count == 0 ? "尚無有效紀錄" : $"最近 24 小時　最新剩餘 {samples.Last().Free} 格";
             ChartNote.Text = samples.Count <= 1 ? "累積兩個不同的資料時間後顯示折線" : $"本機已記錄 {samples.Count} 個時間點，僅含程式執行期間";
             if (samples.Count > 0)
             {
-                var line = new LineSeries { Color = OxyColor.Parse("#52E4C2"), MarkerType = MarkerType.Circle,
-                    MarkerSize = 3, MarkerFill = OxyColor.Parse("#52E4C2"), StrokeThickness = 2.5 };
+                var line = new LineSeries { Color = OxyColor.Parse(light?"#008471":"#52E4C2"), MarkerType = MarkerType.Circle,
+                    MarkerSize = 3, MarkerFill = OxyColor.Parse(light?"#008471":"#52E4C2"), StrokeThickness = 2.5 };
                 foreach (var item in samples) line.Points.Add(new DataPoint(DateTimeAxis.ToDouble(item.Time),item.Free));
                 var axis = new DateTimeAxis { Position = AxisPosition.Bottom, StringFormat = "HH:mm", IntervalLength = 78 };
                 if (samples.Count == 1)
@@ -69,7 +90,7 @@ public partial class MainWindow
                 model.Axes.Add(axis);
                 model.Axes.Add(new LinearAxis { Position = AxisPosition.Left, Minimum = 0,
                     Maximum = Math.Max(3,Math.Ceiling(samples.Max(s => s.Free) * 1.18)), MinimumMajorStep = 1,
-                    MajorGridlineStyle = LineStyle.Solid, MajorGridlineColor = OxyColor.Parse("#2A4059") });
+                    MajorGridlineStyle = LineStyle.Solid, MajorGridlineColor = OxyColor.Parse(light?"#D8E3EF":"#2A4059") });
                 model.Series.Add(line);
             }
         }
@@ -147,6 +168,20 @@ public partial class MainWindow
             Put(image,x*256-left,y*256-top);
             jobs.Add(Load(image,zoom,x,y));
         }
+        if (heat)
+        {
+            foreach (var lot in visible.Where(l=>l.Located && l.Fresh(Lot.Now)))
+            {
+                var pt=Project(lot,zoom);
+                double used=1.0-(double)lot.Free!.Value/lot.Total!.Value;
+                double radius=Math.Clamp((12+used*16)*Math.Pow(1.15,zoom-13),10,42);
+                var rgb=used>=.85?Colors.Crimson:used>=.6?Colors.Orange:Colors.SeaGreen;
+                var fill=new RadialGradientBrush(Color.FromArgb(186,rgb.R,rgb.G,rgb.B),
+                    Color.FromArgb(0,rgb.R,rgb.G,rgb.B));
+                Put(new System.Windows.Shapes.Ellipse { Width=2*radius,Height=2*radius,Fill=fill,IsHitTestVisible=false },
+                    pt.X-left-radius,pt.Y-top-radius);
+            }
+        }
         foreach (var lot in visible.Where(l => l.Located).OrderBy(l => l.Code == focus.Code))
         {
             var point = Project(lot,zoom);
@@ -159,13 +194,26 @@ public partial class MainWindow
                 Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ColorOf(state))),
                 ToolTip = $"{lot.Name}　{state}　{lot.Space}", Cursor=System.Windows.Input.Cursors.Hand,
                 Child = new TextBlock { Text = lot.Fresh(Lot.Now) ? lot.Free.ToString() : "—",
-                    Foreground=Brushes.Black,FontWeight=System.Windows.FontWeights.Bold,FontSize=active ? 15 : 12 } };
+                    Foreground=light ? Brushes.White : Brushes.Black,FontWeight=System.Windows.FontWeights.Bold,FontSize=active ? 15 : 12 } };
+            if (heat && !active)
+            {
+                pin.Child=null;
+                pin.Width=pin.Height=9;
+                if (lot.Fresh(Lot.Now))
+                {
+                    var used=1.0-(double)lot.Free!.Value/lot.Total!.Value;
+                    pin.Background=used>=.85?Brushes.Crimson:used>=.6?Brushes.DarkOrange:Brushes.SeaGreen;
+                    pin.ToolTip=$"{lot.Name}　使用率 {used:P1}　剩餘 {lot.Space}";
+                }
+                pin.Padding=new Thickness(0);
+                pin.BorderBrush=Brushes.White;
+            }
             pin.MouseLeftButtonDown += (_,_) => Display(lot.Code);
             pin.Measure(new Size(200,80));
             Put(pin,x-pin.DesiredSize.Width/2,y-pin.DesiredSize.Height/2);
         }
         var loaded = await Task.WhenAll(jobs);
         if (version == generation) MapStatus.Text = loaded.All(ok => ok)
-            ? "數字為空位　灰色待確認" : "底圖未完整載入";
+            ? heat ? "黃 ≥60%　紅 ≥85%" : "數字為空位　灰色待確認" : "底圖未完整載入";
     }
 }

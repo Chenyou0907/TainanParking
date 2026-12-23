@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Parking;
 
-public sealed class Store : IDisposable
+public sealed partial class Store : IDisposable
 {
     public static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TainanParking");
@@ -17,6 +17,10 @@ public sealed class Store : IDisposable
         }.ToString());
         db.Open();
         using var init = Command("""
+            CREATE TABLE IF NOT EXISTS settings(id TEXT PRIMARY KEY,value TEXT);
+            CREATE TABLE IF NOT EXISTS trips(id INTEGER PRIMARY KEY,name TEXT,kind TEXT,
+                start INTEGER,stop INTEGER,fee TEXT,alarm INTEGER,paid INTEGER,estimate INTEGER);
+            CREATE UNIQUE INDEX IF NOT EXISTS one_active ON trips((1)) WHERE stop IS NULL;
             CREATE TABLE IF NOT EXISTS favorites(code TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS observations(code TEXT,stamp INTEGER,free INTEGER,PRIMARY KEY(code,stamp));
             CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY,payload TEXT);
@@ -44,9 +48,11 @@ public sealed class Store : IDisposable
         cmd.Parameters.Add("$key",SqliteType.Text);
         cmd.Parameters.Add("$time",SqliteType.Integer);
         cmd.Parameters.Add("$free",SqliteType.Integer);
-        foreach (var lot in lots.Where(l => l.Fresh(now)))
+        foreach (var raw in lots)
+        foreach (var kind in Lot.Types.Keys)
         {
-            cmd.Parameters[0].Value = lot.Code;
+            if (raw.As(kind) is not Lot lot || !lot.Fresh(now)) continue;
+            cmd.Parameters[0].Value = lot.Key;
             cmd.Parameters[1].Value = lot.Updated!.Value.Ticks;
             cmd.Parameters[2].Value = lot.Free!.Value;
             cmd.ExecuteNonQuery();

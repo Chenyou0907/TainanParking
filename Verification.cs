@@ -34,6 +34,39 @@ internal static class Verification
         bool rejected=false;
         try { Feed.Parse("""{"data":[]}"""); } catch (InvalidDataException) { rejected=true; }
         Check(rejected,"空回應拒絕取代舊資料");
+        var multi=Feed.Parse("""
+        {"data":[{"code":"a","name":"測試","car":1,"car_total":8,"moto":9,"moto_total":12,"update_time":"2026-12-23 10:00:00"}]}
+        """).Single();
+        var bike=multi.As("moto")!;
+        Check(bike.Free==9 && bike.Total==12 && bike.Key!="a" && multi.As("carGreen")==null,
+            "多車種容量與缺漏欄位");
+        Check(Lot.Alerts([bike with {Free=0}],[bike],["a"],now).Length==0 &&
+            Lot.Alerts([bike with {Free=0}],[bike],[bike.Key],now).Length==1,"收藏提醒區分車種");
+        int? Bill(string fee,int minutes,string kind="car")=>Planner.Price(fee,kind,now,now.AddMinutes(minutes));
+        Check(Bill("每小時 20 元",61)==40 && Bill("1小時20元",60)==20,"計費單位與進位");
+        Check(Bill("每半小時10元當日最高上限100元",321)==100 &&
+            Bill("每小時 20 元,每日上限100元",870)==120,"每日上限及跨午夜");
+        Check(Bill("",15)==null && Bill("每小時20元假日另計",60)==null &&
+            Bill("每小時20元",30,"moto")==null,"不猜複雜與其他車種費率");
+        const string mixed="汽車每半小時10元當日最高上限160元,機車每小時10元當日最高上限30元";
+        Check(Bill(mixed,120)==40 && Bill(mixed,120,"moto")==20,"雙車種費率拆分");
+        var underground=far with {Name="地下停車場",Fee="每小時 20 元"};
+        List<Choice> Rank(int mode,bool rain=false)=>Planner.Rank([first,next,old,invalid,underground],
+            first,now,90,mode,rain,1);
+        Check(Rank(1).First().Site==next && Rank(2).Single().Price==40 &&
+            Rank(3).First().Site==underground && Rank(0).Count==2,"排序、未知費率與無效車位排除");
+        Check(Math.Abs(Rank(0,true).Single(x=>x.Site==underground).Points-
+            Rank(0).Single(x=>x.Site==underground).Points-15)<.001,"模擬雨天加分");
+        List<(DateTime,int)> samples=[(now.AddMinutes(-15),4),(now.AddMinutes(-10),6),
+            (now.AddMinutes(-5),8),(now,10)];
+        Check(Planner.Predict(samples,next,now)!.SequenceEqual([16,22,34]),"線性趨勢三種時間");
+        Check(Planner.Predict(samples.Take(3).ToList(),next,now)==null &&
+            Planner.Predict(samples,next,now.AddMinutes(11))==null,"樣本不足與最新時間門檻");
+        Check(Planner.Predict(samples,next with {Total=12},now)!.All(n=>n==12) &&
+            Planner.Predict(samples.Select(p=>(p.Item1,10-p.Item2)).ToList(),first,now)!.All(n=>n==0),
+            "推估限制於有效容量");
+        Check(first.Route.Contains("destination=23,120.2&") &&
+            Planner.Qr(first).Take(4).SequenceEqual(new byte[]{137,80,78,71}),"導航網址與 QR 圖檔");
         var folder=Directory.CreateTempSubdirectory("parking-check-").FullName;
         try
         {
@@ -49,14 +82,37 @@ internal static class Verification
             {
                 db.Save(items,now); db.Save(items,now); db.Star("a",true);
             }
+            using(var previous=new Store(folder))
+            {
+                previous.Light=true;
+                previous.Begin(underground,now,60);
+            }
             using var reopened=new Store(folder);
             Check(reopened.Stars().Contains("a") && reopened.Last().Count==5,"重開資料庫保留收藏與快照");
             Check(reopened.History("a",now).Count==1 && reopened.History("c",now).Count==0 &&
                   reopened.History("a",now.AddHours(25)).Count==0,"歷史去重、過期與時間範圍");
+            reopened.Save([multi],now);
+            Check(reopened.History(bike.Key,now).Single().Free==9 &&
+                reopened.History("a",now).Single().Free==1 && reopened.Last()[0].As("moto")!.Free==9,
+                "歷史與快照依車種讀取");
+            var trip=reopened.Active()!;
+            Check(reopened.Light && trip.Start==now && !trip.Due(now.AddMinutes(59)) && trip.Due(now.AddHours(1)),
+                "主題、進行中的計時與提醒門檻");
+            Check(reopened.Finish(trip,now.AddMinutes(75),25) && !reopened.Finish(trip,now.AddHours(2),20)
+                && reopened.Active()==null,"同一趟只結算一次");
+            var row=reopened.ReadTrips(now).Single();
+            Check(row.Paid==25 && row.Estimate==40 && reopened.ReadTrips(now.AddMonths(-1)).Count==0,
+                "依月份分組並區別實付與估算");
+            reopened.Begin(bike,now,10);
+            reopened.Finish(reopened.Active()!,now.AddMinutes(8),null);
+            Check(reopened.ReadTrips(now).First().Cost=="待確認" ||
+                reopened.ReadTrips(now).Last().Cost=="待確認","未填金額且無費率不當免費");
         }
         finally { Directory.Delete(folder,true); }
         if (args.Contains("--live"))
         {
+            var meteo=await Weather.Load();
+            Check(meteo.Recent(Lot.Now) && meteo.Rain>=0,$"市區天氣 {meteo.Time:HH:mm} {meteo.Temp}°C");
             var live = await Feed.Fetch();
             Check(live.Any(x=>x.Fresh(Lot.Now) && x.Located), $"市府連線，回傳 {live.Count} 場");
         }
