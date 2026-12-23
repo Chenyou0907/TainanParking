@@ -253,15 +253,22 @@
       </DockPanel>
       <Grid>
        <Grid x:Name="MapPanel" ClipToBounds="True" Background="{DynamicResource Base}">
-        <Canvas x:Name="Surface" SizeChanged="MapResized" ClipToBounds="True"/>
+        <Grid x:Name="Viewport" ClipToBounds="True" Background="Transparent" Cursor="Hand"
+         SizeChanged="MapResized" MouseLeftButtonDown="MapDown" MouseLeftButtonUp="MapUp"
+         MouseMove="MapMove" LostMouseCapture="MapLost" MouseWheel="MapWheel">
+         <Canvas Name="TileLayer" IsHitTestVisible="False"/>
+         <Canvas Name="Surface"/>
+        </Grid>
+        <Button Name="Recenter" Content="回到選取場站" Click="CenterMap" HorizontalAlignment="Left"
+         VerticalAlignment="Top" Margin="9,7" Padding="10,6" FontSize="13" ToolTip="保持縮放比例，將選取的停車場移回中央"/>
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6">
-         <Button Content="+" Click="Zoom" Padding="10,3" FontSize="18"/>
-         <Button Content="−" Click="Zoom" Padding="10,3" Margin="4,4" FontSize="18"/>
+         <Button Name="ZoomIn" Content="+" ToolTip="放大" Click="Zoom" Padding="10,3" FontSize="18"/>
+         <Button Name="ZoomOut" Content="−" ToolTip="縮小" Click="Zoom" Padding="10,3" Margin="4,4" FontSize="18"/>
         </StackPanel>
         <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Background="#E7122236" Padding="5,3">
          <TextBlock FontSize="11"><Hyperlink Foreground="#DCEAFF" Click="Credit">© OpenStreetMap contributors</Hyperlink></TextBlock>
         </Border>
-        <TextBlock x:Name="MapStatus" Foreground="#F4FBFF" Background="#E7122236" FontSize="12" VerticalAlignment="Bottom" HorizontalAlignment="Right" Padding="5,3"/>
+        <TextBlock x:Name="MapStatus" IsHitTestVisible="False" Foreground="#F4FBFF" Background="#E7122236" FontSize="12" VerticalAlignment="Bottom" HorizontalAlignment="Right" Padding="5,3"/>
        </Grid>
        <oxy:PlotView x:Name="Chart" Background="{DynamicResource Card}" Visibility="Collapsed" IsHitTestVisible="False"/>
        <TextBlock x:Name="ChartNote" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,1" FontSize="12" Foreground="{DynamicResource Muted}"/>

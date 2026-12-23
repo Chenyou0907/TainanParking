@@ -24,7 +24,9 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 
 1. 在停車總覽選擇一般小型車、一般機車、身障小型車、婦幼小型車、綠能小型車、大型車或身障機車。再依區域、狀態、名稱或地址篩選。非一般小型車只列出有回報正容量的場站。綠能車位不保證有充電設備。
 2. 在清單或地圖點選場站，可收藏、直接導航，或以手機掃描 QR Code。導航將目的地經緯度交給 Google Maps，交通模式預設為開車，請依車種切換。附近三場按直線距離排序，點選後會清除篩選。收藏場站由已滿轉為有位時，程式會在更新後提醒。
-3. 車位地圖可切換空位數字和使用熱圖。熱圖按單場使用率著色，未滿 60% 為綠，60% 至未滿 85% 為黃，85% 以上為紅。色圈可能重疊，白框內為所選場站空位，灰點為待確認。
+3. 在停車總覽、車位地圖或我的收藏中按住滑鼠左鍵拖曳，滑鼠滾輪可在游標位置縮放，雙擊可放大一級。按「回到選取場站」保持目前比例並回到所選停車場。拖動時會按可見範圍載入圖磚，場站和熱圖同步移動，沿用目前的車種與篩選。切換熱圖或更新同一場站會保留位置。
+
+   車位地圖可切換空位數字和使用熱圖。熱圖按單場使用率著色，未滿 60% 為綠，60% 至未滿 85% 為黃，85% 以上為紅。色圈可能重疊，白框內為所選場站空位，灰點為待確認。
 4. 推薦試算以目前選取的場站為目的地。輸入 1 至 1440 分鐘，可選 1、3、5 公里或全市，依綜合分數、直線距離、費用或空位排序。只列同車種、可定位、有效且有位的替代場。低價排序只列可試算者。
 5. 趨勢分析可切換空位折線及使用比例環圈圖。行政區排行依篩選結果加總使用中格數再除以總容量。單場推估以近一小時紀錄作線性迴歸，至少 4 個回報時間、跨度至少 10 分鐘，最後紀錄須與當前有效回報一致且在過去 10 分鐘內。推估值限制在 0 至容量，無法保證抵達時仍有車位。
 6. 停車紀錄可設定 1 至 1440 分鐘提醒，開始後會固定場站和車種。關閉程式會保留起始時間，提醒僅在執行時發出。結束前可填實付整數金額，留白僅保留估算或待確認。月統計按結束月份計算，平均實付只計有填金額的紀錄。
@@ -45,7 +47,7 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 |---|---|
 | MainWindow.xaml、MainWindow.xaml.cs、Dashboard.cs | 版面、篩選、主題、推薦、QR 視窗與通知 |
 | Lots.cs、Planner.cs | 市府資料、車位狀態、匯出、費率、排序、推估、天氣與 QR 生成 |
-| Visuals.cs | 圖磚投影、熱圖、行政區排行與 OxyPlot 圖表 |
+| MapCamera.cs、Visuals.cs | 滑鼠手勢、縮放、圖磚投影、熱圖、行政區排行與 OxyPlot 圖表 |
 | Store.cs、Trips.cs、TimerView.cs | SQLite、計時器、提醒與月統計 |
 | Verification.cs | 隔離功能檢查與進階連線檢查 |
 
@@ -53,4 +55,4 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 dotnet run --project Parking.csproj -c Release -p:Verify=true -- --live
 ```
 
-移除 `-- --live` 可離線執行 28 項檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。
+移除 `-- --live` 可離線執行 34 項檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。

@@ -12,23 +12,16 @@ namespace Parking;
 
 public partial class MainWindow
 {
-    void MapResized(object sender,SizeChangedEventArgs e) { if (ready && Surface.IsVisible) ShowView(); }
-    int zoom = 15, generation;
-    void Zoom(object sender,RoutedEventArgs e)
-    {
-        zoom = Math.Clamp(zoom + ((sender as Button)?.Content.ToString() == "+" ? 1 : -1),11,18);
-        ShowView();
-    }
     void ShowView()
     {
-        int version = ++generation;
         bool map = ChartTab.IsChecked != true;
         ViewTitle.Text=map ? heat ? "使用率　綠低 · 黃中 · 紅高" : "附近空位" :
             pie ? "空位與使用中" : current?.Name??"空位趨勢";
         SwitchView.Content=map ? heat?"數字標記":"使用熱圖" : pie?"空位趨勢":"使用比例";
         MapPanel.Visibility = map ? Visibility.Visible : Visibility.Collapsed;
         Chart.Visibility = ChartNote.Visibility = map ? Visibility.Collapsed : Visibility.Visible;
-        if (map) { _ = DrawMap(version); return; }
+        if (map) { DrawMap(); return; }
+        PauseMap();
         var model = new PlotModel { Background = OxyColor.Parse(light?"#FFFFFF":"#142236"),
             TextColor = OxyColor.Parse(light?"#102E40":"#E6EDF7"), DefaultFont = "Microsoft JhengHei UI",
             DefaultFontSize = 12, TitleFontSize = 15, PlotAreaBorderThickness = new OxyThickness(0),
@@ -106,11 +99,12 @@ public partial class MainWindow
     }
     static readonly HttpClient Tiles = new() { Timeout = TimeSpan.FromSeconds(9) };
     static readonly SemaphoreSlim Slots = new(3);
-    static async Task<BitmapImage?> Tile(int z,int x,int y)
+    static async Task<BitmapImage?> Tile(int z,int x,int y,Func<bool> needed)
     {
         await Slots.WaitAsync();
         try
         {
+            if (!needed()) return null;
             var folder = Path.Combine(Store.Folder,"tiles");
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder,$"{z}-{x}-{y}.png");
@@ -137,42 +131,62 @@ public partial class MainWindow
         catch { return null; }
         finally { Slots.Release(); }
     }
-    async Task DrawMap(int version)
+    readonly Dictionary<(int Z,int X,int Y),Image> cells=new();
+    readonly HashSet<Image> fetching=new();
+    readonly TranslateTransform overlayOffset=new();
+    Point overlayOrigin;
+
+    void DrawMap(bool rebuild=true)
     {
-        await Task.Delay(180);
-        if (version != generation || !ready) return;
+        double w=Viewport.ActualWidth,h=Viewport.ActualHeight;
+        if (current is not {Located:true} focus || focus.Key!=focusKey)
+        {
+            PauseMap();
+            focusKey=null;
+            if (current is {Located:true} site)
+            {
+                focusKey=site.Key;
+                camera.Set(Project(site,zoom),zoom);
+            }
+        }
+        Recenter.IsEnabled=focusKey!=null;
+        ZoomIn.IsEnabled=focusKey!=null && zoom<MapCamera.MaxZoom;
+        ZoomOut.IsEnabled=focusKey!=null && zoom>MapCamera.MinZoom;
+        if (focusKey==null || w<=0 || h<=0)
+        {
+            cells.Clear();
+            TileLayer.Children.Clear();
+            Surface.Children.Clear();
+            MapStatus.Text="沒有可顯示的座標";
+            return;
+        }
+        double left=Math.Round(camera.Center.X-w/2), top=Math.Round(camera.Center.Y-h/2);
+        UpdateTiles(left,top,w,h,rebuild);
+        var shift=overlayOrigin-new Point(left,top);
+        if (!rebuild && Math.Abs(shift.X)<128 && Math.Abs(shift.Y)<128)
+        {
+            overlayOffset.X=shift.X;
+            overlayOffset.Y=shift.Y;
+            return;
+        }
+        // Keep a small margin of local markers. Only visible map tiles are requested.
         Surface.Children.Clear();
-        double w = Surface.ActualWidth, h = Surface.ActualHeight;
-        if (current is not { Located: true } focus || w <= 0 || h <= 0)
-        { MapStatus.Text = "沒有可顯示的座標"; return; }
-        var center = Project(focus,zoom);
-        double left = Math.Round(center.X - w / 2), top = Math.Round(center.Y - h / 2);
+        Surface.RenderTransform=overlayOffset;
+        overlayOffset.X=overlayOffset.Y=0;
+        overlayOrigin=new Point(left,top);
+        bool InRange(double x,double y)=>x>=-180 && x<=w+180 && y>=-180 && y<=h+180;
         void Put(UIElement element,double px,double py)
         {
             Canvas.SetLeft(element,px);
             Canvas.SetTop(element,py);
             Surface.Children.Add(element);
         }
-        MapStatus.Text = "載入地圖中…";
-        var jobs = new List<Task<bool>>();
-        async Task<bool> Load(Image image,int z,int x,int y)
-        {
-            var result = await Tile(z,x,y);
-            if (version == generation) image.Source = result;
-            return result != null;
-        }
-        for (int x = (int)(left/256); x*256 < left+w; x++)
-        for (int y = (int)(top/256); y*256 < top+h; y++)
-        {
-            var image = new Image { Width=256, Height=256, Stretch=Stretch.Fill };
-            Put(image,x*256-left,y*256-top);
-            jobs.Add(Load(image,zoom,x,y));
-        }
         if (heat)
         {
             foreach (var lot in visible.Where(l=>l.Located && l.Fresh(Lot.Now)))
             {
                 var pt=Project(lot,zoom);
+                if (!InRange(pt.X-left,pt.Y-top)) continue;
                 double used=1.0-(double)lot.Free!.Value/lot.Total!.Value;
                 double radius=Math.Clamp((12+used*16)*Math.Pow(1.15,zoom-13),10,42);
                 var rgb=used>=.85?Colors.Crimson:used>=.6?Colors.Orange:Colors.SeaGreen;
@@ -182,13 +196,13 @@ public partial class MainWindow
                     pt.X-left-radius,pt.Y-top-radius);
             }
         }
-        foreach (var lot in visible.Where(l => l.Located).OrderBy(l => l.Code == focus.Code))
+        foreach (var lot in visible.Where(l => l.Located).OrderBy(l => l.Key == focusKey))
         {
             var point = Project(lot,zoom);
             double x = point.X-left, y = point.Y-top;
-            if (x < 0 || x > w || y < 0 || y > h) continue;
+            if (!InRange(x,y)) continue;
             var state = lot.State(Lot.Now);
-            var active = lot.Code == focus.Code;
+            var active = lot.Key == focusKey;
             var pin = new Border { BorderBrush = active ? Brushes.White : Brushes.Black,
                 BorderThickness = new Thickness(active ? 3 : 1), CornerRadius=new(12), Padding=new(7,2,7,2),
                 Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ColorOf(state))),
@@ -208,12 +222,58 @@ public partial class MainWindow
                 pin.Padding=new Thickness(0);
                 pin.BorderBrush=Brushes.White;
             }
-            pin.MouseLeftButtonDown += (_,_) => Display(lot.Code);
+            pin.Tag=lot.Code;
             pin.Measure(new Size(200,80));
             Put(pin,x-pin.DesiredSize.Width/2,y-pin.DesiredSize.Height/2);
         }
-        var loaded = await Task.WhenAll(jobs);
-        if (version == generation) MapStatus.Text = loaded.All(ok => ok)
-            ? heat ? "黃 ≥60%　紅 ≥85%" : "數字為空位　灰色待確認" : "底圖未完整載入";
+    }
+
+    void UpdateTiles(double left,double top,double width,double height,bool retry)
+    {
+        int n=1<<zoom;
+        int firstX=Math.Max(0,(int)Math.Floor(left/256));
+        int firstY=Math.Max(0,(int)Math.Floor(top/256));
+        int lastX=Math.Min(n,(int)Math.Ceiling((left+width)/256));
+        int lastY=Math.Min(n,(int)Math.Ceiling((top+height)/256));
+        foreach (var key in cells.Keys.ToArray())
+        {
+            if (key.Z==zoom && key.X>=firstX && key.X<lastX && key.Y>=firstY && key.Y<lastY) continue;
+            TileLayer.Children.Remove(cells[key]);
+            cells.Remove(key);
+        }
+        for (int x=firstX;x<lastX;x++)
+        for (int y=firstY;y<lastY;y++)
+        {
+            var key=(zoom,x,y);
+            bool added=!cells.TryGetValue(key,out var image);
+            if (image==null)
+            {
+                image=new Image { Width=256, Height=256, Stretch=Stretch.Fill };
+                cells.Add(key,image);
+                TileLayer.Children.Add(image);
+            }
+            Canvas.SetLeft(image,x*256-left);
+            Canvas.SetTop(image,y*256-top);
+            if ((added || retry) && image.Source==null && fetching.Add(image)) _=FillTile(key,image);
+        }
+        TileStatus();
+    }
+    async Task FillTile((int Z,int X,int Y) key,Image image)
+    {
+        bool Needed()=>ready && Viewport.IsVisible && cells.TryGetValue(key,out var slot) && slot==image;
+        // Skip areas crossed briefly during a fast drag or multiple wheel ticks.
+        await Task.Delay(90);
+        var result=Needed()?await Tile(key.Z,key.X,key.Y,Needed):null;
+        fetching.Remove(image);
+        if (!Needed()) return;
+        image.Source=result;
+        TileStatus();
+    }
+    void TileStatus()
+    {
+        string status=cells.Values.Any(fetching.Contains) ? "載入中…" :
+            cells.Values.Any(i=>i.Source==null) ? "底圖未完整載入" :
+            heat ? "黃 ≥60%　紅 ≥85%" : "數字為空位";
+        MapStatus.Text=$"{zoom} 級　{status}";
     }
 }

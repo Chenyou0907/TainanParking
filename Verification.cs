@@ -14,6 +14,24 @@ internal static class Verification
             Console.WriteLine($"PASS {++passed} {label}");
         }
 
+        var camera=new MapCamera();
+        var center=new System.Windows.Point(7000000,3600000);
+        var offset=new System.Windows.Vector(101,-63);
+        camera.Set(center,15);
+        camera.Pan(offset);
+        Check(camera.Center+offset==center,"地圖拖曳方向與位移");
+        camera.Pan(-offset);
+        camera.Scale(1,offset);
+        Check(camera.Zoom==16 && camera.Center+offset==
+            new System.Windows.Point(2*(center.X+offset.X),2*(center.Y+offset.Y)),"游標所在地縮放後固定");
+        camera.Scale(-1,offset);
+        Check(camera.Center==center && camera.Zoom==15,"連續放大縮小回到原位");
+        camera.Scale(20,default);
+        Check(camera.Zoom==18 && camera.Center.X==center.X*8,"地圖最大層級");
+        camera.Scale(-20,default);
+        Check(camera.Zoom==11 && camera.Center.Y==center.Y/16,"地圖最小層級");
+        camera.Pan(new System.Windows.Vector(1e8,-1e8));
+        Check(camera.Center.X==0 && camera.Center.Y==256*(1<<11),"投影邊界限制");
         var now = new DateTime(2026,12,23,10,0,0);
         var first = new Lot("a","測試,場名","中西區","地址","",0,100,now,23.0,120.2);
         var next = first with { Code="b", Name="第二場", Free=10, Lat=23.001 };

@@ -92,7 +92,7 @@ public partial class MainWindow
         "推薦試算"=>"選取替代場後按「查看選取場站」，可直接導航或開始計時。",
         "我的收藏"=>"收藏場由已滿轉為有空位時，程式會在更新後提醒。",
         "偏好設定"=>"車位回報時間與查詢時間可能不同。",
-        "車位地圖"=>"點選標記切換停車場，白框數字為目前選取場站的剩餘車位。",
+        "車位地圖"=>"按住左鍵拖曳，滾輪縮放，雙擊放大。點選標記可切換場站。",
         _=>"勾選左側方格即可匯出，點選場名可查看附近車位。"
     };
     void TabChanged(object sender,RoutedEventArgs e)
@@ -101,8 +101,8 @@ public partial class MainWindow
         PageName.Text=(string)((RadioButton)sender).Tag;
         if (StarsTab.IsChecked==true) ClearFilters();
         if (store!=null && Connection.Text.Contains("成功")) Tell(PageHint());
-        if (MapTab.IsChecked==true) { heat=true; zoom=13; }
-        if (Home.IsChecked==true || StarsTab.IsChecked==true) { heat=false; zoom=15; }
+        if (MapTab.IsChecked==true) { heat=true; ResetCamera(13); }
+        if (Home.IsChecked==true || StarsTab.IsChecked==true) { heat=false; ResetCamera(15); }
         Display();
         if (Explore.Visibility==Visibility.Visible && Table.SelectedItem!=null)
             Table.ScrollIntoView(Table.SelectedItem);
@@ -126,7 +126,7 @@ public partial class MainWindow
         LeftWidth.Width=new GridLength(map?.76:1.2,GridUnitType.Star);
         if (plan) Plan();
         if (trips) ReadMonth();
-        if (Explore.Visibility==Visibility.Visible) ShowView(); else generation++;
+        if (Explore.Visibility==Visibility.Visible) ShowView(); else PauseMap();
     }
 
     void Replan(object sender,RoutedEventArgs e) { if (ready) Plan(); }
