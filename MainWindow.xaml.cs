@@ -86,8 +86,8 @@ public partial class MainWindow : Window
             if(Showcase.Enabled){OfflineView();return;}
             _=AutoInstall();
             timer.Tick += async (_,_) => {
-                if (Automatic.IsChecked == true && (National||Taiwan.Sources.ContainsKey(region))) await RefreshAsync();
-                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = (National||Taiwan.Sources.ContainsKey(region))?"暫停自動更新":"離線位置索引"; Display(); }
+                if (Automatic.IsChecked == true && (National||Taiwan.Online(region))) await RefreshAsync();
+                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = (National||Taiwan.Online(region))?"暫停自動更新":"離線位置索引"; Display(); }
             };
             timer.Start();
             await RefreshAsync();

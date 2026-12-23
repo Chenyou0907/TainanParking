@@ -281,6 +281,11 @@ internal static class Verification
         var interleaved=Nation.Weave(mock.Rows);
         Check(interleaved.Count==mock.Rows.Count&&interleaved.Take(22).Select(x=>x.Region).Distinct().Count()==22&&
             interleaved.DistinctBy(x=>x.Code).Count()==interleaved.Count,"跨縣市清單每輪各一筆且無重複代碼");
+        var tdxSites=JsonSerializer.Deserialize<JsonElement[]>("""[{"CarParkID":"A","CarParkName":{"Zh_tw":"測試"},"CarParkPosition":{"PositionLat":24,"PositionLon":120.5}}]""")!;
+        var tdxData=JsonSerializer.Deserialize<JsonElement[]>("""[{"CarParkID":"A","DataCollectTime":"2026-12-01T08:30:00+08:00","Availabilities":[{"VehicleType":1,"AvailableSpaces":3,"TotalSpaces":8}]}]""")!;
+        var merged=Network.Merge("臺中市",tdxSites,tdxData).Single();
+        Check(merged.Free==3&&merged.Total==8&&merged.Located&&merged.Fresh(new DateTime(2026,12,1,8,35,0)),"TDX 格式測試資料合併");
+        Check(!Network.Merge("臺中市",tdxSites,[]).Single().Fresh(now)&&Taiwan.Resource<JsonElement[]>("Chiayi").Length==29,"無對應回報不計入與嘉義場站");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

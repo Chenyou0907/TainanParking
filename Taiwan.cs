@@ -9,6 +9,8 @@ namespace Parking;
 
 internal static class Taiwan
 {
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string,bool> Enabled=new();
+    public static bool Online(string city)=>Sources.ContainsKey(city)||Enabled.ContainsKey(city);
     public const string Osm="© OpenStreetMap contributors · ODbL 1.0";
     public static readonly string[] Cities=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市",
         "基隆市","新竹市","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣",
@@ -37,6 +39,12 @@ internal static class Taiwan
     }
     public static async Task<List<Lot>> Load(string city)
     {
+        if(Enabled.ContainsKey(city))
+        {
+            var extended=await Network.Parking(city);
+            if(extended.Any(l=>l.Fresh(Lot.Now)&&l.Located))return extended;
+            throw new InvalidDataException("TDX 無有效回報");
+        }
         List<Lot> rows=city switch{
             "臺南市"=>await Feed.Fetch(),
             "臺北市"=>await Taipei(),

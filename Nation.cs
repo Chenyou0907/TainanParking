@@ -21,7 +21,7 @@ internal record Nation(List<Lot> Rows,string[] Failed)
         read??=Taiwan.Load;
         var groups=previous.ToLookup(x=>x.Region);
         var tasks=Taiwan.Cities.Select(async city=>{
-            if(!Taiwan.Sources.ContainsKey(city))return (city,rows:Local.Value[city],failed:false);
+            if(!Taiwan.Online(city))return (city,rows:Local.Value[city],failed:false);
             try
             {
                 var rows=await Task.Run(()=>read(city)).WaitAsync(TimeSpan.FromSeconds(35));

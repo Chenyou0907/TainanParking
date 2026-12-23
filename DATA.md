@@ -17,3 +17,7 @@
 ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立開放資料庫，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 分享，相同授權適用其衍生資料庫。可從本版原始碼下載完整 JSON。政府 API、程式與開放街圖資料分別提供。
 
 使用 [Geofabrik 臺灣摘錄](https://download.geofabrik.de/asia/taiwan.html)（HTTP 最後修改日 2026-12-22 UTC），選取 amenity=parking 節點及封閉範圍的代表點，排除標為私人、禁止、顧客、許可、住戶、路邊及禁汽車等項目。以縣市分組，欄位依序為 OSM 識別碼、緯度、經度、名稱、道路。沒有名稱時顯示識別碼。B 為有名稱或營運者的公車站點，Y 為 bicycle_rental 中品牌或名稱符合 YouBike、Ubike、微笑單車的站點，E 為 charging_station（含機車換電等設施）。三者沿用相同欄位，未收錄即時班次或設備狀態。位置可能重複、缺漏或變動，不代表合法可停、入口、現在營業或仍有空位。
+
+## v4.2.0　停車資料與 TDX
+
+[交通部 TDX](https://tdx.transportdata.tw/) 以 OAuth2 client credentials 連接 OffStreet CarPark 及 ParkingAvailability。只在介面驗證通過後對指定縣市使用，依 CarParkID 與汽車類別處理，缺格數或無時間不採計。此版開發環境未持有金鑰，僅以合成回應核對欄位。[嘉義市公有路外停車場](https://data.gov.tw/dataset/52317)摘錄名稱、地址及可辨識座標，供獨立參考。

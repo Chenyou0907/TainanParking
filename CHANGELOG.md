@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.2.0)　停車資料與 TDX
+
+檢視各縣市的實際回報與資料來源，加入可選的 TDX 停車查詢與嘉義市公有場站參考。
+
 ## [v4.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.1.0)　全臺停車總覽
 
 一般啟動直接整合 22 縣市。點地圖或縣市篩選，跨區查詢與勾選匯出。各地來源獨立更新，讀取不成功時保留前次清單或位置索引。

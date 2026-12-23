@@ -31,7 +31,7 @@ public partial class MainWindow
         OpenSheet("全臺停車壓力　·　一般小型車");
         if(Showcase.Enabled){Line("離線展示不連線查詢跨區回報");return;}
         var state=Line("正在核對各縣市的回報時間…",true);
-        var names=Taiwan.Cities.Where(c=>Taiwan.Coverage(c)=="含回報時間").ToArray();
+        var names=Taiwan.Cities.Where(c=>Taiwan.Coverage(c)=="含回報時間"||Taiwan.Enabled.ContainsKey(c)).ToArray();
         var groups=await Task.WhenAll(names.Select(async name=>{
             try{return await CitySample(name);}catch{return new List<Lot>();}
         }));
