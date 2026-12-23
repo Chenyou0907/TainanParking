@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.3.0)　多站行程與成本比較
+
+安排景點順序，比較一次停車和逐站移車的步行、費用與雨天偏好，匯出行程 PDF。
+
 ## [v2.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.2.0)　抵達預測與出發建議
 
 依抵達時間推估空位，對照平日與週末時段、歷史滿位比例與回測誤差。

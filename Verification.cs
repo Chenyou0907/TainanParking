@@ -190,6 +190,13 @@ internal static class Verification
             .Select(m=>(new DateTime(2026,6,1,h,m,0).AddDays(d),h==9?0:15)))).ToList());
         Check(prof.Length==4 && prof.Single(x=>x.Weekend&&x.Hour==9).Days==4,"區分快照的平日週末與不重複日期");
         Check(Arrival.Best(prof,new DateTime(2026,6,1,9,25,0))?.Hour==10 && Arrival.Best([],now)==null,"較低滿位率與缺值拒推");
+        Check(Tour.Orders([1,2,3]).Count()==6,"四站固定首站後排列");
+        var matrix=new double[,]{{0,60,60,90},{60,0,60,60},{60,60,0,60},{90,60,60,0}};
+        var tourSites=new[]{first,next,first with{Fee="每小時20元",Vehicle="car"},next with{Fee="每小時20元",Vehicle="car"}};
+        Check(Tour.Choose(tourSites,2,matrix,matrix,now,20,true,false,new())?.Bill==20 &&
+            Tour.Choose(tourSites,2,matrix,matrix,now,20,false,false,new())?.Bill==40,"分次進位與全程停車費");
+        matrix[0,1]=matrix[1,0]=double.PositiveInfinity;
+        Check(Tour.Choose(tourSites,2,matrix,matrix,now,20,true,false,new())==null,"不可通行時不估算");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
