@@ -302,6 +302,9 @@ internal static class Verification
         var chargers=Charger.Stations();
         Check(chargers.Length==24&&chargers.All(x=>x.Point==null||x.Point.Point("car").Located),"國道設備與缺漏座標");
         Check(Charger.Status(default,now)=="可用性未確認","缺少充電狀態不等於可用");
+        var chanceData=Enumerable.Range(1,3).SelectMany(i=>new[]{(now.AddDays(-i*7),0),(now.AddDays(-i*7).AddMinutes(1),1)}).ToList();
+        Check(Outlook.Chance(chanceData,now)?.Chance==0.5&&Outlook.Chance(chanceData.Take(4),now)==null,"同類日有位率與樣本下限");
+        Check(Outlook.Alternatives(items,first,now).Select(x=>x.Code).SequenceEqual(["b","e"]),"備案排除過期與無效回報");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

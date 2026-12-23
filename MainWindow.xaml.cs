@@ -194,6 +194,7 @@ public partial class MainWindow : Window
             if(City.IsVisible)AnimateCity();
             marked.IntersectWith(lots.Select(x => x.Code));
             try { store?.Save(National?feed.Where(x=>x.Source!=Taiwan.Osm).ToList():feed, now); } catch { StoreError(); }
+            CheckBackup(now);
             WeeklyIfDue();
             SetZones();
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Mint");

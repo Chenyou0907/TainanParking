@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.8.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.8.0)　抵達機率與停車備案
+
+估算抵達時的空位、歷史有位比例和熱門時段，滿位時自動提示替代場。
+
 ## [v4.7.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.7.0)　電動車補能
 
 查找國道服務區的充電規格、位置與數量，以及 TDX 充電槍費率與動態回報。
