@@ -37,3 +37,7 @@ ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立�
 ## v4.6.0　大眾運輸與碳排比較
 
 [新北站位 123091](https://data.gov.tw/dataset/123091)及[路線 123112](https://data.gov.tw/dataset/123112)按代碼整理為 BusStops.json，連接[到站預估 122907](https://data.gov.tw/dataset/122907)，依秒解讀原值，沒有來源時間，不當作即時保證。Rail.json 取 Geofabrik 同期臺灣站點節點及營運者標籤，© OpenStreetMap contributors，依 ODbL 1.0 提供。碳排係數由使用者自行輸入。
+
+## v4.7.0　電動車補能
+
+[國道服務區設備 151729](https://data.gov.tw/dataset/151729)、[小型車停車區座標 46801](https://data.gov.tw/dataset/46801)。Chargers.json 僅配對同名與同方向的服務區，以停車區座標作導航參考。TDX 縣市資料為 170220、170222、170223、170224，無授權時不顯示充電槍動態。本版未取得授權實測。

@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.7.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.7.0)　電動車補能
+
+查找國道服務區的充電規格、位置與數量，以及 TDX 充電槍費率與動態回報。
+
 ## [v4.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.6.0)　大眾運輸與碳排比較
 
 整合公車預估到站、捷運、臺鐵與單車站，依使用者輸入的排放係數比較通勤方式。

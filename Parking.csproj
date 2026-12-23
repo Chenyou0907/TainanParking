@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>TainanParking</AssemblyName>
-    <Version>4.6.0</Version>
+    <Version>4.7.0</Version>
     <RootNamespace>Parking</RootNamespace>
     <ApplicationIcon>parking.ico</ApplicationIcon>
   </PropertyGroup>
@@ -19,6 +19,7 @@
     <EmbeddedResource Include="Chiayi.json" LogicalName="Parking.Chiayi"/>
     <EmbeddedResource Include="BusStops.json" LogicalName="Parking.BusStops"/>
     <EmbeddedResource Include="Rail.json" LogicalName="Parking.Rail"/>
+    <EmbeddedResource Include="Chargers.json" LogicalName="Parking.Chargers"/>
     <EmbeddedResource Include="Regions.json" LogicalName="Parking.Regions"/>
     <EmbeddedResource Include="ParkingPlaces.json" LogicalName="Parking.Places"/>
     <EmbeddedResource Include="Demo.json" LogicalName="Parking.Demo"/>

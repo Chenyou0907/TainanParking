@@ -299,6 +299,9 @@ internal static class Verification
         var timetable=Routes.Times("routeid,stopid,estimatetime,goback\n8,1,90,0\n8,2,-3,1");
         Check(timetable.Count==1&&timetable[("1","8")]==90&&Routes.Rail.Value.Length>500,"公車雙鍵與鐵路位置");
         Check(Routes.Carbon(10,125)==1.25,"碳排單位換算測試");
+        var chargers=Charger.Stations();
+        Check(chargers.Length==24&&chargers.All(x=>x.Point==null||x.Point.Point("car").Located),"國道設備與缺漏座標");
+        Check(Charger.Status(default,now)=="可用性未確認","缺少充電狀態不等於可用");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

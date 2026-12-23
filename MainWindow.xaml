@@ -139,6 +139,7 @@
       <Button Name="V2" Click="Module2" Content="路況與活動" Margin="5,2" Padding="9,7"/>
       <Button Name="V3" Click="Module3" Content="省錢助手" Margin="5,2" Padding="9,7"/>
       <Button Name="V4" Click="Module4" Content="大眾運輸" Margin="5,2" Padding="9,7"/>
+      <Button Name="V5" Click="Module5" Content="電動車補能" Margin="5,2" Padding="9,7"/>
       <Button Name="Across" Click="AcrossSheet" Content="全臺搜尋" Margin="5,2" Padding="9,7"/>
       <Button Name="Pressure" Click="ShowPressure" Content="全臺壓力圖" Margin="5,2" Padding="9,7"/>
       <Button Name="Coverage" Click="AreaSheet" Content="縣市資料" Margin="5,2" Padding="9,7"/>
