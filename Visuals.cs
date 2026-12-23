@@ -139,17 +139,18 @@ public partial class MainWindow
     void DrawMap(bool rebuild=true)
     {
         double w=Viewport.ActualWidth,h=Viewport.ActualHeight;
-        if (current is not {Located:true} focus || focus.Key!=focusKey)
+        var origin=current is {Located:true}?current:MapTab.IsChecked==true?Target:null;
+        if (origin?.Key!=focusKey || origin==null)
         {
             PauseMap();
             focusKey=null;
-            if (current is {Located:true} site)
+            if (origin is {Located:true} site)
             {
                 focusKey=site.Key;
                 camera.Set(Project(site,zoom),zoom);
             }
         }
-        Recenter.IsEnabled=focusKey!=null;
+        Recenter.IsEnabled=current?.Located==true;
         ZoomIn.IsEnabled=focusKey!=null && zoom<MapCamera.MaxZoom;
         ZoomOut.IsEnabled=focusKey!=null && zoom>MapCamera.MinZoom;
         if (focusKey==null || w<=0 || h<=0)
@@ -181,6 +182,16 @@ public partial class MainWindow
             Canvas.SetTop(element,py);
             Surface.Children.Add(element);
         }
+        if (MapTab.IsChecked==true && Target is Lot target)
+        {
+            var pt=Project(target,zoom);
+            var r=Geo.Pixels(RangeMeters,target.Lat!.Value,zoom);
+            Put(new System.Windows.Shapes.Ellipse{Width=2*r,Height=2*r,Stroke=Brushes.RoyalBlue,
+                StrokeThickness=2,Fill=new SolidColorBrush(Color.FromArgb(27,31,96,254)),IsHitTestVisible=false},
+                pt.X-left-r,pt.Y-top-r);
+            Put(new Border{Background=Brushes.RoyalBlue,Padding=new(6,3,6,3),CornerRadius=new(6),
+                Child=new TextBlock{Text="目的地",Foreground=Brushes.White},IsHitTestVisible=false},pt.X-left-25,pt.Y-top-26);
+        }
         if (heat)
         {
             foreach (var lot in visible.Where(l=>l.Located && l.Fresh(Lot.Now)))
@@ -196,7 +207,21 @@ public partial class MainWindow
                     pt.X-left-radius,pt.Y-top-radius);
             }
         }
-        foreach (var lot in visible.Where(l => l.Located).OrderBy(l => l.Key == focusKey))
+        var grouped=visible.Where(l=>l.Located && l.Key!=focusKey)
+            .GroupBy(l=>{var p=Project(l,zoom);double cell=heat?23:53;
+                return (Math.Floor(p.X/cell),Math.Floor(p.Y/cell));});
+        var skip=new HashSet<string>();
+        foreach(var group in grouped.Where(g=>zoom<=14 && g.Count()>1))
+        {
+            var pt=Project(group.First(),zoom);
+            if(!InRange(pt.X-left,pt.Y-top))continue;
+            foreach(var l in group)skip.Add(l.Code);
+            var badge=new Border {Tag="#group",CornerRadius=new(13),Padding=new(6,3,6,3),
+                BorderBrush=Brushes.White,BorderThickness=new Thickness(1),Background=Brushes.MidnightBlue,
+                ToolTip="按一下放大此區域",Child=new TextBlock {Text=group.Count()+"場",Foreground=Brushes.White,FontSize=11}};
+            Put(badge,pt.X-left-17,pt.Y-top-12);
+        }
+        foreach (var lot in visible.Where(l => l.Located && !skip.Contains(l.Code)).OrderBy(l => l.Key == focusKey))
         {
             var point = Project(lot,zoom);
             double x = point.X-left, y = point.Y-top;

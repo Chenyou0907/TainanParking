@@ -18,6 +18,10 @@ internal static class Verification
             Releases.ParseTag("v1.10.0")>Releases.ParseTag("v1.9.9"),"正式版辨識與數字排序");
         Check(Releases.ParseTag("v1.3.0-beta")==null && Releases.ParseTag("v1.3")==null &&
             Releases.ParseTag("latest")==null,"排除預覽版與無效標籤");
+        var mid=Geo.Unproject(new System.Windows.Point(1048576,1048576),13);
+        Check(mid.Lat==0 && mid.Lon==0,"地圖反投影");
+        Check(Geo.Pixels(500,23,15)>Geo.Pixels(300,23,15) &&
+            Math.Abs(Geo.Pixels(500,23,15)*2-Geo.Pixels(500,23,16))<0.01,"半徑圈與層級");
         var camera=new MapCamera();
         var center=new System.Windows.Point(7000000,3600000);
         var offset=new System.Windows.Vector(101,-63);

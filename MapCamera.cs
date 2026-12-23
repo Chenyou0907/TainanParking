@@ -136,6 +136,7 @@ public partial class MainWindow
         EndGesture();
         if (!click) return;
         if (doubleClick) ScaleMap(1,FromCenter(point));
+        else if (code!=null && code.StartsWith("#group")) ScaleMap(1,FromCenter(point));
         else if (code!=null) _=SelectPin(code,selectionVersion);
     }
     [System.Runtime.InteropServices.DllImport("user32.dll")]

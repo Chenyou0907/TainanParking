@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v1.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.4.0)　智慧地圖與步行規劃
+
+地標搜尋、Windows 定位、右鍵選點、半徑篩選、步行距離與時間、標記群組及全螢幕地圖。
+
 ## [v1.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.3.0)　版本管理與更新檢查
 
 主視窗與偏好設定顯示版本。可手動查詢 GitHub 最新正式版，查閱歷代變更與下載舊版。

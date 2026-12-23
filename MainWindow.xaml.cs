@@ -34,6 +34,8 @@ public partial class MainWindow : Window
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
         Height = Math.Min(Height,SystemParameters.WorkArea.Height);
         Loaded += async (_,_) => {
+            MapRange.ItemsSource=new[]{"300 公尺","500 公尺","1 公里","3 公里"};
+            MapRange.SelectedIndex=1;
             VehicleBox.ItemsSource=Lot.Types.Values;
             VehicleBox.SelectedIndex=0;
             Order.ItemsSource=new[]{"綜合推薦","距離最近","費用最低","空位最多"};
@@ -141,7 +143,7 @@ public partial class MainWindow : Window
         var now = Lot.Now;
         var query = Search.Text.Trim();
         Hint.Visibility = query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        visible = lots.Where(x => (District.SelectedIndex <= 0 || x.Zone == (string)District.SelectedItem)
+        visible = lots.Where(x => Within(x) && (District.SelectedIndex <= 0 || x.Zone == (string)District.SelectedItem)
             && (StarsTab.IsChecked != true || stars.Contains(x.Key))
             && (Mode.SelectedIndex switch {
                  <= 0 => true, 1 => x.Fresh(now) && x.Free > 0, _ => x.State(now) == (string)Mode.SelectedItem })
@@ -176,6 +178,10 @@ public partial class MainWindow : Window
 
     void ShowLot()
     {
+        if (WalkButton.Tag as string!=current?.Key) WalkInfo.Text="";
+        WalkButton.Tag=current?.Key;
+        WalkButton.IsEnabled=Target!=null && current?.Located==true;
+        AreaInfo.Text=$"範圍內 {visible.Count} 場";
         OtherLots.Children.Clear();
         Details.Visibility = current == null ? Visibility.Hidden : Visibility.Visible;
         if (current is Lot lot)

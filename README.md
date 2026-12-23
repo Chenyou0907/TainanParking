@@ -2,7 +2,7 @@
 
 [下載 Windows x64 最新版](https://github.com/Chenyou0907/TainanParking/releases/latest) · [版本沿革](CHANGELOG.md) · [歷代下載](https://github.com/Chenyou0907/TainanParking/releases)
 
-目前版本 **v1.3.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
+目前版本 **v1.4.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
 
 以 C# 和 WPF 製作的 Windows 停車助手。從臺南市七類車位中選出目的地，查看附近使用率、比較停車費，在手機開啟導航，離場後統計每月實付金額。
 
@@ -10,9 +10,15 @@
 
 [期末專題報告與完整程式碼](TainanParking.pdf) · [政府資料開放平臺](https://data.gov.tw/dataset/102772)
 
+## v1.4.0　智慧地圖與步行規劃
+
+在車位地圖手動搜尋地標或按右鍵選點，可選 300、500、1000、3000 公尺直線範圍，並切換全螢幕（Esc 離開）。數字加「場」的群組可點擊放大。按「目前位置」才會請求 Windows 授權。僅支援臺南周邊，拒絕定位可手動選點。
+
+地標文字送交 [Nominatim](https://nominatim.openstreetmap.org/)，請勿輸入個資。可用環境變數 TAINAN_NOMINATIM 更換服務根網址。步行按鈕將起點及終點座標送往 [FOSSGIS OSRM](https://routing.openstreetmap.de/)，道路及地圖 © OpenStreetMap contributors。路線為路網推估，不包含停車場內步行或出入口差異。
+
 ## 如何執行
 
-Windows 10 或 11，使用 .NET 8 SDK。以 Visual Studio 2022 開啟 `Parking.csproj`，安裝「.NET 桌面開發」工作負載並還原 NuGet 套件後按 F5。也可以在專案根目錄執行下列指令。
+Windows 10 版本 2004 或更新版本、Windows 11，使用 .NET 8 SDK。以 Visual Studio 2022 開啟 `Parking.csproj`，安裝「.NET 桌面開發」工作負載並還原 NuGet 套件後按 F5。也可以在專案根目錄執行下列指令。
 
 ```powershell
 dotnet run --project Parking.csproj -c Release
@@ -60,4 +66,4 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 dotnet run --project Parking.csproj -c Release -p:Verify=true -- --live
 ```
 
-移除 `-- --live` 可離線執行 36 項檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。
+移除 `-- --live` 可離線執行功能檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。

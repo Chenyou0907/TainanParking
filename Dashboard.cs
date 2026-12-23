@@ -104,6 +104,7 @@ public partial class MainWindow
         if (MapTab.IsChecked==true) { heat=true; ResetCamera(13); }
         if (Home.IsChecked==true || StarsTab.IsChecked==true) { heat=false; ResetCamera(15); }
         Display();
+        if (MapTab.IsChecked==true && Target!=null) CenterPlace();
         if (Explore.Visibility==Visibility.Visible && Table.SelectedItem!=null)
             Table.ScrollIntoView(Table.SelectedItem);
     }
@@ -118,7 +119,9 @@ public partial class MainWindow
         bool stats=ChartTab.IsChecked==true, map=MapTab.IsChecked==true, settings=SettingsTab.IsChecked==true;
         Explore.Visibility=Show(!(plan || trips || settings));
         Insights.Visibility=Show(stats);
-        SiteCard.Visibility=Show(!stats);
+        SiteCard.Visibility=Show(!stats && !wide);
+        MapTools.Visibility=Show(map);
+        Metrics.Visibility=Show(!map);
         Settings.Visibility=Show(settings);
         TripPanel.Visibility=Show(trips);
         PlanPanel.Visibility=Show(plan);
@@ -133,12 +136,13 @@ public partial class MainWindow
     void Plan()
     {
         var now=Lot.Now;
-        Origin.Text=current==null?"請先在總覽選擇停車場":"目的地　"+current.Label;
+        var origin=Target??current;
+        Origin.Text=destination!=null?"目的地　"+destination.Name:current==null?"請先在總覽選擇停車場":"目的地　"+current.Label;
         bool valid=int.TryParse(Duration.Text,out var minutes) && minutes is >=1 and <=1440;
         var previous=(Choices.SelectedItem as Choice)?.Site.Code;
-        var list=current==null || !valid ? [] : Planner.Rank(lots,current,now,minutes,Order.SelectedIndex,
+        var list=origin==null || !valid ? [] : Planner.Rank(lots,origin,now,minutes,Order.SelectedIndex,
             Wet,Radius.SelectedIndex switch {0=>1,1=>3,2=>5,_=>double.MaxValue});
-        Quote.ToolTip=Quote.Text=current==null || !valid ? "請輸入 1 至 1440 分鐘" :
+        Quote.ToolTip=Quote.Text=destination!=null?"以地圖目的地為中心，可在車位地圖清除目的地。":current==null || !valid ? "請輸入 1 至 1440 分鐘" :
             $"本站 {current.State(now)}　費用 {Planner.Money(Planner.Price(current.Fee,Vehicle,now,now.AddMinutes(minutes)))}　｜　"+
             (current.Fee.Length==0?"市府未提供費率":current.Fee);
         Rules.Text="同車種有位替代場　距離 45 分、空位 35 分、費用 20 分。未知費率不加分，低價排序僅列可試算場站。"+
@@ -147,7 +151,7 @@ public partial class MainWindow
         Choices.SelectedItem=list.Find(c=>c.Site.Code==previous)??list.FirstOrDefault();
         Choose.IsEnabled=list.Count>0;
         NoChoice.Visibility=Show(list.Count==0);
-        NoChoice.Text=!valid?"停車時間需在 1 至 1440 分鐘之間":current is not {Located:true}?
+        NoChoice.Text=!valid?"停車時間需在 1 至 1440 分鐘之間":origin is not {Located:true}?
             "請選擇有座標的目的地":"沒有符合條件的替代場，請放大範圍或切換排序";
     }
     void PickChoice(object sender,RoutedEventArgs e)
