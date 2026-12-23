@@ -204,6 +204,19 @@ internal static class Verification
             first with{Updated=now.AddDays(-1),Free=0,Total=300}],now);
         Check(press.Pressure==70 && AreaScore.Sum("test",[],now).Pressure==null,"全市加權壓力與空集合");
         Check(AreaScore.Monday(new DateTime(2027,1,3))==new DateTime(2026,12,28),"跨年週報界線");
+        Check(LinkSession.Local(System.Net.IPAddress.Parse("192.168.1.9")) &&
+            !LinkSession.Local(System.Net.IPAddress.Parse("203.0.113.1")),"連動僅限私人或本機 IPv4");
+        var session=new LinkSession();
+        try
+        {
+            await session.Start(System.Net.IPAddress.Loopback,(_,_)=>Task.FromResult<object?>(new{ok=true}));
+            using var http=new System.Net.Http.HttpClient();
+            var denied=await http.GetAsync(session.Address+"/state");
+            Check((int)denied.StatusCode==401,"未配對不能讀手機資料");
+            http.DefaultRequestHeaders.Authorization=new("Bearer",new Uri(session.Url).Fragment[1..]);
+            Check((await http.GetStringAsync(session.Address+"/state")).Contains("true"),"配對後可同步");
+        }
+        finally {await session.End();}
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

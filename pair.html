@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺南停車連動</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#edf5ff;background:#0e1a2a;margin:auto;padding:20px;max-width:600px}
+h1{font-size:24px}h2{font-size:18px;margin:0 0 10px}p{margin:7px 0;color:#b8cee8}
+article{padding:17px;background:#172a42;border-radius:16px;margin:13px 0}
+strong{color:#74ecd2;font-size:28px}button,label,input{display:block;padding:12px;color:#102d38;border-radius:10px;background:#6ae4c4;font:inherit;border:none;cursor:pointer;text-align:center}
+input{width:100%;background:#e7f0ff;text-align:left}button{margin:8px 0;width:100%}
+[hidden]{display:none!important}small{color:#acc9dd}li{margin:7px 0}ol{padding-left:20px}
+#items button{background:#233e60;color:white;text-align:left}
+#items .marked{color:#8af4d6}
+</style>
+<h1>臺南停車連動</h1>
+<p id="state" role="status">正在連線…</p>
+<main hidden id="content">
+<article>
+<h2 id="lot"></h2>
+<strong id="time" aria-live="polite"></strong>
+<p id="space"></p>
+<div id="tools">
+<button id="sound">開啟本頁到時提示音</button>
+<label for="photo">拍照或選擇車位照片</label>
+<input type="file" id="photo" accept="image/*" capture="environment" hidden>
+<p id="result"></p>
+<small>畫面和電腦需保持開啟。背景、鎖屏或靜音時可能無法提醒。</small>
+</div>
+</article>
+<article><h2>最近一次行程</h2><ol id="tour"></ol></article>
+<article><h2 id="kind">收藏</h2>
+<input type="search" id="find" placeholder="搜尋場站以加入收藏">
+<div id="items"></div></article>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key=location.hash.slice(1);
+history.replaceState(null,'',location.pathname);
+let info,until,audio,alerted,working=false;
+async function api(path,body){
+ const r=await fetch('/'+path,{headers:{Authorization:'Bearer '+key},method:body?'POST':'GET',
+ body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error(r.status===409?'車位已有照片、編輯中或計時已結束':'連線失敗或配對已結束');
+ return r.json();
+}
+function showItems(){
+ const box=$('items');box.replaceChildren();
+ for(const s of info.sites.filter(s=>$('find').value?s.name.includes($('find').value):s.star)){
+  const b=document.createElement('button');
+  b.className=s.star?'marked':'';
+  b.textContent=(s.star?'★ ':'☆ ')+s.name;
+  b.onclick=async()=>{
+   try{b.disabled=true;await api('star',JSON.stringify({code:s.code,add:!s.star}));await sync()}
+   catch(e){$('state').textContent=e.message}finally{b.disabled=false}
+  };
+  box.append(b);
+ }
+ if(!box.childElementCount)box.textContent='沒有符合的場站';
+}
+$('find').oninput=showItems;
+$('sound').onclick=async()=>{
+ audio=new AudioContext();await audio.resume();$('sound').textContent='已啟用，請保持頁面開啟';
+};
+function tick(){
+ if(!info||!info.trip)return;
+ const sec=Math.max(0,Math.ceil((until-performance.now())/1000));
+ $('time').textContent=sec?Math.floor(sec/60)+' 分 '+sec%60+' 秒':'已達提醒時間';
+ if(!sec&&audio&&alerted!==info.trip){
+  alerted=info.trip;const tone=audio.createOscillator();tone.frequency.value=750;tone.connect(audio.destination);
+  tone.start();tone.stop(audio.currentTime+0.7);
+ }
+}
+$('photo').onchange=async()=>{
+ const f=$('photo').files[0],id=info?.trip;if(!f||!id)return;
+ try{
+  const img=await createImageBitmap(f),c=document.createElement('canvas'),r=Math.min(1,1200/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  img.close();
+  const jpg=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+  if(!jpg)throw Error('無法轉換照片');
+  await api('photo/'+id,jpg);$('result').textContent='照片已存至電腦';
+ }catch(e){$('result').textContent=e.message}
+ $('photo').value='';
+};
+async function sync(){
+ if(working)return;working=true;
+ try{
+  const data=await api('state');if(info?.trip!==data.trip)$('result').textContent='';
+  info=data;until=performance.now()+data.seconds*1000;
+  $('state').textContent='已同步　'+data.stamp+'　請勿分享配對碼';
+  $('lot').textContent=data.name;$('time').textContent='';$('space').textContent=data.spot;
+  $('tools').hidden=!data.trip;$('kind').textContent='我的收藏 · '+data.kind;
+  $('tour').replaceChildren();
+  for(const line of data.tour.length?data.tour:['尚無行程']){
+   const li=document.createElement('li');li.textContent=line;$('tour').append(li);
+  }
+  $('content').hidden=false;tick();showItems();
+ }catch(e){$('state').textContent=e.message+'，請重新掃碼';$('content').hidden=true;info=null}
+ finally{working=false}
+}
+sync();setInterval(tick,500);setInterval(sync,10000);
+</script></html>

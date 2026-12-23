@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             timer.Start();
             await RefreshAsync();
         };
-        Closed += (_,_) => { ready = false; timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); movie.Stop(); pulse.Stop();store?.Dispose();
+        Closed += (_,_) => { ready = false; _=StopPair(); timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); movie.Stop(); pulse.Stop();store?.Dispose();
             if(Showcase.Enabled)Showcase.Clean(dataFolder); };
     }
     void StoreError()

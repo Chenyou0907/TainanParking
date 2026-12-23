@@ -149,6 +149,7 @@ public partial class MainWindow
         Notify("備份完成　"+dialog.FileName);
     });
     void LocalRestore(object sender,RoutedEventArgs e)=>Safely(db=>{
+        if(pair!=null){Tell("請先停止手機連動");return;}
         if(active!=null || busy){Tell("請先結束計時並等候更新完成");return;}
         var dialog=new OpenFileDialog{Filter="SQLite 備份|*.db"};
         if(dialog.ShowDialog(this)!=true)return;

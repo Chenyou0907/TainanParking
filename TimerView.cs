@@ -15,6 +15,7 @@ public partial class MainWindow
     {
         if (!ready) return;
         CountDown();
+        if(pair!=null && DateTime.UtcNow>=pair.Expires)_=StopPair();
         var now=Lot.Now;
         var delta=active==null?TimeSpan.Zero:now-active.Start;
         if (delta<TimeSpan.Zero) delta=TimeSpan.Zero;

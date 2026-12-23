@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.6.0)　手機與電腦連動
+
+使用限時配對同步行程、停車倒數、提醒、車位照片與收藏。
+
 ## [v2.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.5.0)　城市數據中心
 
 檢視停車壓力、行政區與場站排行、異常資料、歷史縮時及每週報告。

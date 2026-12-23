@@ -6,11 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>TainanParking</AssemblyName>
-    <Version>2.5.0</Version>
+    <Version>2.6.0</Version>
     <RootNamespace>Parking</RootNamespace>
     <ApplicationIcon>parking.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+    <EmbeddedResource Include="pair.html" LogicalName="Parking.Pair"/>
     <EmbeddedResource Include="Demo.json" LogicalName="Parking.Demo"/>
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="Parking.Versions"/>
     <PackageReference Include="SkiaSharp" Version="4.159.0" />

@@ -150,6 +150,7 @@
       <Button Name="TourButton" Content="多站行程" Click="TourView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
       <Button Name="CityButton" Content="立體地圖" Click="OpenCity" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
       <Button Name="Hub" Content="城市數據" Click="OpenHub" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
+      <Button Name="PairButton" Content="手機連動" Click="PairView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
       <RadioButton x:Name="SettingsTab" Checked="TabChanged" Tag="偏好設定">
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
         <TextBlock Text="偏好設定"/></StackPanel>
