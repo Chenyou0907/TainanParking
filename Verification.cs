@@ -256,6 +256,21 @@ internal static class Verification
         Check(Regional.Candidates([sampleSpot],sampleSpot,visit,now,[]).Count==1&&
             Regional.Candidates([sampleSpot],sampleSpot,visit with{Mode=3},now,[]).Count==0&&
             Regional.Candidates([sampleSpot],sampleSpot,visit with{Budget=100},now,[]).Count==0,"純位置不假設空位與價格");
+        var stop=new Node("YouBike","臺北市",new("測試",25.0478,121.517),"測試",now,0,12);
+        Check(stop.Availability(now).Contains("可借 0")&&!stop.Availability(now.AddMinutes(16)).Contains("可借")&&
+            !(stop with{Active=false}).Availability(now).Contains("可借"),"借還數量、過期與暫停服務");
+        var connections=Mobility.Near(stop.Point.Point("car"),3);
+        Check(connections.Select(x=>x.Kind).Distinct().Count()==3&&connections.All(x=>x.Point.Point("car").Distance(stop.Point.Point("car"))<=3),"臺北三類轉乘與直線半徑");
+        var outFile=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+        try
+        {
+            Export.Write(outFile,[sampleSpot,ty],[sampleSpot.Code],now);
+            using var selectedDoc=JsonDocument.Parse(File.ReadAllText(outFile));
+            var single=selectedDoc.RootElement.EnumerateArray().Single();
+            Check(single.GetProperty("Free").ValueKind==JsonValueKind.Null&&single.GetProperty("Region").GetString()=="臺中市"&&
+                single.GetProperty("Source").GetString()==Taiwan.Osm,"選取匯出保留縣市、來源與空值");
+        }
+        finally{File.Delete(outFile);}
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
@@ -291,6 +306,11 @@ internal static class Verification
                 }
             }
             finally {Directory.Delete(stage,true);}
+        }
+        if(args.Contains("--bikes"))
+        {
+            var liveBikes=await Mobility.Bikes();
+            Check(liveBikes.Any(x=>x.Availability(Lot.Now).Contains("可借")),$"臺北 YouBike 即時借還 {liveBikes.Length} 筆");
         }
         if(args.Contains("--cities"))
         {

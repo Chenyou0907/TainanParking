@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.0.0)　臺灣智慧交通整合
+
+從停車場查找公車站、YouBike 與充電站，對照地圖、距離及步行方向。
+
 ## [v3.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.5.0)　跨縣市 AI 行程
 
 對話規劃跨縣市停車與旅遊動線，標示各站空位可信度、距離與導航。

@@ -9,8 +9,11 @@
 - [高雄停車場](https://data.gov.tw/dataset/46944)僅使用登記資料，未收錄空位。
 - [內政部國土測繪中心縣市界](https://data.gov.tw/dataset/7442)採用 COUNTY_MOI_1140318 圖資作縣市歸類。Regions.json 為簡化外環（經度、緯度），定位遇到內含的臺北市及嘉義市時優先判定內層。邊界附近可能有誤差。
 
+- [臺北市政府交通局 YouBike 2.0](https://data.gov.tw/dataset/137993) 依 sno 區分，使用 infoTime、act、available_rent_bikes、available_return_bikes 與座標。超過 15 分鐘或未啟用不顯示可借還數。
+- 臺北 ChargingStation、桃園 chargingSpaces 為來源的充電設施登記值。該數值無法確認插頭規格、車種、營運及即時使用情況。
+
 ## 開放街圖
 
-ParkingPlaces.json 為獨立開放資料庫，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 分享，相同授權適用其衍生資料庫。可從本版原始碼下載完整 JSON。政府 API、程式與開放街圖資料分別提供。
+ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立開放資料庫，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 分享，相同授權適用其衍生資料庫。可從本版原始碼下載完整 JSON。政府 API、程式與開放街圖資料分別提供。
 
-使用 [Geofabrik 臺灣摘錄](https://download.geofabrik.de/asia/taiwan.html)（HTTP 最後修改日 2026-12-22 UTC），選取 amenity=parking 節點及封閉範圍的代表點，排除標為私人、禁止、顧客、許可、住戶、路邊及禁汽車等項目。以縣市分組，欄位依序為 OSM 識別碼、緯度、經度、名稱、道路。沒有名稱時顯示識別碼。位置可能重複、缺漏或變動，不代表合法可停、入口、現在營業或仍有空位。
+使用 [Geofabrik 臺灣摘錄](https://download.geofabrik.de/asia/taiwan.html)（HTTP 最後修改日 2026-12-22 UTC），選取 amenity=parking 節點及封閉範圍的代表點，排除標為私人、禁止、顧客、許可、住戶、路邊及禁汽車等項目。以縣市分組，欄位依序為 OSM 識別碼、緯度、經度、名稱、道路。沒有名稱時顯示識別碼。B 為有名稱或營運者的公車站點，Y 為 bicycle_rental 中品牌或名稱符合 YouBike、Ubike、微笑單車的站點，E 為 charging_station（含機車換電等設施）。三者沿用相同欄位，未收錄即時班次或設備狀態。位置可能重複、缺漏或變動，不代表合法可停、入口、現在營業或仍有空位。

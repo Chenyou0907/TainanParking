@@ -2,13 +2,23 @@
 
 [下載 Windows x64 最新版](https://github.com/Chenyou0907/TainanParking/releases/latest) · [版本沿革](CHANGELOG.md) · [歷代下載](https://github.com/Chenyou0907/TainanParking/releases)
 
-目前版本 **v3.5.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
+目前版本 **v4.0.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
 
 以 C# 和 WPF 製作的 Windows 停車助手。依縣市資料範圍選出目的地，查看附近使用率、比較停車費，在手機開啟導航，離場後統計每月實付金額。
 
-![海安路周邊立體地圖](overview.png)
+![臺北周邊轉乘實測](overview.png)
 
 [期末專題報告與完整程式碼](TainanParking.pdf) · [政府資料開放平臺](https://data.gov.tw/dataset/102772)
+
+## v4.0.0　臺灣智慧交通整合
+
+- **停好車之後去哪裡**　選定停車場，開啟「周邊轉乘」。可依公車、YouBike、充換電切換，範圍有 500 公尺、1 公里及 3 公里。按「顯示在地圖」查看列表標記，點選單一站點可取得步行路徑。
+- **借車與還車**　臺北市資料集 137993 提供可借及可還數。圖中承德鄭州路口站在 16:12 回報可借 12 輛、可還 24 輛。回報逾 15 分鐘、暫停服務或資料無效時不顯示數量。其餘縣市以位置為主。
+- **充換電與公車**　公車標記是站點，未串接班次。臺北與桃園使用官方充電設施登記欄位，另顯示開放街圖的充換電位置，可能重複或包含機車換電站。使用前請確認車種、插頭、營運與可用狀況。
+
+本版整合 22 縣市的停車位置，實測有時效可判定的汽車空位來自臺北、桃園與臺南。新北車位無回報時間，高雄登記資料和其他縣市位置均不納入即時排名。位置與轉乘索引 © OpenStreetMap contributors，ODbL 1.0。詳見 [資料來源與授權](DATA.md)。
+
+![臺北車站步行路網](transfer-walk.png)
 
 ## v1.4.0　智慧地圖與步行規劃
 
@@ -181,4 +191,4 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 dotnet run --project Parking.csproj -c Release -p:Verify=true -- --live
 ```
 
-移除 `-- --live` 可離線執行功能檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 SkiaSharp、OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。
+移除 `-- --live` 可離線執行功能檢查。連線模式另檢查天氣與市府資料。加上 `--cities --bikes` 測試各縣市及臺北借還資料。安裝模型後可另加 `--model-test`。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 SkiaSharp、OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。

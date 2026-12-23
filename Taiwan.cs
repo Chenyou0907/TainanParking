@@ -61,7 +61,7 @@ internal static class Taiwan
             string F(string k)=>Field(o,k);
             return new Lot("TY-"+F("parkId"),F("parkName"),F("areaName"),F("address"),F("payGuide"),
                 Num(F("surplusSpace")),Num(F("totalSpace")),t,Coord(F("wgsX")),Coord(F("wgsY")))
-                {Region="桃園市",Source="桃園市 · 25940"};
+                {Region="桃園市",Source="桃園市 · 25940",Charging=Num(F("chargingSpaces"))};
         }).ToList();
     }
     static List<Lot> Kaohsiung(string json)
@@ -94,7 +94,7 @@ internal static class Taiwan
         var (lat,lon)=Wgs(Coord(f("TW97X")),Coord(f("TW97Y")));
         return new((tp?"TP-":"NT-")+f("ID"),f("NAME"),f("AREA"),f("ADDRESS"),f("PAYEX"),
             spaces.Car,Num(f("TOTALCAR")),time,lat,lon){
-            Region=tp?"臺北市":"新北市",Source=tp?"臺北市 · 128435":"新北市 · 122955 / 122902",
+            Charging=tp?Num(f("ChargingStation")):null,Region=tp?"臺北市":"新北市",Source=tp?"臺北市 · 128435":"新北市 · 122955 / 122902",
             Spaces=new(){["moto"]=new(spaces.Moto,Num(f("TOTALMOTOR")))}};
     }
     static async Task<List<Lot>> Taipei()

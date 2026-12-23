@@ -112,7 +112,7 @@
      <Border Background="{DynamicResource Brand}" Width="35" Height="35" CornerRadius="11">
       <TextBlock Text="P" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Foreground="#092D32" HorizontalAlignment="Center"/>
      </Border>
-     <TextBlock Text="智慧停車" FontSize="17" FontWeight="Bold" Margin="9,0,0,0"/>
+     <TextBlock Text="智慧交通" FontSize="17" FontWeight="Bold" Margin="9,0,0,0"/>
     </StackPanel>
     <ComboBox x:Name="RegionBox" DockPanel.Dock="Top" Margin="10,0,10,10" Padding="10,6" SelectionChanged="RegionChanged" ToolTip="選擇縣市"/>
     <StackPanel DockPanel.Dock="Bottom" Margin="11,4,11,18">
@@ -132,6 +132,7 @@
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
         <TextBlock Text="車位地圖"/></StackPanel>
       </RadioButton>
+      <Button Name="Transfer" Click="TransferSheet" Content="周邊轉乘" Margin="5,2" Padding="9,8" Style="{StaticResource Primary}"/>
       <Button Name="Across" Click="AcrossSheet" Content="全臺搜尋" Margin="5,2" Padding="9,7"/>
       <Button Name="Pressure" Click="ShowPressure" Content="全臺壓力圖" Margin="5,2" Padding="9,7"/>
       <Button Name="Coverage" Click="AreaSheet" Content="縣市資料" Margin="5,2" Padding="9,7"/>
@@ -396,6 +397,7 @@
         <Button Name="Scan" Content="手機 QR" Click="ShowQr" Padding="10,7"/>
         <Button Content="比價" Click="GoPlan" Padding="10,7"/>
         <Button Content="計時" Click="GoTrips" Padding="10,7"/>
+        <Button Content="轉乘" Click="TransferSheet" Padding="10,7"/>
         <Button Name="MyRating" Content="評價與資料" Click="Feedback" Padding="10,7"/>
        </WrapPanel>
        <TextBlock x:Name="Address" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,4" FontSize="13"/>

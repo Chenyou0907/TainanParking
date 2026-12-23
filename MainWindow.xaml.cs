@@ -99,6 +99,7 @@ public partial class MainWindow : Window
     {
         if(busy||Showcase.Enabled||!Taiwan.Cities.Contains(city))return;
         region=city;RegionBox.SelectedItem=city;
+        StopPlayback();Timeline.Value=0;stopRequest++;stops=[];routes.Clear();queried.Clear();
         feed=[];lots=[];current=null;marked.Clear();focusKey=null;
         weather=null;weatherCheck=default;WeatherText.Text="查詢中…";
         lookupId++;destination=null;track=null;PlaceInput.Clear();PlaceName.Text="右鍵選點，或輸入地標後按搜尋";
