@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>TainanParking</AssemblyName>
+    <RootNamespace>Parking</RootNamespace>
+    <ApplicationIcon>parking.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OxyPlot.Wpf" Version="2.2.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.28" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Verify)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <StartupObject>Parking.Verification</StartupObject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Verify)' != 'true'">
+    <Compile Remove="Verification.cs" />
+  </ItemGroup>
+</Project>
