@@ -197,6 +197,9 @@ internal static class Verification
             Tour.Choose(tourSites,2,matrix,matrix,now,20,false,false,new())?.Bill==40,"分次進位與全程停車費");
         matrix[0,1]=matrix[1,0]=double.PositiveInfinity;
         Check(Tour.Choose(tourSites,2,matrix,matrix,now,20,true,false,new())==null,"不可通行時不估算");
+        var shape=Geo.Structures("""{"elements":[{"type":"node","id":1,"lat":23,"lon":120},{"type":"node","id":2,"lat":23.001,"lon":120},{"type":"node","id":3,"lat":23,"lon":120.001},{"type":"way","nodes":[1,2,3,1],"tags":{"building":"yes"}}]}""",
+            first with{Lat=23,Lon=120});
+        Check(shape.Single().Building && shape[0].Shape[1].Y<0 && shape[0].Shape[2].X>0,"建物閉合及北、東投影");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

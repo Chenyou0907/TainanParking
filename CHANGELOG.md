@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.4.0)　立體城市地圖
+
+在可旋轉、傾斜與縮放的日夜場景中查看立體建築與剩餘車位變化。
+
 ## [v2.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.3.0)　多站行程與成本比較
 
 安排景點順序，比較一次停車和逐站移車的步行、費用與雨天偏好，匯出行程 PDF。

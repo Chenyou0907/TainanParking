@@ -77,7 +77,7 @@ public partial class MainWindow : Window
             timer.Start();
             await RefreshAsync();
         };
-        Closed += (_,_) => { ready = false; timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); movie.Stop(); store?.Dispose();
+        Closed += (_,_) => { ready = false; timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); movie.Stop(); pulse.Stop();store?.Dispose();
             if(Showcase.Enabled)Showcase.Clean(dataFolder); };
     }
     void StoreError()
@@ -126,6 +126,7 @@ public partial class MainWindow : Window
             }
             feed=fresh;
             ProjectType();
+            if(City.IsVisible)AnimateCity();
             marked.IntersectWith(lots.Select(x => x.Code));
             try { store?.Save(feed, now); } catch { StoreError(); }
             SetZones();

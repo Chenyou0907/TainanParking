@@ -148,6 +148,7 @@
       </RadioButton>
       <Button Name="ArrivalButton" Content="抵達預測" Click="ArrivalView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
       <Button Name="TourButton" Content="多站行程" Click="TourView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
+      <Button Name="CityButton" Content="立體地圖" Click="OpenCity" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
       <RadioButton x:Name="SettingsTab" Checked="TabChanged" Tag="偏好設定">
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
         <TextBlock Text="偏好設定"/></StackPanel>
@@ -574,6 +575,26 @@
      </StackPanel>
     </ScrollViewer>
    </Border>
+  <Border Name="City" Style="{StaticResource Panel}" Grid.RowSpan="4" Visibility="Collapsed" Panel.ZIndex="69" Padding="16">
+   <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+     <Button DockPanel.Dock="Right" Name="CityClose" Content="關閉" Click="LeaveCity"/>
+     <Button DockPanel.Dock="Right" Name="Sun" Content="日夜切換" Click="SunClick"/>
+     <Button DockPanel.Dock="Right" Name="ResetCity" Content="重設視角" Click="ResetScene"/>
+     <TextBlock Name="CityTitle" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <TextBlock Name="CityInfo" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"/>
+    <Grid ClipToBounds="True">
+     <Canvas Name="Town" Background="Transparent" MouseLeftButtonDown="OrbitStart" MouseLeftButtonUp="OrbitEnd" MouseMove="Orbit" MouseWheel="Dolly" SizeChanged="ResizeTown"/>
+     <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="#EC142537" CornerRadius="9" Padding="14,9" Margin="15" IsHitTestVisible="False">
+      <StackPanel>
+       <TextBlock Foreground="White" Text="柱高表示剩餘格數　·　拖曳旋轉與傾斜，滾輪縮放"/>
+       <TextBlock Foreground="#97EDDB" Margin="0,4,0,0" Text="青綠 充足　橙 偏少　紅 已滿　灰 待確認"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </DockPanel>
+  </Border>
   <Border Name="Sheet" Grid.RowSpan="4" Panel.ZIndex="75" Background="#99061222" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
    <Border Style="{StaticResource Panel}" Width="700" Padding="22" Margin="16" VerticalAlignment="Center">
     <DockPanel>
