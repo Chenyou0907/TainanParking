@@ -158,6 +158,11 @@ public partial class MainWindow
                     if(goals.Any(g=>g.Distance(goal)<.01)){status.Text="兩站搜尋結果重複，請調整地標";return;}
                     goals.Add(goal);
                 }
+                if(NeedsRegional(goals))
+                {
+                    await RegionalTrip(goals,new(terms,minutes,null,null,0){Rain=wet},status,Active);
+                    return;
+                }
                 var now=Lot.Now;
                 var near=goals.SelectMany(g=>lots.Where(l=>l.Located && l.Fresh(now) && l.Free>0 &&
                     !l.Conflicting && g.Distance(l)<=2).OrderBy(l=>l.Distance(g)).Take(4)).DistinctBy(l=>l.Key).ToList();

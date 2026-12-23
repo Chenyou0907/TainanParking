@@ -117,7 +117,7 @@
     <ComboBox x:Name="RegionBox" DockPanel.Dock="Top" Margin="10,0,10,10" Padding="10,6" SelectionChanged="RegionChanged" ToolTip="選擇縣市"/>
     <StackPanel DockPanel.Dock="Bottom" Margin="11,4,11,18">
      <Button x:Name="Theme" Click="ToggleTheme" Content="切換淺色" Padding="10,9"/>
-     <TextBlock Text="市區天氣" Margin="9,17,0,3" Foreground="{DynamicResource Muted}" FontSize="12"/>
+     <TextBlock Text="區域參考天氣" Margin="9,17,0,3" Foreground="{DynamicResource Muted}" FontSize="12"/>
      <TextBlock x:Name="WeatherText" Margin="9,0,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="查詢中…"/>
      <TextBlock FontSize="12" Margin="9,3,0,0"><Hyperlink Foreground="{DynamicResource Muted}" Click="WeatherSource">Open-Meteo</Hyperlink></TextBlock>
     </StackPanel>
@@ -572,7 +572,7 @@
       <TextBlock Text="資料與隱私" Style="{StaticResource Heading}" Margin="0,22,0,8"/>
       <TextBlock Style="{StaticResource Description}" Text="車位超過 30 分鐘未更新，或數字、時間異常時，不列入統計與推薦。特殊車位只列出市府回報容量為正的場站。"/>
       <TextBlock Style="{StaticResource Description}" Text="收藏、上次查詢、近 30 天車位、停車紀錄與主題保存在本機。只有程式執行期間會更新資料及發出提醒。"/>
-      <TextBlock Style="{StaticResource Description}" Text="天氣採市區固定點。按「目前位置」才會請求 Windows 定位。地圖向 OSM 請求圖磚，搜尋字詞交由 Nominatim，步行將起訖座標交由 routing.openstreetmap.de，衛星影像使用 Esri，查設施時傳送中心位置給 Overpass。"/>
+      <TextBlock Style="{StaticResource Description}" Text="天氣採縣市代表點。按「目前位置」才會請求 Windows 定位。地圖向 OSM 請求圖磚，搜尋字詞交由 Nominatim，步行將起訖座標交由 routing.openstreetmap.de，衛星影像使用 Esri，查設施時傳送中心位置給 Overpass。"/>
       <TextBlock Style="{StaticResource Description}" Text="趨勢為近期空位的線性推估，至少需 4 個時間點、跨度達 10 分鐘，且最新回報在 10 分鐘內。"/>
       <WrapPanel Margin="0,19,0,0">
        <Button Content="目前縣市資料來源" Click="DataSource"/>

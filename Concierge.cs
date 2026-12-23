@@ -86,6 +86,7 @@ public partial class MainWindow
     {
         if(Showcase.Enabled){Tell("AI 管家需要連線查地標與路網");return;}
         OpenSheet("AI 停車管家");
+        Line("跨縣市請加上縣市名，例如「臺北市臺北車站＋臺中市臺中車站，停一小時，就近」。");
         if(conversation!=null)Line("上次　"+conversation.Summary,true);
         var input=new TextBox{Text=conversation==null?utterance:"",MaxLength=165,TextWrapping=TextWrapping.Wrap,MinHeight=56};
         SheetBody.Children.Add(input);
@@ -127,7 +128,7 @@ public partial class MainWindow
             {
                 string sentence=input.Text;
                 var p=RequestPlan.Converse(sentence,conversation,Lot.Now);
-                if(rain && !sentence.Contains("不要地下"))p.Rain=true;
+                if(rain && !sentence.Contains("不要地下") && !p.Places.Any(t=>Taiwan.Cities.Any(c=>c!=region&&t.Replace('台','臺').Contains(c))))p.Rain=true;
                 if(LocalModel.Available)
                 {
                     info.Text="本機模型分析中…";

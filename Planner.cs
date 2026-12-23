@@ -96,14 +96,15 @@ public record Weather(DateTime Time,double Temp,double Rain)
         +"&current=temperature_2m,precipitation&timezone=Asia%2FTaipei";
     static readonly HttpClient Client=new(){Timeout=TimeSpan.FromSeconds(10)};
     public bool Recent(DateTime now)=>Time>=now.AddMinutes(-45) && Time<=now.AddMinutes(5);
-    public static async Task<Weather> Load()
+    public static async Task<Weather> Load(double lat=22.99,double lon=120.20)
     {
         string payload;
-        try {payload=await Client.GetStringAsync(Url);}
+        string url=Url.Replace("22.99&longitude=120.20",FormattableString.Invariant($"{lat:F3}&longitude={lon:F3}"));
+        try {payload=await Client.GetStringAsync(url);}
         catch(HttpRequestException ex) when((int?)ex.StatusCode is 502 or 503 or 504)
         {
             await Task.Delay(1800);
-            payload=await Client.GetStringAsync(Url);
+            payload=await Client.GetStringAsync(url);
         }
         using var json=JsonDocument.Parse(payload);
         var c=json.RootElement.GetProperty("current");

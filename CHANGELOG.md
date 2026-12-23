@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v3.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.5.0)　跨縣市 AI 行程
+
+對話規劃跨縣市停車與旅遊動線，標示各站空位可信度、距離與導航。
+
 ## [v3.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.4.0)　全臺停車壓力地圖
 
 依有效回報的容量加權計算使用率，分色顯示縣市並依壓力排序。

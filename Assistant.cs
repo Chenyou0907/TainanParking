@@ -118,6 +118,11 @@ public partial class MainWindow
                 places.Add(p);
             }
             var goals=places.Select(p=>p.Point(Vehicle)).ToArray();
+            if(NeedsRegional(goals))
+            {
+                await RegionalTrip(goals,plan,status,Active);
+                return;
+            }
             var now=Lot.Now;
             var habits=plan.Personal && store!=null?store.Patterns(Vehicle,now):new Habits(0,0,[]);
             var candidates=Planner.Rank(lots.Where(l=>l.Located && !l.Conflicting),goals[0],now,plan.Minutes,0,false,3,terms:fares)

@@ -250,6 +250,12 @@ internal static class Verification
         var report=PressureRow.From("桃園市",[ty with{Total=10,Free=5,Updated=now},ty with{Total=90,Free=15,Updated=now},ty],now);
         Check(report.Score.Count==2&&report.Score.Pressure==80&&PressureRow.From("臺中市",[],now).Score.Pressure==null,"加權及空白區域");
         Check(PressureRow.Color(59)!=PressureRow.Color(60)&&PressureRow.Color(84)!=PressureRow.Color(85)&&PressureRow.Color(null)!=PressureRow.Color(0),"分級臨界與未知");
+        var visit=RequestPlan.Converse("臺北市臺北車站＋臺中市臺中車站，停一小時，就近",null,now);
+        Check(visit.Places.Length==2&&visit.Minutes==60,"跨區對話條件");
+        var sampleSpot=Taiwan.Points("臺中市")[0];
+        Check(Regional.Candidates([sampleSpot],sampleSpot,visit,now,[]).Count==1&&
+            Regional.Candidates([sampleSpot],sampleSpot,visit with{Mode=3},now,[]).Count==0&&
+            Regional.Candidates([sampleSpot],sampleSpot,visit with{Budget=100},now,[]).Count==0,"純位置不假設空位與價格");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

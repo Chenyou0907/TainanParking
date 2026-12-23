@@ -78,9 +78,11 @@ public partial class MainWindow
         if ((Lot.Now-weatherCheck).TotalMinutes<(weather==null?1:10)) return;
         weatherCheck=Lot.Now;
         var city=region;
-        if(city!="臺南市"){WeatherText.Text="暫無氣象";return;}
+        var pts=Taiwan.Points(city);
+        var center=pts.OrderBy(x=>x.Lat).ElementAt(pts.Count/2);
+        WeatherText.ToolTip=city+"參考點氣象，非目的地預報";
         Weather? result;
-        try { result=await Weather.Load(); } catch {result=null;}
+        try { result=city=="臺南市"?await Weather.Load():await Weather.Load(center.Lat!.Value,center.Lon!.Value); } catch {result=null;}
         if(city!=region)return;
         weather=result;
         if (!ready) return;

@@ -44,7 +44,9 @@ internal static partial class Geo
     public static async Task<Place[]> Find(string query,string city="臺南市")
     {
         var q=query.Replace("台","臺").Replace("臺南火車站","臺南車站");
-        if (!Taiwan.Cities.Any(q.Contains)) q=city+" "+q;
+        var prefix=Taiwan.Cities.FirstOrDefault(x=>q.StartsWith(x[..2]));
+        if(prefix==null)q=city+" "+q;
+        else if(q.StartsWith(prefix))q=prefix+" "+q[3..];
         string host=Environment.GetEnvironmentVariable("TAINAN_NOMINATIM")??"https://nominatim.openstreetmap.org";
         var url=host.TrimEnd('/')+"/search?countrycodes=tw&format=jsonv2&accept-language=zh-TW&limit=5&q="+Uri.EscapeDataString(q);
         using var doc=JsonDocument.Parse(await Read(url));
