@@ -29,3 +29,7 @@ ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立�
 ## v4.4.0　道路影像與交通警示
 
 [警廣即時路況 15221](https://data.gov.tw/dataset/15221)、[觀光署活動 7778](https://data.gov.tw/dataset/7778)、高公局影像 37665。點選後以系統瀏覽器開啟攝影機串流，無錄影。災情由文字篩選，並非官方警戒分級。
+
+## v4.5.0　停車費省錢助手
+
+沿用各停車資料來源的費率與使用者自訂條件。距離為球面直線距離。僅適用能解析的完整單一費率，無法確定的價格不排名。

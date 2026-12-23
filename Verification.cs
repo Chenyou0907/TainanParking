@@ -294,6 +294,8 @@ internal static class Verification
             var reports=Bulletin.Reports();var events=Bulletin.Events();
             foreach(var t in new[]{reports,events})Check((await t).Length>0,"取得公開通報或活動");
         }
+        var prices=QuoteRow.Compare([first with{Fee="每小時40元"},first with{Code="other",Fee="每小時30元每日上限90元"},first with{Code="missing",Fee=""}],first,now.Date.AddHours(9),240,[]);
+        Check(prices[0].Planned==90&&prices[0].Long==90&&prices[1].Planned==160&&prices[2].Planned==null,"長短停與未知費率排序");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

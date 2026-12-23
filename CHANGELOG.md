@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.5.0)　停車費省錢助手
+
+依停留時間比較鄰近場站的短停、長停及當日上限，標出可節省金額。
+
 ## [v4.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.4.0)　道路影像與交通警示
 
 查看國道攝影機、事故、施工、災害與近期活動，出發前掌握周邊路況。
