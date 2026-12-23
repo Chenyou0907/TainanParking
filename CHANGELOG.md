@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.4.0)　道路影像與交通警示
+
+查看國道攝影機、事故、施工、災害與近期活動，出發前掌握周邊路況。
+
 ## [v4.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.3.0)　多路線與抵達時間
 
 比較開車備選路線、距離與預計抵達時間，對照沿線國道路速。

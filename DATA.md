@@ -25,3 +25,7 @@ ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立�
 ## v4.3.0　多路線與抵達時間
 
 [高公局路段](https://tisvcloud.freeway.gov.tw/history/motc20/Section.xml)、[路速 37658](https://data.gov.tw/dataset/37658)、[攝影機 37665](https://data.gov.tw/dataset/37665)以路段編號、方向與里程關聯。OSRM 由 routing.openstreetmap.de 提供，路網 © OpenStreetMap contributors。
+
+## v4.4.0　道路影像與交通警示
+
+[警廣即時路況 15221](https://data.gov.tw/dataset/15221)、[觀光署活動 7778](https://data.gov.tw/dataset/7778)、高公局影像 37665。點選後以系統瀏覽器開啟攝影機串流，無錄影。災情由文字篩選，並非官方警戒分級。

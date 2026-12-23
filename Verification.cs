@@ -288,6 +288,12 @@ internal static class Verification
         Check(!Network.Merge("臺中市",tdxSites,[]).Single().Fresh(now)&&Taiwan.Resource<JsonElement[]>("Chiayi").Length==29,"無對應回報不計入與嘉義場站");
         var road=DrivePath.Parse("""{"waypoints":[{"distance":1}],"routes":[{"distance":1350,"duration":300,"geometry":{"coordinates":[[120,23],[120.01,23]]}}]}""").Single();
         Check(road.Minutes==5&&road.Km==1.35&&road.Near(new("",23,120))<.001,"開車路線單位與鄰近取樣");
+        Check(Bulletin.Group("道路施工","施工封閉")=="災害與封路"&&Bulletin.Group("事故","回堵")=="事故","路況關鍵字優先與事故分類");
+        if(args.Contains("--roads"))
+        {
+            var reports=Bulletin.Reports();var events=Bulletin.Events();
+            foreach(var t in new[]{reports,events})Check((await t).Length>0,"取得公開通報或活動");
+        }
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
