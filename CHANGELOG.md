@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v1.8.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.8.0)　省錢助手與年度支出
+
+設定各場車種的自訂費率、時數與金額折抵，查看下一次加價時間、費用差額及年度統計。
+
 ## [v1.7.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.7.0)　新版儀表板與分析報表
 
 首頁儀表板、側欄動畫、平滑縮放、載入骨架、通知中心、PDF 分析報表及程式內更新紀錄。

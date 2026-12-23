@@ -8,7 +8,10 @@ public record Trip(long Id,string Name,string Kind,DateTime Start,string Fee,int
     public string Length => (Stop!.Value-Start).TotalMinutes<1 ? "未滿 1 分" :
         $"{Math.Ceiling((Stop.Value-Start).TotalMinutes):N0} 分";
     public string Cost => Paid.HasValue ? Planner.Money(Paid) : Estimate.HasValue ? "估 "+Planner.Money(Estimate) : "待確認";
-    public int? Calculate(DateTime now)=>Planner.Price(Fee,Kind,Start,now);
+    public int? Calculate(DateTime now){
+        var m=Meter.Read(this);
+        return m.Terms.Bill(m.Fee,Kind,Start,now);
+    }
     public bool Due(DateTime now)=>now>=Start.AddMinutes(Alarm);
 }
 
@@ -36,7 +39,8 @@ public sealed partial class Store
         cmd.Parameters.AddWithValue("$n",site.Name);
         cmd.Parameters.AddWithValue("$k",site.Vehicle);
         cmd.Parameters.AddWithValue("$s",now.Ticks);
-        cmd.Parameters.AddWithValue("$f",site.Fee);
+        var terms=Fares().GetValueOrDefault(site.Key,FareTerms.Default);
+        cmd.Parameters.AddWithValue("$f",new Meter(site.Fee,terms,site.Key,site.Lat,site.Lon).Pack());
         cmd.Parameters.AddWithValue("$a",minutes);
         cmd.ExecuteNonQuery();
     }

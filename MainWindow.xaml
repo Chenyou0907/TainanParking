@@ -419,6 +419,7 @@
        <Slider Name="PriceWeight" Minimum="0" Maximum="100" Value="20" ValueChanged="Replan" Width="115" Margin="7,0"/>
        <Button Content="恢復預設" Click="ResetWeights" Padding="9,4"/>
       </WrapPanel>
+      <TextBlock Name="Difference" Margin="0,4,0,0" FontWeight="Bold"/>
       <TextBlock Name="RouteHint" Foreground="{DynamicResource Mint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
       <TextBlock Name="Rules" Style="{StaticResource Description}"/>
      </StackPanel>
@@ -444,6 +445,8 @@
      <StackPanel DockPanel.Dock="Top">
       <DockPanel>
        <Button DockPanel.Dock="Right" Click="GoHome" Content="回總覽選場"/>
+       <Button DockPanel.Dock="Right" Name="AnnualButton" Content="年度分析" Click="Annual"/>
+       <Button DockPanel.Dock="Right" Name="FareButton" Content="費率與折抵" Click="FareDialog"/>
        <Button Name="ActiveNote" DockPanel.Dock="Right" Click="EditCar" Content="記住車位與照片"/>
        <TextBlock Name="TripSite" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
@@ -460,6 +463,7 @@
           <Button Name="StartTrip" Click="BeginTrip" Content="開始計時" Style="{StaticResource Primary}"/>
           <Button Name="EndTrip" Click="FinishTrip" Content="結束並存檔"/>
          </WrapPanel>
+         <TextBlock Name="Jump" Foreground="{DynamicResource Mint}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,7,0,0"/>
          <TextBlock x:Name="TripHint" Style="{StaticResource Description}"/>
         </StackPanel>
        </DockPanel>
@@ -549,6 +553,19 @@
      </StackPanel>
     </ScrollViewer>
    </Border>
+  <Border Name="Sheet" Grid.RowSpan="4" Panel.ZIndex="75" Background="#99061222" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+   <Border Style="{StaticResource Panel}" Width="700" Padding="22" Margin="16" VerticalAlignment="Center">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button Name="CloseOverlay" DockPanel.Dock="Right" Click="CloseSheet" Content="關閉"/>
+      <TextBlock Name="SheetTitle" Style="{StaticResource Heading}"/>
+     </DockPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="505">
+      <StackPanel Name="SheetBody"/>
+     </ScrollViewer>
+    </DockPanel>
+   </Border>
+  </Border>
   <Border Name="Skeleton" Grid.Row="2" Style="{StaticResource Panel}" Visibility="Collapsed" Panel.ZIndex="12" Padding="22">
    <UniformGrid Rows="8" Columns="2" Opacity=".7">
     <UniformGrid.Triggers>

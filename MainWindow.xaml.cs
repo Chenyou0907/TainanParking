@@ -51,6 +51,7 @@ public partial class MainWindow : Window
             try
             {
                 store = new Store(dataFolder);
+                fares=store.Fares();
                 stars = store.Stars();
                 lots = feed = store.Last();
                 ApplyTheme(store.Light);

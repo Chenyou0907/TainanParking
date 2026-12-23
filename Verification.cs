@@ -97,6 +97,11 @@ internal static class Verification
         var backtest=Enumerable.Range(0,9).Select(i=>(now.AddMinutes(5*i),i+1)).ToList();
         Check(Analysis.Errors(backtest,next,15,now.AddMinutes(40)).SequenceEqual([0,0,0]),"僅以過去資料回測");
         Check(Planner.Rank([next,far],first,now,60,0,false,3,100,0,0)[0].Site==next,"距離優先權重");
+        var terms=new FareTerms(30,15,90,30,10,5);
+        var fare=new Meter("",terms,"k",23,120);
+        var timedTrip=new Trip(1,"測試","car",now,fare.Pack(),60);
+        Check(timedTrip.Calculate(now.AddMinutes(31))==5 && timedTrip.Calculate(now.AddHours(5))==80,"折抵與日上限");
+        Check(fare.Next(timedTrip,now.AddMinutes(58))==now.AddMinutes(60),"跳表時間");
         var folder=Directory.CreateTempSubdirectory("parking-check-").FullName;
         try
         {

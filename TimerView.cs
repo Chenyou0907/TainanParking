@@ -21,6 +21,7 @@ public partial class MainWindow
         Elapsed.Text=$"{(long)delta.TotalHours:00}:{delta.Minutes:00}:{delta.Seconds:00}";
         Running.Content=Elapsed.Text;
         Owed.Text=active==null?"尚未開始":"預估 "+Planner.Money(active.Calculate(now));
+        WatchMeter(now);
         if (active==null || sounded || !active.Due(now)) return;
         sounded=true;
         System.Media.SystemSounds.Asterisk.Play();

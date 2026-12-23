@@ -152,7 +152,7 @@ public partial class MainWindow
         double d=DistanceWeight.Value*weight,v=VacancyWeight.Value*weight,p=PriceWeight.Value*weight;
         var previous=(Choices.SelectedItem as Choice)?.Site.Code;
         candidates=origin==null || !valid || !money || !steps || sum==0? [] : Planner.Rank(lots,origin,now,minutes,Order.SelectedIndex,
-            Wet,Radius.SelectedIndex switch {0=>1,1=>3,2=>5,_=>double.MaxValue},d,v,p)
+            Wet,Radius.SelectedIndex switch {0=>1,1=>3,2=>5,_=>double.MaxValue},d,v,p,fares)
             .Where(c=>budget==int.MaxValue || c.Price<=budget).ToList();
         var list=candidates.Select(c=>c with {Path=routes.GetValueOrDefault(c.Site.Code)})
             .Where(c=>limit==int.MaxValue || c.Path?.Meters<=limit)
@@ -162,10 +162,12 @@ public partial class MainWindow
         if (limit!=int.MaxValue && queried.Count>0)
             RouteHint.Text+=$" 已查 {queried.Count} 場，{queried.Count-routes.Count} 場無路線。";
         Quote.ToolTip=Quote.Text=destination!=null?"以地圖目的地為中心，可在車位地圖清除目的地。":current==null || !valid ? "請輸入 1 至 1440 分鐘" :
-            $"本站 {current.State(now)}　費用 {Planner.Money(Planner.Price(current.Fee,Vehicle,now,now.AddMinutes(minutes)))}　｜　"+
+            $"本站 {current.State(now)}　費用 {Planner.Money(fares.GetValueOrDefault(current.Key,FareTerms.Default).Bill(current.Fee,Vehicle,now,now.AddMinutes(minutes)))}　｜　"+
             (current.Fee.Length==0?"市府未提供費率":current.Fee);
         Rules.Text=$"同車種有位替代場　距離 {d:0}%、空位 {v:0}%、費用 {p:0}%。未知費率不加分，低價排序僅列可試算場站。"+
             (Wet?" 市區降雨，推定地下場加 15 分。":" 未套用雨天加分。");
+        var prices=list.Where(c=>c.Price.HasValue).Select(c=>c.Price!.Value).ToArray();
+        Difference.Text=prices.Length>=2?$"可比較 {prices.Length} 場 · 最低 NT$ {prices.Min():N0}，最高 NT$ {prices.Max():N0}，相差 NT$ {prices.Max()-prices.Min():N0}":"可試算場站不足兩場";
         Choices.ItemsSource=list;
         Choices.SelectedItem=list.Find(c=>c.Site.Code==previous)??list.FirstOrDefault();
         Choose.IsEnabled=list.Count>0;

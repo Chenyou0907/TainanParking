@@ -157,6 +157,7 @@ public partial class MainWindow
         if(busy || db.Active()!=null){Tell("更新中或計時尚未結束，請稍後再試");return;}
         var path=db.Restore(dialog.FileName);
         ApplyTheme(db.Light);
+        fares=db.Fares();
         stars=db.Stars();
         active=db.Active();
         sounded=false;

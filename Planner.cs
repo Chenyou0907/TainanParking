@@ -47,12 +47,12 @@ public static class Planner
     }
 
     public static List<Choice> Rank(IEnumerable<Lot> lots,Lot origin,DateTime now,int minutes,
-        int mode,bool wet,double radius,double distance=45,double vacancy=35,double price=20)
+        int mode,bool wet,double radius,double distance=45,double vacancy=35,double price=20,Dictionary<string,FareTerms>? terms=null)
     {
         var options=lots.Where(l=>l.Code!=origin.Code && l.Vehicle==origin.Vehicle && l.Fresh(now)
             && l.Free>0 && l.Distance(origin)<=radius).Select(l=>{
                 double km=l.Distance(origin);
-                var cost=Price(l.Fee,l.Vehicle,now,now.AddMinutes(minutes));
+                var cost=(terms?.GetValueOrDefault(l.Key)??FareTerms.Default).Bill(l.Fee,l.Vehicle,now,now.AddMinutes(minutes));
                 double points=distance/(1+km)+vacancy*Math.Min(1,l.Free!.Value/30d)
                     +(cost.HasValue?price/(1+cost.Value/50d):0);
                 if (wet && l.Name.Contains("地下")) points+=15;
