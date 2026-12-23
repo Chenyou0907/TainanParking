@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v1.7.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.7.0)　新版儀表板與分析報表
+
+首頁儀表板、側欄動畫、平滑縮放、載入骨架、通知中心、PDF 分析報表及程式內更新紀錄。
+
 ## [v1.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.6.0)　個人停車管理
 
 加入車位與照片備註、常用目的地、每月預算與支出分析、低空位提醒、SQLite 備份與還原。

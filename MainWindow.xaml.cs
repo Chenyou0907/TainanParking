@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     public MainWindow(string dataFolder)
     {
         InitializeComponent();
+        SetupExperience();
         Title += "  " + Releases.Tag;
         VersionText.Text = "臺南智慧停車系統  " + Releases.Tag;
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
@@ -70,7 +71,7 @@ public partial class MainWindow : Window
             timer.Start();
             await RefreshAsync();
         };
-        Closed += (_,_) => { ready = false; timer.Stop(); clock.Stop(); scrub.Stop(); store?.Dispose(); };
+        Closed += (_,_) => { ready = false; timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); store?.Dispose(); };
     }
     void StoreError()
     {
@@ -94,6 +95,7 @@ public partial class MainWindow : Window
     {
         if (busy) return;
         busy = true;
+        Skeleton.Visibility=Show(feed.Count==0);
         _=UpdateWeather();
         Refresh.IsEnabled = false;
         Connection.Text = "讀取市府資料中…";
@@ -127,15 +129,15 @@ public partial class MainWindow : Window
         {
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Amber");
             Connection.Text = lots.Count == 0 ? "無法連線" : "更新失敗，顯示上次資料";
-            Tell($"請稍後重新整理。{ex.Message}");
+            Notify($"請稍後重新整理。{ex.Message}");
         }
-        finally { busy = false; Refresh.IsEnabled = true; }
+        finally { busy = false; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }
         Display();
         if (alerts.Length > 0)
         {
-            Tell("收藏提醒　" + string.Join("、", alerts));
+            Notify("收藏提醒　" + string.Join("、", alerts));
             System.Media.SystemSounds.Asterisk.Play();
-            MessageBox.Show(this, Notice.Text,"空位提醒",MessageBoxButton.OK,MessageBoxImage.Information);
+
         }
     }
 
@@ -164,6 +166,11 @@ public partial class MainWindow : Window
             && (x.Name + x.Address + x.Zone + x.Code).Contains(query,StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(x => x.Fresh(now)).ThenByDescending(x => x.Free).ThenBy(x=>x.Code).ToList();
         var good = visible.Where(x => x.Fresh(now)).ToList();
+        int capacity=good.Sum(x=>x.Total!.Value), free=good.Sum(x=>x.Free!.Value);
+        Usage.Text=capacity==0?"—":$"{1d-(double)free/capacity:P1}";
+        ValidText.Text=$"有效 {good.Count} 場 · 共 {capacity:N0} 格";
+        UseMeter.Value=capacity==0?0:100d*(capacity-free)/capacity;
+        ExportReport.IsEnabled=visible.Count>0;
         CountText.Text = visible.Count.ToString("N0");
         FreeText.Text = good.Sum(x => x.Free).GetValueOrDefault().ToString("N0");
         FullText.Text = good.Count(x => x.Free == 0).ToString();
@@ -237,7 +244,7 @@ public partial class MainWindow : Window
         var code = current.Key;
         bool add = stars.Add(code);
         if (!add) stars.Remove(code);
-        Tell(add ? "已收藏。執行期間，從已滿轉為有空位時會提醒。" : "已取消收藏");
+        Notify(add ? "已收藏。執行期間，從已滿轉為有空位時會提醒。" : "已取消收藏");
         try { store?.Star(code,add); } catch { StoreError(); }
         Display();
     }
@@ -276,7 +283,7 @@ public partial class MainWindow : Window
             if (!string.Equals(Path.GetExtension(dialog.FileName), "." + type, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"請使用 .{type} 副檔名");
             Export.Write(dialog.FileName,source,selected,time);
-            Tell($"已匯出 {selected.Count} 筆至 {Path.GetFileName(dialog.FileName)}");
+            Notify($"已匯出 {selected.Count} 筆至 {Path.GetFileName(dialog.FileName)}");
         }
         catch (Exception ex) { Tell("無法匯出　" + ex.Message); }
     }

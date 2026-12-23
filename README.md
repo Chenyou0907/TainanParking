@@ -2,7 +2,7 @@
 
 [下載 Windows x64 最新版](https://github.com/Chenyou0907/TainanParking/releases/latest) · [版本沿革](CHANGELOG.md) · [歷代下載](https://github.com/Chenyou0907/TainanParking/releases)
 
-目前版本 **v1.6.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
+目前版本 **v1.7.0**。在「偏好設定」按「檢查更新」比對最新正式版。舊版可另行下載，切換前請先關閉程式並備份本機資料。
 
 以 C# 和 WPF 製作的 Windows 停車助手。從臺南市七類車位中選出目的地，查看附近使用率、比較停車費，在手機開啟導航，離場後統計每月實付金額。
 
@@ -27,6 +27,12 @@
 停車計時期間按「記住車位與照片」保存樓層、區域、車格、備註和一張照片，結束後可選取該筆再次編輯。月預算以實付比較，0 表示關閉。車位地圖的「常用地點」可儲存、前往及移除地點。偏好設定能設定收藏場空位由高於門檻降到門檻以下或等於時通知。
 
 備份使用本機 SQLite 快照，包含位置、照片與個人紀錄，未加密，請存放在安全位置。還原只接受結構相符的備份。先關閉其他程式實例並結束計時再操作，還原前自動在本機資料夾留存一份。
+
+## v1.7.0　新版儀表板與分析報表
+
+主畫面顯示有效容量與使用率，可用左上角選單收合側欄。首次讀取且尚無快照時呈現載入骨架，地圖縮放會依 Windows 動畫設定過渡。右下角通知中心保留本次執行最近 50 筆事件。偏好設定可以離線查看內建版本沿革。
+
+按「分析 PDF」依目前篩選的完整清單產生報表，每頁 20 場。過期、異常標示在表格內並排除於統計。只需部分資料可改用原有勾選匯出 CSV 或 JSON。分析 PDF 由 [SkiaSharp](https://www.nuget.org/packages/SkiaSharp/4.159.0) 產生，建議安裝微軟正黑體。
 
 ## 如何執行
 
@@ -58,10 +64,10 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 
 - [臺南市政府交通局資料集 102772](https://data.gov.tw/dataset/102772) 依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)使用。[市府 JSON 端點](https://soa.tainan.gov.tw/Api/Service/Get/91073f40-d251-42cc-9f4c-88e8937c9911)由程式預設每分鐘查詢。取得時間與場站回報時間不同。
 - 超過 30 分鐘為過期。時間缺失、超前逾 5 分鐘、容量無效或空位超出合理範圍為異常。兩者不列入有效統計、歷史與推薦。有效空位為零是已滿，非零且剩 5 格以下或占比不超過 10% 是偏少。
-- 基本分數為 `45/(1+公里數) + 35×min(空位/30,1) + 20/(1+費用/50)`。費率未知時費用項不加分。若啟用降雨偏好且近期市區降水量大於零，名稱含「地下」加 15 分。此為設計權重，地下場僅按名稱推定，不保證遮雨。
+- 預設基本分數為 `45/(1+公里數) + 35×min(空位/30,1) + 20/(1+費用/50)`。費率未知時費用項不加分。若啟用降雨偏好且近期市區降水量大於零，名稱含「地下」加 15 分。此為設計權重，地下場僅按名稱推定，不保證遮雨。
 - 僅解析完整符合簡單按時、半小時、日上限或可明確拆分汽機車的費率。未滿一個單位進位計費，日上限依臺灣午夜分段。未明示車種的簡單費率只用於一般小型車。複雜規則及缺漏顯示待確認，依現場公告為準。
 - 市區天氣來自 [Open-Meteo](https://open-meteo.com/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），固定參考點 22.99、120.20。正常更新約每 10 分鐘查詢一次，超過 45 分鐘的資料不加分。地圖 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，圖磚快取七天。
-- 本機資料位於 `%LOCALAPPDATA%\TainanParking`。收藏、車位歷史依車種區分，SQLite 保存上次快照、約 24 小時觀測、計時與停車紀錄。斷線時會提示並保留可用的上次資料。首次使用需要連網。
+- 本機資料位於 `%LOCALAPPDATA%\TainanParking`。收藏、車位歷史依車種區分，SQLite 保存上次快照、近 30 天觀測、計時與停車紀錄。斷線時會提示並保留可用的上次資料。首次使用需要連網。
 
 ## 程式結構與驗證
 
@@ -72,10 +78,13 @@ dotnet publish Parking.csproj -c Release -r win-x64 --self-contained true -p:Pub
 | MapCamera.cs、Visuals.cs | 滑鼠手勢、縮放、圖磚投影、熱圖、行政區排行與 OxyPlot 圖表 |
 | Store.cs、Trips.cs、TimerView.cs | SQLite、計時器、提醒與月統計 |
 | Releases.cs、Package.ps1 | 版本顯示、手動檢查更新、依提交打包及產生 SHA-256 檔案清單 |
+| Places.cs、Insights.cs | 地點、路網、歷史熱圖、時段比較與回測 |
+| Personal.cs、PersonalView.cs | 照片、備註、預算、個人資料備份與還原 |
+| Experience.cs、ParkingReport.cs | 動畫、通知中心、內建更新紀錄與 SkiaSharp 報表 |
 | Verification.cs | 隔離功能檢查與進階連線檢查 |
 
 ```powershell
 dotnet run --project Parking.csproj -c Release -p:Verify=true -- --live
 ```
 
-移除 `-- --live` 可離線執行功能檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。
+移除 `-- --live` 可離線執行功能檢查。連線模式另檢查天氣與市府資料。功能測試使用獨立暫存資料庫。專案套件與版本見 [Parking.csproj](Parking.csproj)，包含 SkiaSharp、OxyPlot.Wpf、QRCoder、Microsoft.Data.Sqlite 與 SQLitePCLRaw。

@@ -68,7 +68,7 @@ public partial class MainWindow
         selectionVersion++;
         var before=zoom;
         camera.Scale(steps,anchor);
-        if (zoom!=before) DrawMap();
+        if (zoom!=before) { AnimateZoom(before,anchor); DrawMap(); }
     }
     Vector FromCenter(Point point)=>point-new Point(Viewport.ActualWidth/2,Viewport.ActualHeight/2);
     void MapWheel(object sender,MouseWheelEventArgs e)

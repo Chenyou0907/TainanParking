@@ -104,8 +104,8 @@
   </Style>
  </Window.Resources>
  <Grid>
-  <Grid.ColumnDefinitions><ColumnDefinition Name="NavWidth" Width="158"/><ColumnDefinition/></Grid.ColumnDefinitions>
-  <Border Name="Sidebar" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+  <Grid.ColumnDefinitions><ColumnDefinition Name="NavWidth" Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Border Name="Sidebar" Width="158" ClipToBounds="True" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,22,0,27">
      <Border Background="#60E4C1" Width="35" Height="35" CornerRadius="11">
@@ -162,8 +162,9 @@
      <Button Click="RefreshClick" x:Name="Refresh" Content="重新整理" Style="{StaticResource Primary}"/>
     </StackPanel>
     <StackPanel Orientation="Horizontal">
-     <TextBlock x:Name="PageName" Text="停車總覽" FontSize="25" FontWeight="Bold" Margin="0,0,20,0"/>
-     <ComboBox Name="VehicleBox" Width="145" SelectionChanged="VehicleChanged" ToolTip="切換車種會清除勾選"/>
+     <Button Name="Fold" Content="&#xE700;" Click="ToggleSidebar" FontFamily="Segoe MDL2 Assets" FontSize="17" Padding="9" Margin="0,8,10,8" ToolTip="展開或收合側欄"/>
+     <TextBlock x:Name="PageName" Text="停車總覽" FontSize="23" FontWeight="Bold" Margin="0,0,12,0"/>
+     <ComboBox Name="VehicleBox" Width="124" SelectionChanged="VehicleChanged" ToolTip="切換車種會清除勾選"/>
      <Button x:Name="Running" Click="GoTrips" Visibility="Collapsed" Margin="12,9" Padding="9,4" Foreground="{DynamicResource Mint}"/>
     </StackPanel>
    </DockPanel>
@@ -195,28 +196,65 @@
     </DockPanel>
    </DockPanel>
   </Border>
-  <UniformGrid Name="Metrics" Grid.Row="1" Columns="4" Margin="-6,10,-6,14">
-   <Border Style="{StaticResource Panel}" Margin="6,0" Padding="18,9">
-    <DockPanel><TextBlock DockPanel.Dock="Top" Text="符合條件的停車場" Foreground="{DynamicResource Muted}" FontSize="13"/>
-     <StackPanel Orientation="Horizontal"><TextBlock x:Name="CountText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="29" Foreground="{DynamicResource Ink}" Text="—"/><TextBlock Text="場" Margin="8,8,0,0" Foreground="{DynamicResource Muted}"/></StackPanel>
-    </DockPanel>
+  <Grid Grid.Row="1" Name="Metrics" Margin="0,7,0,13">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="1.52*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border Background="#126356" CornerRadius="12" Margin="0,0,6,0" Padding="16,8">
+    <StackPanel VerticalAlignment="Center">
+     <DockPanel><TextBlock Text="車位使用率" Foreground="#DCFDF2" FontSize="13"/>
+      <TextBlock Name="Usage" FontFamily="Segoe UI" FontWeight="Bold" FontSize="21" Foreground="White" HorizontalAlignment="Right"/></DockPanel>
+     <ProgressBar Name="UseMeter" Foreground="#66F2C4" Background="#308478" Height="6" BorderThickness="0" Margin="0,6"/>
+     <TextBlock Name="ValidText" Foreground="#DCFDF2" FontSize="12"/>
+    </StackPanel>
    </Border>
-   <Border Style="{StaticResource Panel}" Margin="6,0" Padding="18,9">
-    <DockPanel><TextBlock DockPanel.Dock="Top" Text="剩餘車位" Foreground="{DynamicResource Muted}" FontSize="13"/>
-     <StackPanel Orientation="Horizontal"><TextBlock x:Name="FreeText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="29" Foreground="{DynamicResource Mint}" Text="—"/><TextBlock Text="格" Margin="8,8,0,0" Foreground="{DynamicResource Muted}"/></StackPanel>
-    </DockPanel>
+   <Border Grid.Column="1" Style="{StaticResource Panel}" Margin="5,0,5,0" Padding="14,9">
+    <StackPanel VerticalAlignment="Center">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Ink}" Text="&#xE8A5;"/>
+      <TextBlock Text="符合條件" Foreground="{DynamicResource Muted}" FontSize="13"/>
+     </DockPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+      <TextBlock Name="CountText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" Foreground="{DynamicResource Ink}"/>
+      <TextBlock Text="場" Margin="7,7,0,0" Foreground="{DynamicResource Muted}"/>
+     </StackPanel>
+    </StackPanel>
    </Border>
-   <Border Style="{StaticResource Panel}" Margin="6,0" Padding="18,9">
-    <DockPanel><TextBlock DockPanel.Dock="Top" Text="已滿停車場" Foreground="{DynamicResource Muted}" FontSize="13"/>
-     <StackPanel Orientation="Horizontal"><TextBlock x:Name="FullText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="29" Foreground="{DynamicResource Amber}" Text="—"/><TextBlock Text="場" Margin="8,8,0,0" Foreground="{DynamicResource Muted}"/></StackPanel>
-    </DockPanel>
+   <Border Grid.Column="2" Style="{StaticResource Panel}" Margin="5,0,5,0" Padding="14,9">
+    <StackPanel VerticalAlignment="Center">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Mint}" Text="&#xE73E;"/>
+      <TextBlock Text="剩餘車位" Foreground="{DynamicResource Muted}" FontSize="13"/>
+     </DockPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+      <TextBlock Name="FreeText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" Foreground="{DynamicResource Mint}"/>
+      <TextBlock Text="格" Margin="7,7,0,0" Foreground="{DynamicResource Muted}"/>
+     </StackPanel>
+    </StackPanel>
    </Border>
-   <Border Style="{StaticResource Panel}" Margin="6,0" Padding="18,9">
-    <DockPanel><TextBlock DockPanel.Dock="Top" Text="過期或異常" Foreground="{DynamicResource Muted}" FontSize="13"/>
-     <StackPanel Orientation="Horizontal"><TextBlock x:Name="BadText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="29" Foreground="{DynamicResource Muted}" Text="—"/><TextBlock Text="場" Margin="8,8,0,0" Foreground="{DynamicResource Muted}"/></StackPanel>
-    </DockPanel>
+   <Border Grid.Column="3" Style="{StaticResource Panel}" Margin="5,0,5,0" Padding="14,9">
+    <StackPanel VerticalAlignment="Center">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Amber}" Text="&#xE711;"/>
+      <TextBlock Text="已滿" Foreground="{DynamicResource Muted}" FontSize="13"/>
+     </DockPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+      <TextBlock Name="FullText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" Foreground="{DynamicResource Amber}"/>
+      <TextBlock Text="場" Margin="7,7,0,0" Foreground="{DynamicResource Muted}"/>
+     </StackPanel>
+    </StackPanel>
    </Border>
-  </UniformGrid>
+   <Border Grid.Column="4" Style="{StaticResource Panel}" Margin="5,0,0,0" Padding="14,9">
+    <StackPanel VerticalAlignment="Center">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Muted}" Text="&#xE7BA;"/>
+      <TextBlock Text="過期或異常" Foreground="{DynamicResource Muted}" FontSize="13"/>
+     </DockPanel>
+     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+      <TextBlock Name="BadText" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="26" Foreground="{DynamicResource Muted}"/>
+      <TextBlock Text="場" Margin="7,7,0,0" Foreground="{DynamicResource Muted}"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </Grid>
   <Grid Grid.Row="2" Name="Explore">
    <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" Name="LeftWidth" MinWidth="464"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Name="ListCard" Style="{StaticResource Panel}">
@@ -233,8 +271,9 @@
      </DockPanel>
      <DockPanel DockPanel.Dock="Bottom" Margin="12,12">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-       <Button x:Name="Csv" Click="SaveClick" Content="匯出 CSV"/>
-       <Button x:Name="Json" Style="{StaticResource Primary}" Click="SaveClick" Content="匯出 JSON"/>
+       <Button Name="ExportReport" Content="分析 PDF" Click="ReportClick" Padding="9,7" ToolTip="輸出目前清單的停車分析報告"/>
+       <Button x:Name="Csv" Click="SaveClick" Content="CSV" Padding="10,7"/>
+       <Button x:Name="Json" Style="{StaticResource Primary}" Click="SaveClick" Content="JSON" Padding="10,7"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal">
        <Button Content="全選結果" Click="SelectVisible" Padding="9,7"/>
@@ -292,6 +331,7 @@
          <Canvas Name="TileLayer" IsHitTestVisible="False"/>
          <Canvas Name="Surface"/>
         </Grid>
+        <Image Name="ZoomFrame" Stretch="Fill" IsHitTestVisible="False" Opacity="0"/>
         <Button Name="Recenter" Content="回到選取場站" Click="CenterMap" HorizontalAlignment="Left"
          VerticalAlignment="Top" Margin="9,7" Padding="10,6" FontSize="13" ToolTip="保持縮放比例，將選取的停車場移回中央"/>
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6">
@@ -477,6 +517,9 @@
         </StackPanel>
        </DockPanel>
       </Border>
+      <Expander Name="VersionLog" Header="查看更新紀錄" Foreground="{DynamicResource Mint}" FontWeight="Bold" Margin="0,0,0,15">
+       <StackPanel Name="ReleaseEntries" Margin="12,10,0,2"/>
+      </Expander>
       <TextBlock Text="顯示與更新" Style="{StaticResource Heading}"/>
       <WrapPanel Margin="0,16,0,10">
        <Button Click="ToggleTheme" Content="切換深淺色" Margin="0,0,24,0"/>
@@ -506,6 +549,47 @@
      </StackPanel>
     </ScrollViewer>
    </Border>
+  <Border Name="Skeleton" Grid.Row="2" Style="{StaticResource Panel}" Visibility="Collapsed" Panel.ZIndex="12" Padding="22">
+   <UniformGrid Rows="8" Columns="2" Opacity=".7">
+    <UniformGrid.Triggers>
+     <EventTrigger RoutedEvent="Loaded">
+      <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From=".32" To=".95"
+        Duration="0:0:0.72" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard>
+     </EventTrigger>
+    </UniformGrid.Triggers>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,55,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,55,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,55,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,55,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,55,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+    <Border Background="{DynamicResource Input}" CornerRadius="8" Margin="7,10,12,10"/>
+   </UniformGrid>
+  </Border>
+  <Border Name="Inbox" Panel.ZIndex="25" Grid.RowSpan="4" Visibility="Collapsed" Style="{StaticResource Panel}"
+   BorderBrush="{DynamicResource Mint}" Width="365" MaxHeight="430" Margin="10,10,10,45" VerticalAlignment="Bottom" HorizontalAlignment="Right" Padding="17">
+   <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+     <Button Content="關閉" Click="OpenInbox" DockPanel.Dock="Right" Padding="8,5"/>
+     <Button Content="清除" Click="ClearInbox" DockPanel.Dock="Right" Padding="8,5"/>
+     <TextBlock Text="通知中心" Style="{StaticResource Heading}"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Events"/></ScrollViewer>
+   </DockPanel>
+  </Border>
+  <Border Name="Toast" Grid.RowSpan="4" Panel.ZIndex="22" Visibility="Collapsed" MaxWidth="390" Margin="12,12,12,44"
+   HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="17,13" Background="#115F54" CornerRadius="10" MouseLeftButtonUp="ShowInbox" Cursor="Hand">
+   <TextBlock Name="ToastText" Foreground="White" TextWrapping="Wrap" MaxHeight="96"/>
+  </Border>
   <Border Grid.RowSpan="4" Name="NoteDialog" KeyboardNavigation.TabNavigation="Cycle" Background="#AA04101D" Visibility="Collapsed" Panel.ZIndex="60">
    <Border Style="{StaticResource Panel}" Width="670" VerticalAlignment="Center" Padding="23">
     <StackPanel>
@@ -533,6 +617,7 @@
    </Border>
   </Border>
   <DockPanel Grid.Row="3" Margin="1,6,1,0">
+   <Button Name="InboxButton" DockPanel.Dock="Right" Click="OpenInbox" Content="通知中心" Padding="9,2" Margin="12,0,0,0" FontSize="12"/>
    <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource Muted}" FontSize="12">臺南市政府交通局　過期及異常資料不計入空位</TextBlock>
    <TextBlock x:Name="Notice" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Mint}" FontSize="13"/>
   </DockPanel>

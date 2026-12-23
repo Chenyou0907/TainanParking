@@ -198,7 +198,7 @@ public partial class MainWindow
         WindowStyle=wide?WindowStyle.None:WindowStyle.SingleBorderWindow;
         WindowState=wide?WindowState.Maximized:formerState;
         Sidebar.Visibility=ListCard.Visibility=MainBar.Visibility=Show(!wide);
-        NavWidth.Width=new GridLength(wide?0:158);
+        NavWidth.Width=wide?new GridLength(0):GridLength.Auto;
         HeaderRow.Height=new GridLength(wide?0:54);
         Grid.SetColumn(MapColumn,wide?0:2);
         Grid.SetColumnSpan(MapColumn,wide?3:1);

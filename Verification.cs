@@ -100,6 +100,9 @@ internal static class Verification
         var folder=Directory.CreateTempSubdirectory("parking-check-").FullName;
         try
         {
+            var pdf=Path.Combine(folder,"test.pdf");
+            ParkingReport.Save(pdf,Enumerable.Repeat(first,21).ToArray(),now);
+            Check(File.ReadAllBytes(pdf).Take(4).SequenceEqual("%PDF"u8.ToArray()),"多頁分析 PDF 產生");
             var path=Path.Combine(folder,"selection.json");
             Export.Write(path,items,["a","e"],now);
             using var json=JsonDocument.Parse(File.ReadAllText(path));

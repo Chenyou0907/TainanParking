@@ -10,7 +10,7 @@ public partial class MainWindow
 {
     long noteId;
     byte[]? picture;
-    string? budgetKey;
+    string? budgetKey, lastExceeded;
     static string MonthKey(DateTime dt)=>dt.ToString("'budget-'yyyyMM");
     internal static string[] LowAlerts(IEnumerable<Lot> old,IEnumerable<Lot> items,DateTime now,int limit)
     {
@@ -46,7 +46,9 @@ public partial class MainWindow
         BudgetState.Text=limit==0?"本月尚未設定預算":over?$"超出預算 NT$ {total-limit:N0}":$"剩餘預算 NT$ {limit-total:N0}";
         BudgetState.Foreground=BudgetMeter.Foreground=(Brush)FindResource(over?"Amber":"Mint");
         BudgetMeter.Value=limit<=0?0:Math.Min(100,100d*total/limit);
-        if(over)Tell(BudgetState.Text);
+        string warning=id+":"+limit+":"+total;
+        if(over && lastExceeded!=warning)Notify(BudgetState.Text);
+        lastExceeded=over?warning:null;
         Costs.Children.Clear();
         foreach(var group in rows.Where(t=>t.Paid!=null).GroupBy(t=>t.Name)
             .Select(g=>(Name:g.Key,Sum:g.Sum(t=>(long)t.Paid!.Value))).OrderByDescending(x=>x.Sum))
@@ -144,7 +146,7 @@ public partial class MainWindow
         var dialog=new SaveFileDialog{Filter="SQLite 備份|*.db",FileName=$"停車備份_{Lot.Now:yyyyMMdd_HHmmss}.db"};
         if(dialog.ShowDialog(this)!=true)return;
         db.Backup(dialog.FileName);
-        Tell("備份完成　"+dialog.FileName);
+        Notify("備份完成　"+dialog.FileName);
     });
     void LocalRestore(object sender,RoutedEventArgs e)=>Safely(db=>{
         if(active!=null || busy){Tell("請先結束計時並等候更新完成");return;}
@@ -167,6 +169,6 @@ public partial class MainWindow
         SetZones();
         Connection.Text="已還原快照，請重新整理";
         Display();
-        Tell("還原完成。原始資料保存在 "+path);
+        Notify("還原完成。原始資料保存在 "+path);
     });
 }

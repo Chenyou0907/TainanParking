@@ -24,8 +24,7 @@ public partial class MainWindow
         if (active==null || sounded || !active.Due(now)) return;
         sounded=true;
         System.Media.SystemSounds.Asterisk.Play();
-        MessageBox.Show(this,$"{active.Name} 已達設定的 {active.Alarm} 分鐘，請確認停車時間。",
-            "停車時間提醒",MessageBoxButton.OK,MessageBoxImage.Information);
+        Notify($"{active.Name} 已達設定的 {active.Alarm} 分鐘，請確認停車時間。");
     }
 
     void ReadMonth()
