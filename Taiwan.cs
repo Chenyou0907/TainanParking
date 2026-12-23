@@ -10,7 +10,9 @@ namespace Parking;
 internal static class Taiwan
 {
     public const string Osm="© OpenStreetMap contributors · ODbL 1.0";
-    public static readonly string[] Cities=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市"];
+    public static readonly string[] Cities=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市",
+        "基隆市","新竹市","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣",
+        "屏東縣","宜蘭縣","花蓮縣","臺東縣","澎湖縣","金門縣","連江縣"];
     public static readonly Dictionary<string,int> Sources=new(){
         ["臺北市"]=128435,["新北市"]=122955,["桃園市"]=25940,["臺南市"]=102772,["高雄市"]=46944};
     public static string Link(string city)=>Sources.TryGetValue(city,out var id)?
@@ -22,6 +24,10 @@ internal static class Taiwan
         return JsonSerializer.Deserialize<T>(s)!;
     }
     static readonly Lazy<Dictionary<string,JsonElement>> index=new(()=>Resource<Dictionary<string,JsonElement>>("Places"));
+    public static int PointCount(string city)=>index.Value[city].GetArrayLength();
+    public static string Coverage(string city)=>city switch{
+        "臺北市" or "臺南市" or "桃園市"=>"含回報時間",
+        "高雄市"=>"登記資料","新北市"=>"無回報時間",_=>"位置索引"};
     public static List<Lot> Points(string city)
     {
         if(!index.Value.TryGetValue(city,out var items))return [];

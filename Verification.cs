@@ -11,7 +11,7 @@ internal static class Verification
         void Check(bool ok, string label)
         {
             if(!ok) throw new Exception(label);
-            Console.WriteLine($"PASS {++passed} {label}");
+            Console.WriteLine($"PASS {System.Threading.Interlocked.Increment(ref passed)} {label}");
         }
 
         Check(Releases.ParseTag(Releases.Tag)==Releases.Current &&
@@ -240,6 +240,9 @@ internal static class Verification
         var ty=Taiwan.Taoyuan("""<parkingLots updatetime="2026-01-01 00:00:00"><parkingLot><wgsX>24.95</wgsX><wgsY>121.29</wgsY><surplusSpace>-9</surplusSpace><totalSpace>20</totalSpace></parkingLot></parkingLots>""").Single();
         Check(ty.Located&&ty.Free==null&&ty.State(now)=="未回報"&&(ty with{Free=5,Updated=null}).State(now)=="未標時","缺值與時間不當即時");
         Check(Taiwan.Points("臺中市").All(l=>l.Located&&!l.Fresh(now)),"位置資料不計入空位");
+        Check(Taiwan.Cities.Distinct().Count()==22&&Taiwan.Cities.All(city=>Taiwan.PointCount(city)>0&&
+            Taiwan.Points(city).All(x=>x.Located&&x.Region==city&&!x.Fresh(now)&&x.Free==null)),"22 縣市位置與缺值");
+        Check(Taiwan.Cities.SelectMany(Taiwan.Points).DistinctBy(x=>x.Code).Count()==Taiwan.Cities.Sum(Taiwan.PointCount),"位置識別碼唯一");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

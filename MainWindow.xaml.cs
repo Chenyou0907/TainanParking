@@ -75,8 +75,8 @@ public partial class MainWindow : Window
             if(Showcase.Enabled){OfflineView();return;}
             _=AutoInstall();
             timer.Tick += async (_,_) => {
-                if (Automatic.IsChecked == true) await RefreshAsync();
-                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = "暫停自動更新"; Display(); }
+                if (Automatic.IsChecked == true && Taiwan.Sources.ContainsKey(region)) await RefreshAsync();
+                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = Taiwan.Sources.ContainsKey(region)?"暫停自動更新":"離線位置索引"; Display(); }
             };
             timer.Start();
             await RefreshAsync();
@@ -136,7 +136,14 @@ public partial class MainWindow : Window
         string[] alerts = [];
         try
         {
-            var fresh = await Task.Run(()=>Taiwan.Load(region));
+            List<Lot> fresh;
+            bool fallback=false;
+            try {fresh=await Task.Run(()=>Taiwan.Load(region));}
+            catch(Exception) when(feed.Count==0 && Taiwan.Sources.ContainsKey(region))
+            {
+                fallback=true;
+                fresh=Taiwan.Points(region);
+            }
             if (!ready) return;
             var now = Lot.Now;
             alerts = Lot.Alerts(Favorites(feed),Favorites(fresh),stars,now);
@@ -158,8 +165,8 @@ public partial class MainWindow : Window
             WeeklyIfDue();
             SetZones();
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Mint");
-            Connection.Text = fresh[0].Source==Taiwan.Osm?"離線位置索引":$"連線成功　{now:HH:mm:ss} 取得";
-            if (store != null) Tell(PageHint());
+            Connection.Text = fallback?"連線失敗 · 位置備援":fresh[0].Source==Taiwan.Osm?"離線位置索引":$"連線成功　{now:HH:mm:ss} 取得";
+            if (store != null) Tell(fresh[0].Source==Taiwan.Osm?"位置僅供參考，請確認現場開放狀態。":PageHint());
         }
         catch (Exception ex)
         {

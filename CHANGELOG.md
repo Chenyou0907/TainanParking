@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v3.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.2.0)　全臺停車場索引
+
+支援 22 縣市，查看各地位置索引與官方資料覆蓋，斷線時保留查找與導航能力。
+
 ## [v3.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.1.0)　六都停車資料整合
 
 在六都間切換，依回報時間、空位和容量判斷資料能否用於推薦。
