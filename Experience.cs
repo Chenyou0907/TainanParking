@@ -94,7 +94,7 @@ public partial class MainWindow
         if(data.Length==0){Notify("請先選擇有資料的範圍");return;}
         var when=Lot.Now;
         var file=new SaveFileDialog {Filter="PDF 文件|*.pdf",DefaultExt=".pdf",
-            FileName=$"臺南停車分析_{when:yyyyMMdd_HHmm}_{data[0].Kind}.pdf"};
+            FileName=$"{region}停車分析_{when:yyyyMMdd_HHmm}_{data[0].Kind}.pdf"};
         if(file.ShowDialog(this)!=true)return;
         try
         {

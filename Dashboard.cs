@@ -47,7 +47,7 @@ public partial class MainWindow
     void GoPlan(object sender,RoutedEventArgs e)=>PlanTab.IsChecked=true;
     void GoTrips(object sender,RoutedEventArgs e)=>TripsTab.IsChecked=true;
     void WeatherSource(object sender,RoutedEventArgs e)=>Open("https://open-meteo.com/");
-    void DataSource(object sender,RoutedEventArgs e)=>Open("https://data.gov.tw/dataset/102772");
+    void DataSource(object sender,RoutedEventArgs e)=>Open(feed.FirstOrDefault()?.Source==Taiwan.Osm?"https://www.openstreetmap.org/copyright":Taiwan.Link(region));
 
     void ApplyTheme(bool value)
     {
@@ -77,7 +77,12 @@ public partial class MainWindow
     {
         if ((Lot.Now-weatherCheck).TotalMinutes<(weather==null?1:10)) return;
         weatherCheck=Lot.Now;
-        try { weather=await Weather.Load(); } catch { weather=null; }
+        var city=region;
+        if(city!="臺南市"){WeatherText.Text="暫無氣象";return;}
+        Weather? result;
+        try { result=await Weather.Load(); } catch {result=null;}
+        if(city!=region)return;
+        weather=result;
         if (!ready) return;
         if (weather==null || !weather.Recent(Lot.Now))
         {

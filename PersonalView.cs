@@ -167,7 +167,7 @@ public partial class MainWindow
         marked.Clear();
         Threshold.Text=db.Value("low").ToString();
         Paid.Clear();
-        feed=db.Last();
+        RestoreArea(db.Last());
         ProjectType();
         SetZones();
         Connection.Text="已還原快照，請重新整理";

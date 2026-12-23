@@ -126,7 +126,7 @@ public partial class MainWindow
         if(m.Lat==null || m.Lon==null){Tell("此筆計時缺少座標");return;}
         var car=new Place(trip.Name,m.Lat.Value,m.Lon.Value);
         var from=start.Point(Vehicle);var to=car.Point(Vehicle);
-        if(!from.Located || !to.Located){Tell("請在臺南周邊選點");return;}
+        if(!from.Located || !to.Located){Tell("請在臺灣範圍內選點");return;}
         SetPlace(car);var id=lookupId;
         WalkInfo.Text="返程查詢中…";
         try

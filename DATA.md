@@ -1,0 +1,16 @@
+# 資料與授權
+
+政府資料使用[政府資料開放授權條款第 1 版](https://data.gov.tw/license)。以下連結提供各機關原始資料說明。程式採用臺灣當地時間，下載時間不替代回報時間。
+
+- [臺南市政府交通局](https://data.gov.tw/dataset/102772)提供分車種空位。
+- [臺北市交通資料](https://data.gov.tw/dataset/128435)以停車場代碼連接 XML 場站與剩餘車位，時間取動態檔 UPDATETIME。
+- [新北場站](https://data.gov.tw/dataset/122955)與[剩餘車位](https://data.gov.tw/dataset/122902)以 ID 串接。無回報時間者不計入即時統計。雙北的 TWD97 TM2 121 座標轉為經緯度。
+- [桃園停車資訊](https://data.gov.tw/dataset/25940)採用 XML 的總格數、剩餘格數與檔案更新時間。
+- [高雄停車場](https://data.gov.tw/dataset/46944)僅使用登記資料，未收錄空位。
+- [內政部國土測繪中心縣市界](https://data.gov.tw/dataset/7442)採用 COUNTY_MOI_1140318 圖資作縣市歸類，邊界附近可能有誤差。
+
+## 開放街圖
+
+ParkingPlaces.json 為獨立開放資料庫，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 分享，相同授權適用其衍生資料庫。可從本版原始碼下載完整 JSON。政府 API、程式與開放街圖資料分別提供。
+
+使用 [Geofabrik 臺灣摘錄](https://download.geofabrik.de/asia/taiwan.html)（HTTP 最後修改日 2026-12-22 UTC），選取 amenity=parking 節點及封閉範圍的代表點，排除標為私人、禁止、顧客、許可、住戶、路邊及禁汽車等項目。以縣市分組，欄位依序為 OSM 識別碼、緯度、經度、名稱、道路。沒有名稱時顯示識別碼。位置可能重複、缺漏或變動，不代表合法可停、入口、現在營業或仍有空位。

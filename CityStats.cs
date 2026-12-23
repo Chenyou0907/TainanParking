@@ -60,7 +60,7 @@ public partial class MainWindow
             await Task.Run(()=>{
                 Directory.CreateDirectory(reportsFolder);
                 var staging=path+"."+Guid.NewGuid().ToString("N")+".tmp";
-                try{Brief.Save(staging,"臺南停車週報",lines);File.Move(staging,path);}
+                try{Brief.Save(staging,"本機停車觀測週報",lines);File.Move(staging,path);}
                 finally{if(File.Exists(staging))File.Delete(staging);}
             });
             if(ready)Notify("上週報告已儲存，請按「週報資料夾」查看");
@@ -75,7 +75,7 @@ public partial class MainWindow
         var valid=lots.Where(x=>x.Fresh(now)).ToList();
         var bad=lots.Where(x=>!x.Fresh(now)||x.Conflicting).ToArray();
         hubStatus=Line($"{Lot.Types[Vehicle]}　全市停車壓力 {all.Label}　·　剩 {all.Free:N0} 格",true);
-        Line($"{now:MM/dd HH:mm}　依有效回報 {all.Count} 場的已用格數除以容量計算。異常、過期或場名疑義 {bad.Length} 場。");
+        Line($"{now:MM/dd HH:mm}　依有效回報 {all.Count} 場的已用格數除以容量計算。無有效回報或場名疑義 {bad.Length} 場。");
         var bar=new WrapPanel();
         void Add(string name,RoutedEventHandler handler)
         {
@@ -92,8 +92,8 @@ public partial class MainWindow
             if(bad.Length==0)Line("目前未發現異常");
         });
         Add("最近七天 PDF",(_,_)=>Safely(d=>{
-            var dialog=new Microsoft.Win32.SaveFileDialog{Filter="PDF|*.pdf",FileName="臺南停車週報.pdf"};
-            if(dialog.ShowDialog(this)==true)Brief.Save(dialog.FileName,"臺南停車週報",d.Weekly(now.Date.AddDays(-6),now.AddTicks(1)));
+            var dialog=new Microsoft.Win32.SaveFileDialog{Filter="PDF|*.pdf",FileName="本機停車觀測週報.pdf"};
+            if(dialog.ShowDialog(this)==true)Brief.Save(dialog.FileName,"本機停車觀測週報",d.Weekly(now.Date.AddDays(-6),now.AddTicks(1)));
         }));
         if(!Showcase.Enabled)Add("週報資料夾",(_,_)=>Safely(_=>{Directory.CreateDirectory(reportsFolder);Open(reportsFolder);}));
         SheetBody.Children.Add(bar);

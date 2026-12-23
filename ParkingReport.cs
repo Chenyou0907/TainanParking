@@ -38,9 +38,9 @@ public static class ParkingReport
                 }
                 g.DrawText(text,x,y,SKTextAlign.Left,f,brush??ink);
             }
-            Text("臺南停車分析",38,54,title);
+            Text(sites[0].Region+"停車分析",38,54,title);
             Text($"{when:yyyy/MM/dd HH:mm}　{sites[0].Kind}",365,52,regular,green);
-            Text($"篩選 {sites.Length} 場　有效 {valid.Length} 場　剩餘 {free:N0} 格　容量 {total:N0} 格　使用率 {usage}",38,88,strong);
+            Text($"篩選 {sites.Length} 場　有效 {valid.Length} 場　剩餘 {(total>0?free.ToString("N0"):"—")} 格　有效容量 {total:N0} 格　使用率 {usage}",38,88,strong);
             g.DrawRect(38,106,518,8,soft);
             if(total>free)g.DrawRect(38,106,518f*(total-free)/total,8,green);
             Text("停車場",45,146,strong);Text("行政區",265,146,strong);
@@ -56,7 +56,7 @@ public static class ParkingReport
                 Text(l.State(when),422,y,regular,l.Fresh(when)?green:ink);
                 Text(l.TimeText,470,y);
             }
-            Text("資料來源　臺南市政府交通局 · data.gov.tw/dataset/102772",38,771);
+            Text("資料來源　"+sites[0].Source,38,771);
             Text("過期及異常不列入統計。格數以場站回報為準。",38,793);
             Text($"{Releases.Tag}　{n+1} / {pages}",460,793,regular,green);
             doc.EndPage();

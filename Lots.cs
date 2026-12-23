@@ -31,7 +31,10 @@ public sealed record Lot(string Code, string Name, string Zone, string Address, 
         return this with { Vehicle=type, Free=pair.Free, Total=pair.Total };
     }
     public static DateTime Now => Showcase.Enabled?Showcase.When:DateTime.UtcNow.AddHours(8);
-    public bool Located => Lat is >= 22 and <= 24 && Lon is >= 119 and <= 121;
+    public string Region {get;init;}="臺南市";
+    public string Source {get;init;}="臺南市 · 102772";
+    public bool StaticOnly {get;init;}
+    public bool Located => Lat is >=21.5 and <=26.5 && Lon is >=117.9 and <=122.2;
     public string TimeText => Updated?.ToString("MM/dd HH:mm") ?? "未知";
     public string Label => $"{Zone} / {Name}";
     public string Space => ValidNumbers ? $"{Free:N0} / {Total:N0}" : "—";
@@ -39,6 +42,9 @@ public sealed record Lot(string Code, string Name, string Zone, string Address, 
     public bool ValidNumbers => Total > 0 && Free >= 0 && Free <= Total;
     public string State(DateTime now)
     {
+        if(StaticOnly)return "僅位置";
+        if(Free==null && Region!="臺南市")return "未回報";
+        if(ValidNumbers && Updated==null && Region!="臺南市")return "未標時";
         if (!ValidNumbers || Updated == null || Updated > now.AddMinutes(5)) return "異常";
         if (Updated < now.AddMinutes(-30)) return "過期";
         if (Free == 0) return "已滿";
@@ -120,17 +126,17 @@ public static class Export
         {
             File.WriteAllText(file, JsonSerializer.Serialize(rows.Select(x => new {
                 x.Code, x.Kind, x.Name, x.Zone, x.Address, x.Free, x.Total, x.Updated,
-                Status = x.State(time), x.Lat, x.Lon, x.Fee
+                Status = x.State(time), x.Lat, x.Lon, x.Fee, x.Region, x.Source
             }), new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) }));
             return;
         }
         using var stream = new StreamWriter(file, false, new UTF8Encoding(true));
-        stream.WriteLine("代碼,車位類別,場名,行政區,地址,剩餘格位,總格位,更新時間,狀態,緯度,經度,費率");
+        stream.WriteLine("代碼,車位類別,場名,行政區,地址,剩餘格位,總格位,更新時間,狀態,緯度,經度,費率,縣市,資料來源");
         foreach (var x in rows)
         {
             string[] fields = [x.Code,x.Kind,x.Name,x.Zone,x.Address,x.Free.ToString() ?? "",x.Total.ToString() ?? "",
                 x.Updated?.ToString("yyyy-MM-dd HH:mm:ss") ?? "", x.State(time),
-                x.Lat?.ToString(CultureInfo.InvariantCulture) ?? "",x.Lon?.ToString(CultureInfo.InvariantCulture) ?? "",x.Fee];
+                x.Lat?.ToString(CultureInfo.InvariantCulture) ?? "",x.Lon?.ToString(CultureInfo.InvariantCulture) ?? "",x.Fee,x.Region,x.Source];
             stream.WriteLine(string.Join(",",fields.Select(Quote)));
         }
     }

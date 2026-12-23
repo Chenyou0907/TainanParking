@@ -235,6 +235,11 @@ internal static class Verification
             RequestPlan.Converse("哪個步行最短",dialog,atNoon).Strict==1 &&
             RequestPlan.Converse("空位最多",dialog,atNoon).Strict==3,"追問指定排序");
         Check(RequestPlan.Converse("改去赤崁樓",dialog,atNoon).Places.Single()=="赤崁樓","主動切換目的地");
+        var (tpLat,tpLon)=Taiwan.Wgs(302864.7812,2771988.958);
+        Check(Math.Abs(tpLat!.Value-25.0552)<.002&&Math.Abs(tpLon!.Value-121.5242)<.002,"雙北 TM2 投影");
+        var ty=Taiwan.Taoyuan("""<parkingLots updatetime="2026-01-01 00:00:00"><parkingLot><wgsX>24.95</wgsX><wgsY>121.29</wgsY><surplusSpace>-9</surplusSpace><totalSpace>20</totalSpace></parkingLot></parkingLots>""").Single();
+        Check(ty.Located&&ty.Free==null&&ty.State(now)=="未回報"&&(ty with{Free=5,Updated=null}).State(now)=="未標時","缺值與時間不當即時");
+        Check(Taiwan.Points("臺中市").All(l=>l.Located&&!l.Fresh(now)),"位置資料不計入空位");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
@@ -270,6 +275,15 @@ internal static class Verification
                 }
             }
             finally {Directory.Delete(stage,true);}
+        }
+        if(args.Contains("--cities"))
+        {
+            await Task.WhenAll(Taiwan.Cities.Select(async city=>{
+                var data=await Taiwan.Load(city);
+                var count=data.Count(x=>x.Fresh(Lot.Now));
+                Check(data.All(x=>x.Region==city)&&data.Any(x=>x.Located)&&data.DistinctBy(x=>x.Code).Count()==data.Count,
+                    $"{city} {data.Count} 筆，定位 {data.Count(x=>x.Located)} 場，含時間有效 {count} 場，最新 {data.Max(x=>x.Updated)}");
+            }));
         }
         if (args.Contains("--live"))
         {

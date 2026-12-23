@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v3.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.1.0)　六都停車資料整合
+
+在六都間切換，依回報時間、空位和容量判斷資料能否用於推薦。
+
 ## [v3.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.0.0)　AI 智慧停車管家
 
 在本機對話規劃停車，結合語音輸入、個人紀錄、天氣與實際場站條件。

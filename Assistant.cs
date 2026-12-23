@@ -112,7 +112,7 @@ public partial class MainWindow
             List<Place> places=[];
             foreach(string term in plan.Places)
             {
-                var p=(await Geo.Find(term)).FirstOrDefault();
+                var p=(await Geo.Find(term,region)).FirstOrDefault();
                 if(!Active())return;
                 if(p==null){status.Text="找不到「"+term+"」，請調整地標";ActionButton("重新輸入",plan.Chat?Concierge:AskPlan);return;}
                 places.Add(p);

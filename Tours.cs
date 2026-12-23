@@ -105,7 +105,7 @@ internal static class Brief
         var canvas=pdf.BeginPage(595,842);
         canvas.DrawText(title,40,62,SKTextAlign.Left,head,green);
         int y=104;
-        foreach(var line in lines.Append("資料來源　臺南市政府交通局　data.gov.tw/dataset/102772"))
+        foreach(var line in lines.Append("來源依縣市而異，詳見專案 DATA.md · © OpenStreetMap contributors (ODbL)"))
         {
             string rest=line;
             do
@@ -151,7 +151,7 @@ public partial class MainWindow
                 foreach(var term in terms)
                 {
                     status.Text="正在搜尋 "+term;
-                    var p=(await Geo.Find(term)).FirstOrDefault();
+                    var p=(await Geo.Find(term,region)).FirstOrDefault();
                     if(!Active())return;
                     if(p==null){status.Text="找不到 "+term;return;}
                     var goal=p.Point(Vehicle) with{Name=p.Name.Split(',')[0]};
@@ -186,9 +186,9 @@ public partial class MainWindow
                 output.Add(note);Line(note);
                 itinerary=output.ToArray();
                 ActionButton("匯出行程 PDF",(_,_)=>{
-                    var dlg=new Microsoft.Win32.SaveFileDialog{Filter="PDF|*.pdf",FileName="臺南停車行程.pdf"};
+                    var dlg=new Microsoft.Win32.SaveFileDialog{Filter="PDF|*.pdf",FileName="停車行程.pdf"};
                     if(dlg.ShowDialog(this)==true)
-                    try{Brief.Save(dlg.FileName,"臺南停車行程",output);Notify("已匯出行程");}
+                    try{Brief.Save(dlg.FileName,"停車行程",output);Notify("已匯出行程");}
                     catch(Exception ex){Tell(ex.Message);}
                 });
                 ActionButton("重新規劃",TourView);

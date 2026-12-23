@@ -41,10 +41,10 @@ internal static partial class Geo
         finally { _=ReleaseLater(); }
     }
     static async Task ReleaseLater(){await Task.Delay(1100);gate.Release();}
-    public static async Task<Place[]> Find(string query)
+    public static async Task<Place[]> Find(string query,string city="臺南市")
     {
         var q=query.Replace("台南","臺南").Replace("臺南火車站","臺南車站");
-        if (!q.Contains("臺南")) q="臺南市 "+q;
+        if (!Taiwan.Cities.Any(q.Contains)) q=city+" "+q;
         string host=Environment.GetEnvironmentVariable("TAINAN_NOMINATIM")??"https://nominatim.openstreetmap.org";
         var url=host.TrimEnd('/')+"/search?countrycodes=tw&format=jsonv2&accept-language=zh-TW&limit=5&q="+Uri.EscapeDataString(q);
         using var doc=JsonDocument.Parse(await Read(url));
@@ -93,7 +93,7 @@ public partial class MainWindow
     bool Within(Lot site)=>MapTab.IsChecked!=true || Target is not Lot dest || site.Distance(dest)*1000<=RangeMeters;
     void SetPlace(Place? p)
     {
-        if(p!=null && !p.Point(Vehicle).Located){Tell("請選擇臺南周邊的位置");return;}
+        if(p!=null && !p.Point(Vehicle).Located){Tell("請選擇臺灣範圍內的位置");return;}
         lookupId++;
         destination=p; track=null;
         PlaceInput.Text=p?.Name.Split(',')[0]??"";
@@ -134,13 +134,13 @@ public partial class MainWindow
     async void SearchPlace(object sender,RoutedEventArgs e)
     {
         string text=PlaceInput.Text.Trim();
-        if(text.Length==0){Tell("請輸入臺南地標或路名");return;}
+        if(text.Length==0){Tell("請輸入當地地標或路名");return;}
         int request=++lookupId;
         FindPlace.IsEnabled=false;
         try
         {
             Tell("正在查詢地標…");
-            var list=await Geo.Find(text);
+            var list=await Geo.Find(text,region);
             if(!ready || request!=lookupId || MapTab.IsChecked!=true)return;
             if(list.Length==0){Tell("找不到地標，請改用路名或地圖右鍵選點");return;}
             SetPlace(list[0]);
