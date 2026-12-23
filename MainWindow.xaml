@@ -332,6 +332,8 @@
          <Canvas Name="Surface"/>
         </Grid>
         <Image Name="ZoomFrame" Stretch="Fill" IsHitTestVisible="False" Opacity="0"/>
+        <Button Name="ExploreButton" Content="圖層與找車 ▾" Click="ExploreHere" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,7" Padding="9,6" FontSize="13"/>
+        <TextBlock Name="ImageryCredit" FontSize="10" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="0,0,0,23" HorizontalAlignment="Left" Foreground="White" Background="#DD132536" TextWrapping="Wrap" Text=" Esri, Vantor, Earthstar Geographics, and the GIS User Community "/>
         <Button Name="Recenter" Content="回到選取場站" Click="CenterMap" HorizontalAlignment="Left"
          VerticalAlignment="Top" Margin="9,7" Padding="10,6" FontSize="13" ToolTip="保持縮放比例，將選取的停車場移回中央"/>
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6">
@@ -543,7 +545,7 @@
       <TextBlock Text="資料與隱私" Style="{StaticResource Heading}" Margin="0,22,0,8"/>
       <TextBlock Style="{StaticResource Description}" Text="車位超過 30 分鐘未更新，或數字、時間異常時，不列入統計與推薦。特殊車位只列出市府回報容量為正的場站。"/>
       <TextBlock Style="{StaticResource Description}" Text="收藏、上次查詢、近 30 天車位、停車紀錄與主題保存在本機。只有程式執行期間會更新資料及發出提醒。"/>
-      <TextBlock Style="{StaticResource Description}" Text="天氣採市區固定點。按「目前位置」才會請求 Windows 定位。地圖向 OSM 請求圖磚，搜尋字詞交由 Nominatim，步行查詢將起訖座標交由 routing.openstreetmap.de。"/>
+      <TextBlock Style="{StaticResource Description}" Text="天氣採市區固定點。按「目前位置」才會請求 Windows 定位。地圖向 OSM 請求圖磚，搜尋字詞交由 Nominatim，步行將起訖座標交由 routing.openstreetmap.de，衛星影像使用 Esri，查設施時傳送中心位置給 Overpass。"/>
       <TextBlock Style="{StaticResource Description}" Text="趨勢為近期空位的線性推估，至少需 4 個時間點、跨度達 10 分鐘，且最新回報在 10 分鐘內。"/>
       <WrapPanel Margin="0,19,0,0">
        <Button Content="臺南市政府交通局資料" Click="DataSource"/>

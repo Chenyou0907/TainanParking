@@ -53,7 +53,7 @@ public partial class MainWindow : Window
                 store = new Store(dataFolder);
                 fares=store.Fares();
                 stars = store.Stars();
-                lots = feed = store.Last();
+                feed = store.Last(); ReadEntries(store); ProjectType();
                 ApplyTheme(store.Light);
                 active=store.Active();
                 Threshold.Text=store.Value("low").ToString();
@@ -200,7 +200,7 @@ public partial class MainWindow : Window
 
     void ShowLot()
     {
-        if (WalkButton.Tag as string!=current?.Key) WalkInfo.Text="";
+        if (WalkButton.Tag as string!=current?.Key){WalkInfo.Text="";track=null;}
         WalkButton.Tag=current?.Key;
         WalkButton.IsEnabled=Target!=null && current?.Located==true;
         AreaInfo.Text=$"範圍內 {visible.Count} 場";

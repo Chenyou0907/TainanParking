@@ -19,7 +19,7 @@ public record Walk(double Meters,double Seconds)
     public override string ToString()=>$"{Meters:N0} 公尺 · {Math.Ceiling(Seconds/60)} 分";
 }
 
-internal static class Geo
+internal static partial class Geo
 {
     static readonly HttpClient client=new(){Timeout=TimeSpan.FromSeconds(13)};
     static readonly SemaphoreSlim gate=new(1);
@@ -94,7 +94,7 @@ public partial class MainWindow
     {
         if(p!=null && !p.Point(Vehicle).Located){Tell("請選擇臺南周邊的位置");return;}
         lookupId++;
-        destination=p;
+        destination=p; track=null;
         PlaceInput.Text=p?.Name.Split(',')[0]??"";
         Tell(p==null?"已清除目的地":"可選取場站後查詢步行路線，範圍圈為直線距離。");
         PlaceName.Text=p?.Name??"右鍵選點，或輸入地標後按搜尋";
@@ -124,7 +124,7 @@ public partial class MainWindow
     {
         if (focusKey==null)return;
         var p=Geo.Unproject(camera.Center+FromCenter(e.GetPosition(Viewport)),zoom);
-        SetPlace(p);
+        MapMenu(p);
         e.Handled=true;
     }
     void RemovePlace(object sender,RoutedEventArgs e){PlaceInput.Clear();SetPlace(null);}
@@ -181,14 +181,14 @@ public partial class MainWindow
         if(Target is not Lot goal || current is not {Located:true} from)return;
         var previous=destination;
         WalkButton.IsEnabled=false;
-        WalkInfo.Text="查詢中…";
+        track=null; DrawMap(); WalkInfo.Text="查詢中…";
         try
         {
-            var result=await Geo.Walking([from],goal);
-            if(current?.Key==from.Key && previous==destination)
-                WalkInfo.Text=result.TryGetValue(from.Code,out var path)?"步行約 "+path:"無可用步行路線";
+            var line=await Geo.Path(from,goal);
+            if(current?.Key==from.Key && previous==destination && ready)
+                TraceWalk(line,from,goal,"步行");
         }
-        catch {WalkInfo.Text="步行服務暫時無法使用";}
+        catch {if(current?.Key==from.Key && previous==destination)WalkInfo.Text="無可用步行路線";}
         finally {WalkButton.IsEnabled=Target!=null && current?.Located==true;}
     }
     void ToggleFull(object sender,RoutedEventArgs e)

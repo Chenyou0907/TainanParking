@@ -18,7 +18,7 @@ public partial class MainWindow
 
     IEnumerable<Lot> Favorites(List<Lot> items) =>
         items.SelectMany(l=>Lot.Types.Keys.Select(l.As)).OfType<Lot>().Where(l=>stars.Contains(l.Key));
-    void ProjectType()=>lots=feed.Select(l=>l.As(Vehicle)).OfType<Lot>().ToList();
+    void ProjectType()=>lots=feed.Select(l=>l.As(Vehicle)).OfType<Lot>().Select(Entry).ToList();
     void VehicleChanged(object sender,RoutedEventArgs e)
     {
         if (!ready) return;

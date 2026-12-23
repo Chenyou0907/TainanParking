@@ -109,7 +109,7 @@ public partial class MainWindow
     }
     static readonly HttpClient Tiles = new() { Timeout = TimeSpan.FromSeconds(9) };
     static readonly SemaphoreSlim Slots = new(3);
-    static async Task<BitmapImage?> Tile(int z,int x,int y,Func<bool> needed)
+    static async Task<BitmapImage?> Tile(int z,int x,int y,bool imagery,Func<bool> needed)
     {
         await Slots.WaitAsync();
         try
@@ -119,15 +119,17 @@ public partial class MainWindow
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder,$"{z}-{x}-{y}.png");
             byte[] bytes;
-            if (File.Exists(path) && File.GetLastWriteTimeUtc(path) > DateTime.UtcNow.AddDays(-7))
+            if (!imagery && File.Exists(path) && File.GetLastWriteTimeUtc(path) > DateTime.UtcNow.AddDays(-7))
                 bytes = await File.ReadAllBytesAsync(path);
             else
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get,$"https://tile.openstreetmap.org/{z}/{x}/{y}.png");
+                using var request = new HttpRequestMessage(HttpMethod.Get,imagery?
+                    $"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}":
+                    $"https://tile.openstreetmap.org/{z}/{x}/{y}.png");
                 request.Headers.UserAgent.ParseAdd("TainanParking/1.0 (+https://github.com/Chenyou0907/TainanParking)");
                 using var response = await Tiles.SendAsync(request);
                 bytes = await response.EnsureSuccessStatusCode().Content.ReadAsByteArrayAsync();
-                await File.WriteAllBytesAsync(path,bytes);
+                if(!imagery)await File.WriteAllBytesAsync(path,bytes);
             }
             using var stream = new MemoryStream(bytes);
             var image = new BitmapImage();
@@ -202,6 +204,7 @@ public partial class MainWindow
             Put(new Border{Background=Brushes.RoyalBlue,Padding=new(6,3,6,3),CornerRadius=new(6),
                 Child=new TextBlock{Text="目的地",Foreground=Brushes.White},IsHitTestVisible=false},pt.X-left-25,pt.Y-top-26);
         }
+        Overlays(left,top,Put);
         var shown=replay==null?visible:pastLots;
         var when=replay??Lot.Now;
         bool glow=heat || replay!=null;
@@ -301,7 +304,7 @@ public partial class MainWindow
         bool Needed()=>ready && Viewport.IsVisible && cells.TryGetValue(key,out var slot) && slot==image;
         // Skip areas crossed briefly during a fast drag or multiple wheel ticks.
         await Task.Delay(90);
-        var result=Needed()?await Tile(key.Z,key.X,key.Y,Needed):null;
+        var result=Needed()?await Tile(key.Z,key.X,key.Y,satellite,Needed):null;
         fetching.Remove(image);
         if (!Needed()) return;
         image.Source=result;

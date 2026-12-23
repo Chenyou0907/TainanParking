@@ -18,6 +18,10 @@ internal static class Verification
             Releases.ParseTag("v1.10.0")>Releases.ParseTag("v1.9.9"),"正式版辨識與數字排序");
         Check(Releases.ParseTag("v1.3.0-beta")==null && Releases.ParseTag("v1.3")==null &&
             Releases.ParseTag("latest")==null,"排除預覽版與無效標籤");
+        var pathData=Geo.ParseTrail("""{"waypoints":[{"distance":1},{"distance":2}],"routes":[{"distance":200,"duration":160,"geometry":{"coordinates":[[120,23],[120.001,23.001]]}}]}""");
+        Check(pathData.Steps[0].Lat==23 && pathData.Time.Seconds==160,"步行折線經緯與秒數");
+        var poi=Geo.ParseStops("""{"elements":[{"center":{"lat":23,"lon":120},"tags":{"amenity":"bicycle_rental","brand":"YouBike"}},{"lat":23,"lon":120,"tags":{"amenity":"bicycle_rental"}}]}""");
+        Check(poi[0].Name.StartsWith("YouBike") && poi[1].Name.StartsWith("單車"),"設施中心與品牌辨識");
         var mid=Geo.Unproject(new System.Windows.Point(1048576,1048576),13);
         Check(mid.Lat==0 && mid.Lon==0,"地圖反投影");
         Check(Geo.Pixels(500,23,15)>Geo.Pixels(300,23,15) &&

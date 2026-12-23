@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v1.9.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.9.0)　步行導航與地圖探索
+
+地圖繪製步行路線、標記入口、返程導航、周邊設施、衛星影像與右鍵操作。
+
 ## [v1.8.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.8.0)　省錢助手與年度支出
 
 設定各場車種的自訂費率、時數與金額折抵，查看下一次加價時間、費用差額及年度統計。
