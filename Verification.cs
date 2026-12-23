@@ -247,6 +247,9 @@ internal static class Verification
         Check(Atlas.At(24.432,118.32)=="金門縣"&&Atlas.At(22.9915,120.1956)=="臺南市","離島及本島判區");
         var train=Atlas.Find("台中 高鐵");
         Check(train.Length>0&&train.All(x=>x.Region=="臺中市")&&Atlas.Find("高鐵").Select(x=>x.Region).Distinct().Count()>1,"多關鍵字跨區");
+        var report=PressureRow.From("桃園市",[ty with{Total=10,Free=5,Updated=now},ty with{Total=90,Free=15,Updated=now},ty],now);
+        Check(report.Score.Count==2&&report.Score.Pressure==80&&PressureRow.From("臺中市",[],now).Score.Pressure==null,"加權及空白區域");
+        Check(PressureRow.Color(59)!=PressureRow.Color(60)&&PressureRow.Color(84)!=PressureRow.Color(85)&&PressureRow.Color(null)!=PressureRow.Color(0),"分級臨界與未知");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

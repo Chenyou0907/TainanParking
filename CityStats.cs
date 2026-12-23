@@ -74,7 +74,7 @@ public partial class MainWindow
         var all=AreaScore.Sum("全市",lots,now);
         var valid=lots.Where(x=>x.Fresh(now)).ToList();
         var bad=lots.Where(x=>!x.Fresh(now)||x.Conflicting).ToArray();
-        hubStatus=Line($"{Lot.Types[Vehicle]}　全市停車壓力 {all.Label}　·　剩 {all.Free:N0} 格",true);
+        hubStatus=Line($"{Lot.Types[Vehicle]}　停車壓力 {all.Label}"+(all.Count>0?$"　·　剩 {all.Free:N0} 格":""),true);
         Line($"{now:MM/dd HH:mm}　依有效回報 {all.Count} 場的已用格數除以容量計算。無有效回報或場名疑義 {bad.Length} 場。");
         var bar=new WrapPanel();
         void Add(string name,RoutedEventHandler handler)
@@ -106,7 +106,7 @@ public partial class MainWindow
         {
             var row=new DockPanel{Margin=new(0,4,10,4)};
             row.Children.Add(new TextBlock{Text=item.Name,Width=225,TextTrimming=TextTrimming.CharacterEllipsis,ToolTip=item.Name});
-            var value=new TextBlock{Text=$"{item.Label}　剩 {item.Free:N0} 格",Width=164,TextAlignment=TextAlignment.Right};
+            var value=new TextBlock{Text=item.Count>0?$"{item.Label}　剩 {item.Free:N0} 格":item.Label,Width=164,TextAlignment=TextAlignment.Right};
             DockPanel.SetDock(value,Dock.Right);row.Children.Add(value);
             row.Children.Add(new ProgressBar{Value=item.Pressure??0,Height=9,BorderThickness=new(0),
                 Foreground=(Brush)FindResource(item.Pressure>=90?"Amber":"Mint"),Background=(Brush)FindResource("Input")});

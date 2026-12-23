@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v3.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.4.0)　全臺停車壓力地圖
+
+依有效回報的容量加權計算使用率，分色顯示縣市並依壓力排序。
+
 ## [v3.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.3.0)　定位與跨縣市搜尋
 
 依定位或地標切換縣市，也能跨區搜尋停車場，從結果直接開啟地圖。
