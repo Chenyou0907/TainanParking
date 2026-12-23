@@ -305,6 +305,9 @@ internal static class Verification
         var chanceData=Enumerable.Range(1,3).SelectMany(i=>new[]{(now.AddDays(-i*7),0),(now.AddDays(-i*7).AddMinutes(1),1)}).ToList();
         Check(Outlook.Chance(chanceData,now)?.Chance==0.5&&Outlook.Chance(chanceData.Take(4),now)==null,"同類日有位率與樣本下限");
         Check(Outlook.Alternatives(items,first,now).Select(x=>x.Code).SequenceEqual(["b","e"]),"備案排除過期與無效回報");
+        var schedule=new Commute(true,true,"10:00","測試");
+        Check(schedule.Due(now,null)&&!schedule.Due(now,now.ToString("yyyyMMdd"))&&!schedule.Due(now.AddDays(3),null),"平日提醒與每日去重");
+        Check(!Commute.Read("invalid").Remind&&Commute.Read(JsonSerializer.Serialize(schedule))==schedule,"通勤設定讀取");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

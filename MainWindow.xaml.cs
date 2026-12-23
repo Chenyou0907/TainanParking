@@ -74,6 +74,7 @@ public partial class MainWindow : Window
                 RestoreArea(store.Last()); ReadEntries(store); ProjectType();
                 ApplyTheme(store.Light);
                 active=store.Active();
+                commute=Commute.Read(store.Setting("commute"));lastCommute=store.Setting("lastCommute");
                 Threshold.Text=store.Value("low").ToString();
             }
             catch { StoreError(); }
@@ -84,6 +85,7 @@ public partial class MainWindow : Window
             Tick();
             Display();
             if(Showcase.Enabled){OfflineView();return;}
+            if(commute.Home)Module7(this,new RoutedEventArgs());
             _=AutoInstall();
             timer.Tick += async (_,_) => {
                 if (Automatic.IsChecked == true && (National||Taiwan.Online(region))) await RefreshAsync();

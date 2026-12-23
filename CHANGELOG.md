@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.9.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.9.0)　個人通勤儀表板
+
+自訂常用地點、通勤提醒與月支出目標，集中查看找車資訊與照片。
+
 ## [v4.8.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.8.0)　抵達機率與停車備案
 
 估算抵達時的空位、歷史有位比例和熱門時段，滿位時自動提示替代場。
