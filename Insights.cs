@@ -59,8 +59,8 @@ internal static class Analysis
             var actual=samples.Skip(i+1).FirstOrDefault(s=>s.Time>=due);
             if (actual.Time<due || actual.Time>due.AddMinutes(5) || actual.Time>now) continue;
             var past=lot with{Free=start.Free,Updated=start.Time};
-            var prediction=Planner.Predict(samples.Take(i+1).ToList(),past,start.Time);
-            if(prediction!=null)errors.Add(Math.Abs(actual.Free-prediction[minutes==15?0:minutes==30?1:2]));
+            var prediction=Planner.Predict(samples.Take(i+1).ToList(),past,start.Time,[minutes]);
+            if(prediction!=null)errors.Add(Math.Abs(actual.Free-prediction[0]));
         }
         return errors;
     }

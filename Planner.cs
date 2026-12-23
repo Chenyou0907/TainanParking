@@ -66,7 +66,7 @@ public static class Planner
         }).ThenBy(c=>c.Distance).ThenByDescending(c=>c.Site.Free).ToList();
     }
 
-    public static int[]? Predict(List<(DateTime Time,int Free)> history,Lot site,DateTime now)
+    public static int[]? Predict(List<(DateTime Time,int Free)> history,Lot site,DateTime now,int[]? ahead=null)
     {
         if (!site.Fresh(now)) return null;
         var points=history.Where(p=>p.Time>=now.AddMinutes(-60) && p.Time<=now)
@@ -77,7 +77,7 @@ public static class Planner
         double X(DateTime t)=>(t-now).TotalMinutes;
         double mx=points.Average(p=>X(p.Time)), my=points.Average(p=>p.Free);
         double slope=points.Sum(p=>(X(p.Time)-mx)*(p.Free-my))/points.Sum(p=>Math.Pow(X(p.Time)-mx,2));
-        return new[]{15,30,60}.Select(h=>(int)Math.Clamp(Math.Round(my+slope*(h-mx)),0,site.Total!.Value)).ToArray();
+        return (ahead??[15,30,60]).Select(h=>(int)Math.Clamp(Math.Round(my+slope*(h-mx)),0,site.Total!.Value)).ToArray();
     }
 
     public static byte[] Qr(Lot lot)

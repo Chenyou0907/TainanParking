@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.2.0)　抵達預測與出發建議
+
+依抵達時間推估空位，對照平日與週末時段、歷史滿位比例與回測誤差。
+
 ## [v2.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.1.0)　臺南智慧停車決策與導航系統
 
 新版介面、配色、地圖浮卡與倒數，加入離線展示、歷史播放、程式安裝、更新與回退。

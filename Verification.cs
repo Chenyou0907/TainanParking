@@ -186,6 +186,10 @@ internal static class Verification
                 reopened.ReadTrips(now).Last().Cost=="待確認","未填金額且無費率不當免費");
         }
         finally { Directory.Delete(folder,true); }
+        var prof=Arrival.Profile(Enumerable.Range(0,14).SelectMany(d=>new[]{9,10}.SelectMany(h=>new[]{0,5}
+            .Select(m=>(new DateTime(2026,6,1,h,m,0).AddDays(d),h==9?0:15)))).ToList());
+        Check(prof.Length==4 && prof.Single(x=>x.Weekend&&x.Hour==9).Days==4,"區分快照的平日週末與不重複日期");
+        Check(Arrival.Best(prof,new DateTime(2026,6,1,9,25,0))?.Hour==10 && Arrival.Best([],now)==null,"較低滿位率與缺值拒推");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
