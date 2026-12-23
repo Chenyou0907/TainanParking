@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.6.0)　大眾運輸與碳排比較
+
+整合公車預估到站、捷運、臺鐵與單車站，依使用者輸入的排放係數比較通勤方式。
+
 ## [v4.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.5.0)　停車費省錢助手
 
 依停留時間比較鄰近場站的短停、長停及當日上限，標出可節省金額。

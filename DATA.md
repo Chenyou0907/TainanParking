@@ -33,3 +33,7 @@ ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立�
 ## v4.5.0　停車費省錢助手
 
 沿用各停車資料來源的費率與使用者自訂條件。距離為球面直線距離。僅適用能解析的完整單一費率，無法確定的價格不排名。
+
+## v4.6.0　大眾運輸與碳排比較
+
+[新北站位 123091](https://data.gov.tw/dataset/123091)及[路線 123112](https://data.gov.tw/dataset/123112)按代碼整理為 BusStops.json，連接[到站預估 122907](https://data.gov.tw/dataset/122907)，依秒解讀原值，沒有來源時間，不當作即時保證。Rail.json 取 Geofabrik 同期臺灣站點節點及營運者標籤，© OpenStreetMap contributors，依 ODbL 1.0 提供。碳排係數由使用者自行輸入。
