@@ -44,7 +44,7 @@ public partial class MainWindow
             $"預估空位　15 分後 {future[0]} 格　30 分後 {future[1]} 格　60 分後 {future[2]} 格";
         ShowAnalysis(samples,future,now);
         Ranking.Children.Clear();
-        var groups=visible.Where(l=>l.Fresh(now)).GroupBy(l=>l.Zone)
+        var groups=visible.Where(l=>l.Fresh(now)).GroupBy(l=>National?l.Region:l.Zone)
             .Select(g=>new {Zone=g.Key, Used=1-(double)g.Sum(l=>l.Free!.Value)/g.Sum(l=>l.Total!.Value)})
             .OrderByDescending(g=>g.Used);
         foreach (var district in groups)

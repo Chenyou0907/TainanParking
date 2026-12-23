@@ -20,7 +20,6 @@ public partial class MainWindow
                 ToolTip=Taiwan.Link(name),IsEnabled=!Showcase.Enabled};
             if(name==region)b.SetResourceReference(Control.ForegroundProperty,"Mint");
             b.Click+=async (_,_)=>{
-                if(busy){Notify("請等目前讀取完成");return;}
                 CloseSheet(this,e);
                 Home.IsChecked=true;
                 await ChangeArea(name);

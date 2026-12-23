@@ -130,7 +130,7 @@ public partial class MainWindow
     }
     void ShowTransit(Lot site,Place[] points,int range)
     {
-        if(region!=site.Region||!lots.Any(l=>l.Key==site.Key)){Notify("場站清單已更新，請重新選擇");return;}
+        if((!National&&region!=site.Region)||!lots.Any(l=>l.Key==site.Key)){Notify("場站清單已更新，請重新選擇");return;}
         stopRequest++;stops=points;LiveMap(this,new RoutedEventArgs());
         SetPlace(null);ClearFilters();Display(site.Code);
         camera.Set(Project(site,range==0?16:range==1?15:13),range==0?16:range==1?15:13);

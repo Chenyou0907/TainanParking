@@ -45,7 +45,7 @@ internal static partial class Geo
     {
         var q=query.Replace("台","臺").Replace("臺南火車站","臺南車站");
         var prefix=Taiwan.Cities.FirstOrDefault(x=>q.StartsWith(x[..2]));
-        if(prefix==null)q=city+" "+q;
+        if(prefix==null){if(city!=Nation.All)q=city+" "+q;}
         else if(q.StartsWith(prefix))q=prefix+" "+q[3..];
         string host=Environment.GetEnvironmentVariable("TAINAN_NOMINATIM")??"https://nominatim.openstreetmap.org";
         var url=host.TrimEnd('/')+"/search?countrycodes=tw&format=jsonv2&accept-language=zh-TW&limit=5&q="+Uri.EscapeDataString(q);
@@ -97,7 +97,6 @@ public partial class MainWindow
     {
         if(p!=null && !Showcase.Enabled && Atlas.At(p.Lat,p.Lon) is string city && city!=region)
         {
-            if(busy){Tell("讀取中，請稍後再選點");return;}
             var pending=lookupId;
             await ChangeArea(city);
             if(!ready||region!=city||lookupId!=pending+1)return;

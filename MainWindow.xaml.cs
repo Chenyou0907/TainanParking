@@ -10,6 +10,7 @@ namespace Parking;
 
 public sealed record Row(Lot Lot, bool Initial, string Title, string Status, string Tint)
 {
+    public string Area {get;init;}=Lot.Zone;
     public bool Marked { get; set; } = Initial;
 }
 
@@ -29,6 +30,15 @@ public partial class MainWindow : Window
     public MainWindow(string dataFolder)
     {
         InitializeComponent();
+        Table.SizeChanged+=(_,_)=>Dispatcher.InvokeAsync(()=>{
+            var showTime=Show(Table.ActualWidth>=535);
+            if(TimeColumn.Visibility!=showTime)
+            {
+                TimeColumn.Visibility=showTime;
+                Table.UpdateLayout();
+                if(Table.Items.Count>0)Table.ScrollIntoView(Table.SelectedItem??Table.Items[0],Table.Columns[0]);
+            }
+        });
         SetupExperience();
         SetupModern();
         reportsFolder=Path.Combine(dataFolder,"weekly");
@@ -37,7 +47,8 @@ public partial class MainWindow : Window
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
         Height = Math.Min(Height,SystemParameters.WorkArea.Height);
         Loaded += async (_,_) => {
-            RegionBox.ItemsSource=Taiwan.Cities;
+            NationHome.IsEnabled=!Showcase.Enabled;
+            RegionBox.ItemsSource=Taiwan.Cities.Prepend(Nation.All).ToArray();
             RegionBox.SelectedItem=region;
             RegionBox.IsEnabled=!Showcase.Enabled;
             Horizon.ItemsSource=new[]{"15 分鐘後","30 分鐘後","60 分鐘後"};
@@ -48,7 +59,7 @@ public partial class MainWindow : Window
             VehicleBox.ItemsSource=Lot.Types.Values;
             VehicleBox.SelectedIndex=0;
             Order.ItemsSource=new[]{"綜合推薦","距離最近","費用最低","空位最多"};
-            Radius.ItemsSource=new[]{"1 公里","3 公里","5 公里","全市"};
+            Radius.ItemsSource=new[]{"1 公里","3 公里","5 公里","不限距離"};
             Order.SelectedIndex=0;
             Radius.SelectedIndex=1;
             Mode.ItemsSource = Modes;
@@ -75,8 +86,8 @@ public partial class MainWindow : Window
             if(Showcase.Enabled){OfflineView();return;}
             _=AutoInstall();
             timer.Tick += async (_,_) => {
-                if (Automatic.IsChecked == true && Taiwan.Sources.ContainsKey(region)) await RefreshAsync();
-                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = Taiwan.Sources.ContainsKey(region)?"暫停自動更新":"離線位置索引"; Display(); }
+                if (Automatic.IsChecked == true && (National||Taiwan.Sources.ContainsKey(region))) await RefreshAsync();
+                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = (National||Taiwan.Sources.ContainsKey(region))?"暫停自動更新":"離線位置索引"; Display(); }
             };
             timer.Start();
             await RefreshAsync();
@@ -84,11 +95,13 @@ public partial class MainWindow : Window
         Closed += (_,_) => { ready = false; _=StopPair(); timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); movie.Stop(); pulse.Stop();store?.Dispose();
             if(Showcase.Enabled)Showcase.Clean(dataFolder); };
     }
-    string region="臺南市";
+    string region=Nation.All;
+    bool National=>region==Nation.All;
+    int loadId;
     void RestoreArea(List<Lot> items)
     {
-        region=items.FirstOrDefault()?.Region??"臺南市";
-        feed=items.Where(x=>x.Region==region).ToList();
+        region=Showcase.Enabled?"臺南市":Nation.All;
+        feed=National?Nation.Seed(items):items;
         RegionBox.SelectedItem=region;
     }
     async void RegionChanged(object sender,SelectionChangedEventArgs e)
@@ -97,13 +110,17 @@ public partial class MainWindow : Window
     }
     async Task ChangeArea(string city)
     {
-        if(busy||Showcase.Enabled||!Taiwan.Cities.Contains(city))return;
+        if(Showcase.Enabled||city!=Nation.All&&!Taiwan.Cities.Contains(city))return;
+        ++loadId;busy=false;
+        userPickedRow=false;
+        var previous=feed;
         region=city;RegionBox.SelectedItem=city;
         StopPlayback();Timeline.Value=0;stopRequest++;stops=[];routes.Clear();queried.Clear();
-        feed=[];lots=[];current=null;marked.Clear();focusKey=null;
+        feed=National?Nation.Seed(previous):previous.Where(x=>x.Region==region).ToList();
+        lots=[];current=null;marked.Clear();focusKey=null;
         weather=null;weatherCheck=default;WeatherText.Text="查詢中…";
         lookupId++;destination=null;track=null;PlaceInput.Clear();PlaceName.Text="右鍵選點，或輸入地標後按搜尋";
-        WalkInfo.Text="";VehicleBox.SelectedIndex=0;ClearFilters();SetZones();Display();
+        WalkInfo.Text="";VehicleBox.SelectedIndex=0;ProjectType();ClearFilters();SetZones();Display();
         await RefreshAsync();
     }
     void StoreError()
@@ -118,7 +135,7 @@ public partial class MainWindow : Window
     {
         changing = true;
         var previous = District.SelectedItem as string;
-        var zones = lots.Select(x => x.Zone).Distinct().Order().Prepend(region+"全區").ToArray();
+        var zones = National?Taiwan.Cities.Prepend("全部縣市").ToArray():lots.Select(x=>x.Zone).Distinct().Order().Prepend(region+"全區").ToArray();
         District.ItemsSource = zones;
         District.SelectedIndex = Math.Max(0, Array.IndexOf(zones,previous));
         changing = false;
@@ -129,30 +146,44 @@ public partial class MainWindow : Window
         if (busy || Showcase.Enabled) return;
         timer.Stop();
         busy = true;
-        RegionBox.IsEnabled=false;
+        int request=++loadId;
+        string area=region;
         Skeleton.Visibility=Show(feed.Count==0);
         _=UpdateWeather();
         Refresh.IsEnabled = false;
+        Connection.ToolTip=null;
         Connection.Text = "讀取"+region+"…";
+        var before=feed;
         string[] alerts = [];
         try
         {
             List<Lot> fresh;
             bool fallback=false;
-            try {fresh=await Task.Run(()=>Taiwan.Load(region));}
-            catch(Exception) when(feed.Count==0 && Taiwan.Sources.ContainsKey(region))
+            if(National)
+            {
+                var batch=await Nation.Fetch(feed,preview:partial=>{
+                    if(request!=loadId||!ready)return;
+                    feed=partial;ProjectType();SetZones();Display();
+                    Connection.Text="全臺更新中…";
+                });
+                if(!ready||request!=loadId)return;
+                fresh=batch.Rows;
+                failures=batch.Failed;
+            }
+            else try {fresh=await Task.Run(()=>Taiwan.Load(area));}
+            catch(Exception) when(request==loadId && feed.Count==0 && Taiwan.Sources.ContainsKey(area))
             {
                 fallback=true;
-                fresh=Taiwan.Points(region);
+                fresh=Taiwan.Points(area);
             }
-            if (!ready) return;
+            if (!ready||request!=loadId) return;
             var now = Lot.Now;
-            alerts = Lot.Alerts(Favorites(feed),Favorites(fresh),stars,now);
+            alerts = Lot.Alerts(Favorites(before),Favorites(fresh),stars,now);
             if(store!=null)
             {
                 try
                 {
-                    var low=LowAlerts(Favorites(feed),Favorites(fresh),now,store.Value("low"));
+                    var low=LowAlerts(Favorites(before),Favorites(fresh),now,store.Value("low"));
                     if(low.Length>0) alerts=alerts.Select(x=>"有空位　"+x).Concat(low).ToArray();
                     else alerts=alerts.Select(x=>"有空位　"+x).ToArray();
                 }
@@ -162,20 +193,27 @@ public partial class MainWindow : Window
             ProjectType();
             if(City.IsVisible)AnimateCity();
             marked.IntersectWith(lots.Select(x => x.Code));
-            try { store?.Save(feed, now); } catch { StoreError(); }
+            try { store?.Save(National?feed.Where(x=>x.Source!=Taiwan.Osm).ToList():feed, now); } catch { StoreError(); }
             WeeklyIfDue();
             SetZones();
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Mint");
             Connection.Text = fallback?"連線失敗 · 位置備援":fresh[0].Source==Taiwan.Osm?"離線位置索引":$"連線成功　{now:HH:mm:ss} 取得";
-            if (store != null) Tell(fresh[0].Source==Taiwan.Osm?"位置僅供參考，請確認現場開放狀態。":PageHint());
+            if(National)
+            {
+                Connection.Text=failures.Length==0?$"全臺更新　{now:HH:mm:ss}":$"{failures.Length} 縣市未更新";
+                Connection.ToolTip=failures.Length==0?"官方端點讀取完成":"保留原清單或位置備援　"+string.Join("、",failures);
+                Tell(failures.Length==0?"全臺合併清單可按縣市、場名或地址篩選。":"未更新　"+string.Join("、",failures)+"，使用先前資料或位置備援。");
+            }
+            else if (store != null) Tell(fresh[0].Source==Taiwan.Osm?"位置僅供參考，請確認現場開放狀態。":PageHint());
         }
         catch (Exception ex)
         {
+            if(request!=loadId)return;
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Amber");
             Connection.Text = lots.Count == 0 ? "無法連線" : "更新失敗，顯示上次資料";
             Notify($"請稍後重新整理。{ex.Message}");
         }
-        finally { if(ready){nextRefresh=DateTime.UtcNow.AddMinutes(1);CountDown();timer.Start();} busy = false; RegionBox.IsEnabled=true; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }
+        finally { if(request==loadId){ if(ready){nextRefresh=DateTime.UtcNow.AddMinutes(1);CountDown();timer.Start();} busy = false; RegionBox.IsEnabled=true; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }}
         Display();
         if(hubStatus!=null && Sheet.IsVisible && SheetBody.Children.Contains(hubStatus))OpenHub(this,new RoutedEventArgs());
         if (alerts.Length > 0)
@@ -197,19 +235,24 @@ public partial class MainWindow : Window
     {
         if (ready && !changing) Display();
     }
+    bool userPickedRow;
     private List<Lot> visible = [];
     void Display(string? preferred = null)
     {
         changing = true;
         var now = Lot.Now;
-        var query = Search.Text.Trim();
+        var query = Search.Text.Trim().Replace('台','臺');
         Hint.Visibility = query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        visible = lots.Where(x => Within(x) && (District.SelectedIndex <= 0 || x.Zone == (string)District.SelectedItem)
+        visible = lots.Where(x => Within(x) && (District.SelectedIndex <= 0 || (National?x.Region:x.Zone) == (string)District.SelectedItem)
             && (StarsTab.IsChecked != true || stars.Contains(x.Key))
             && (Mode.SelectedIndex switch {
                  <= 0 => true, 1 => x.Fresh(now) && x.Free > 0, _ => x.State(now) == (string)Mode.SelectedItem })
-            && (x.Name + x.Address + x.Zone + x.Code).Contains(query,StringComparison.OrdinalIgnoreCase))
+            && (query.Length==0 || (x.Region+x.Name+x.Address+x.Zone+x.Code).Replace('台','臺').Contains(query,StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(x => x.Fresh(now)).ThenByDescending(x => x.Free).ThenBy(x=>x.Code).ToList();
+        if(National && District.SelectedIndex==0)
+            visible=Nation.Weave(visible);
+        AreaColumn.Header=National?"縣市":"行政區";
+        Hint.Text=National?"縣市、場名或地址":"搜尋場名或地址";
         var good = visible.Where(x => x.Fresh(now)).ToList();
         int capacity=good.Sum(x=>x.Total!.Value), free=good.Sum(x=>x.Free!.Value);
         Usage.Text=capacity==0?"—":$"{1d-(double)free/capacity:P1}";
@@ -217,16 +260,17 @@ public partial class MainWindow : Window
         UseMeter.Value=capacity==0?0:100d*(capacity-free)/capacity;
         ExportReport.IsEnabled=visible.Count>0;
         CountText.Text = visible.Count.ToString("N0");
-        RegionNote.Text=(feed.FirstOrDefault()?.Source??region)+"　僅統計有效回報";
+        RegionNote.Text=National?"各縣市政府 · © OpenStreetMap contributors · 僅統計有效回報":(feed.FirstOrDefault()?.Source??region)+"　僅統計有效回報";
         if(good.Count>0)CountUp(FreeText,free);
         else {FreeText.BeginAnimation(TextBlock.TextProperty,null);FreeText.Text="—";}
         FullText.Text = good.Count==0?"—":good.Count(x => x.Free == 0).ToString();
-        BadText.Text = (visible.Count - good.Count).ToString();
+        BadText.Text = (visible.Count - good.Count).ToString("N0");
         var rows = visible.Select(x => new Row(x,marked.Contains(x.Code),
-            (stars.Contains(x.Key) ? "★ " : "") + x.Name,x.State(now),ColorOf(x.State(now)))).ToList();
+            (stars.Contains(x.Key) ? "★ " : "") + x.Name,x.State(now),ColorOf(x.State(now))){Area=National?x.Region:x.Zone}).ToList();
         Table.ItemsSource = rows;
         var previousCode=current?.Code;
-        var focus = rows.Find(r => r.Lot.Code == (preferred ?? current?.Code)) ?? rows.FirstOrDefault();
+        var focus = National && preferred==null && current?.Source==Taiwan.Osm && !userPickedRow && Home.IsChecked==true
+            ? rows.FirstOrDefault() : rows.Find(r => r.Lot.Code == (preferred ?? current?.Code)) ?? rows.FirstOrDefault();
         Table.SelectedItem = focus;
         current = focus?.Lot;
         if (focus != null && (preferred != null || current?.Code!=previousCode)) Table.ScrollIntoView(focus);
@@ -240,6 +284,7 @@ public partial class MainWindow : Window
     void TableChanged(object sender, SelectionChangedEventArgs e)
     {
         if (changing || !ready) return;
+        userPickedRow=true;
         current = (Table.SelectedItem as Row)?.Lot;
         ShowLot();
     }
@@ -263,7 +308,7 @@ public partial class MainWindow : Window
             Info.Text = lot.StaticOnly?(lot.Total>0?$"僅位置　登記容量 {lot.Total} 格 · 空位未知":"僅位置　空位未知"):$"{lot.State(now)}　剩餘 {lot.Space} 格　{lot.Updated:yyyy/MM/dd HH:mm:ss}";
             Info.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ColorOf(lot.State(now))));
             Rate.ToolTip = Rate.Text = lot.Fee.Length > 0 ? lot.Fee : "市府未提供費率，請依現場公告";
-            foreach (var candidate in Lot.Nearby(lots,lot,now))
+            foreach (var candidate in Lot.Nearby(National?lots.Where(l=>l.Distance(lot)<=5):lots,lot,now))
             {
                 var line = new DockPanel();
                 var dist = new TextBlock { Text = $"直線 {candidate.Distance(lot):0.00} km    剩 {candidate.Free} 格",

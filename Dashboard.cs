@@ -47,7 +47,7 @@ public partial class MainWindow
     void GoPlan(object sender,RoutedEventArgs e)=>PlanTab.IsChecked=true;
     void GoTrips(object sender,RoutedEventArgs e)=>TripsTab.IsChecked=true;
     void WeatherSource(object sender,RoutedEventArgs e)=>Open("https://open-meteo.com/");
-    void DataSource(object sender,RoutedEventArgs e)=>Open(feed.FirstOrDefault()?.Source==Taiwan.Osm?"https://www.openstreetmap.org/copyright":Taiwan.Link(region));
+    void DataSource(object sender,RoutedEventArgs e)=>Open(National?"https://github.com/Chenyou0907/TainanParking/blob/main/DATA.md":feed.FirstOrDefault()?.Source==Taiwan.Osm?"https://www.openstreetmap.org/copyright":Taiwan.Link(region));
 
     void ApplyTheme(bool value)
     {
@@ -78,6 +78,7 @@ public partial class MainWindow
         if ((Lot.Now-weatherCheck).TotalMinutes<(weather==null?1:10)) return;
         weatherCheck=Lot.Now;
         var city=region;
+        if(National){WeatherText.Text="選縣市看天氣";WeatherText.ToolTip=null;return;}
         var pts=Taiwan.Points(city);
         var center=pts.OrderBy(x=>x.Lat).ElementAt(pts.Count/2);
         WeatherText.ToolTip=city+"參考點氣象，非目的地預報";
@@ -126,6 +127,9 @@ public partial class MainWindow
     {
         bool plan=PlanTab.IsChecked==true, trips=TripsTab.IsChecked==true;
         bool stats=ChartTab.IsChecked==true, map=MapTab.IsChecked==true, settings=SettingsTab.IsChecked==true;
+        bool overview=National&&Home.IsChecked==true;
+        CountryPanel.Visibility=Show(overview);MapColumn.Visibility=Show(!overview);
+        if(Home.IsChecked==true)PageName.Text=National?"全臺停車總覽":region+"停車總覽";
         Explore.Visibility=Show(!(plan || trips || settings));
         Insights.Visibility=Show(stats);
         SiteCard.Visibility=Show(!stats && !wide);
@@ -139,7 +143,8 @@ public partial class MainWindow
         if(!map)StopPlayback();
         if (plan) Plan();
         if (trips) ReadMonth();
-        if (Explore.Visibility==Visibility.Visible) ShowView(); else PauseMap();
+        if(overview){PauseMap();RenderNation();}
+        else if (Explore.Visibility==Visibility.Visible) ShowView(); else PauseMap();
     }
 
     void ResetWeights(object sender,RoutedEventArgs e)

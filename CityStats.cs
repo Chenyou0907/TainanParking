@@ -101,7 +101,7 @@ public partial class MainWindow
             IsEnabled=!Showcase.Enabled,Margin=new(0,10,0,6)};
         option.Click+=(_,_)=>Safely(d=>{d.Put("weekly",option.IsChecked==true?"1":"0");WeeklyIfDue();});
         SheetBody.Children.Add(option);
-        Line("行政區使用率",true);
+        Line(National?"縣市使用率":"行政區使用率",true);
         void Row(AreaScore item)
         {
             var row=new DockPanel{Margin=new(0,4,10,4)};
@@ -112,13 +112,13 @@ public partial class MainWindow
                 Foreground=(Brush)FindResource(item.Pressure>=90?"Amber":"Mint"),Background=(Brush)FindResource("Input")});
             SheetBody.Children.Add(row);
         }
-        var zones=valid.GroupBy(l=>l.Zone).Select(g=>AreaScore.Sum(g.Key,g,now)).OrderByDescending(a=>a.Pressure).ToList();
+        var zones=valid.GroupBy(l=>National?l.Region:l.Zone).Select(g=>AreaScore.Sum(g.Key,g,now)).OrderByDescending(a=>a.Pressure).ToList();
         foreach(var z in zones.Take(5))Row(z);
         Line("使用率最高場站",true);
         foreach(var s in valid.Select(x=>AreaScore.Sum(x.Name,[x],now)).OrderByDescending(a=>a.Pressure).ThenByDescending(a=>a.Capacity).Take(5))Row(s);
         if(zones.Count>5)
         {
-            Line("其餘行政區",true);
+            Line("其餘區域",true);
             foreach(var z in zones.Skip(5))Row(z);
         }
         Line("使用率反映當下車位占用情形，無法代表來客人次。");

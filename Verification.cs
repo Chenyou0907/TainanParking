@@ -271,6 +271,16 @@ internal static class Verification
                 single.GetProperty("Source").GetString()==Taiwan.Osm,"選取匯出保留縣市、來源與空值");
         }
         finally{File.Delete(outFile);}
+        var seeded=Nation.Seed([ty]);
+        Check(seeded.Select(x=>x.Region).Distinct().Count()==22&&seeded.Count(l=>l.Region=="桃園市")==1,
+            "上次只有單一縣市也開啟全臺，不混入重複索引");
+        var mock=await Nation.Fetch(seeded,c=>c=="臺南市"?Task.FromResult(new List<Lot>{first}):
+            Task.FromException<List<Lot>>(new IOException("離線測試")));
+        Check(mock.Failed.Length==4&&mock.Rows.Count(l=>l.Region=="臺南市")==1&&mock.Rows.Contains(ty)&&
+            mock.Rows.Select(x=>x.Region).Distinct().Count()==22,"單一縣市中斷不阻塞其他來源");
+        var interleaved=Nation.Weave(mock.Rows);
+        Check(interleaved.Count==mock.Rows.Count&&interleaved.Take(22).Select(x=>x.Region).Distinct().Count()==22&&
+            interleaved.DistinctBy(x=>x.Code).Count()==interleaved.Count,"跨縣市清單每輪各一筆且無重複代碼");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

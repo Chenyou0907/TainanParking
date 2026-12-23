@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.1.0)　全臺停車總覽
+
+一般啟動直接整合 22 縣市。點地圖或縣市篩選，跨區查詢與勾選匯出。各地來源獨立更新，讀取不成功時保留前次清單或位置索引。
+
 ## [v4.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.0.0)　臺灣智慧交通整合
 
 從停車場查找公車站、YouBike 與充電站，對照地圖、距離及步行方向。

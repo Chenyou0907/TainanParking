@@ -114,6 +114,7 @@
      </Border>
      <TextBlock Text="智慧交通" FontSize="17" FontWeight="Bold" Margin="9,0,0,0"/>
     </StackPanel>
+    <Button Name="NationHome" DockPanel.Dock="Top" Content="全臺總覽" Click="GoNation" Style="{StaticResource Primary}" Margin="10,0,10,6" Padding="10,8"/>
     <ComboBox x:Name="RegionBox" DockPanel.Dock="Top" Margin="10,0,10,10" Padding="10,6" SelectionChanged="RegionChanged" ToolTip="選擇縣市"/>
     <StackPanel DockPanel.Dock="Bottom" Margin="11,4,11,18">
      <Button x:Name="Theme" Click="ToggleTheme" Content="切換淺色" Padding="10,9"/>
@@ -273,7 +274,7 @@
    <Border Name="ListCard" Style="{StaticResource Panel}">
     <DockPanel>
      <DockPanel DockPanel.Dock="Top" Margin="14,15,14,12">
-      <ComboBox x:Name="District" Width="106" SelectionChanged="FilterChanged" ToolTip="行政區"/>
+      <ComboBox x:Name="District" Width="106" SelectionChanged="FilterChanged" ToolTip="選擇縣市或行政區"/>
       <ComboBox x:Name="Mode" Width="100" Margin="9,0,0,0" SelectionChanged="FilterChanged" ToolTip="車位狀態"/>
       <Button DockPanel.Dock="Right" Content="重設" Click="ResetFilters" Padding="9,6" Margin="6,0,0,0"/>
       <Grid Margin="9,0,0,0">
@@ -299,7 +300,7 @@
        IsReadOnly="True" SelectionChanged="TableChanged" Background="{DynamicResource Card}" RowBackground="{DynamicResource Card}" AlternatingRowBackground="{DynamicResource Alternate}"
        BorderThickness="0" GridLinesVisibility="None" RowHeight="43" CanUserResizeRows="False" CanUserSortColumns="False" CanUserReorderColumns="False">
        <DataGrid.Columns>
-        <DataGridTemplateColumn Width="39" Header="選">
+        <DataGridTemplateColumn Width="39" MinWidth="39" Header="選">
          <DataGridTemplateColumn.CellTemplate><DataTemplate>
           <CheckBox HorizontalAlignment="Center" IsChecked="{Binding Marked, Mode=OneWay}" Click="Mark" ToolTip="勾選匯出"/>
          </DataTemplate></DataGridTemplateColumn.CellTemplate>
@@ -309,17 +310,43 @@
           <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Lot.Name}" FontWeight="SemiBold"/>
          </DataTemplate></DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="行政區" Binding="{Binding Lot.Zone}" Width="75"/>
-        <DataGridTextColumn Header="剩餘 / 總數" Binding="{Binding Lot.Space}" Width="102"/>
-        <DataGridTemplateColumn Header="狀態" Width="61">
+        <DataGridTextColumn x:Name="AreaColumn" Header="行政區" Binding="{Binding Area}" Width="75" MinWidth="75"/>
+        <DataGridTextColumn Header="剩餘 / 總數" Binding="{Binding Lot.Space}" Width="102" MinWidth="102"/>
+        <DataGridTemplateColumn Header="狀態" Width="61" MinWidth="61">
          <DataGridTemplateColumn.CellTemplate><DataTemplate>
           <TextBlock Text="{Binding Status}" Foreground="{Binding Tint}" FontWeight="Bold"/>
          </DataTemplate></DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="資料時間" Width="102" Binding="{Binding Lot.TimeText}"/>
+        <DataGridTextColumn x:Name="TimeColumn" Header="資料時間" Width="102" MinWidth="102" Binding="{Binding Lot.TimeText}"/>
        </DataGrid.Columns>
       </DataGrid>
       <TextBlock x:Name="Empty" HorizontalAlignment="Center" Text="正在讀取市府資料…" Foreground="{DynamicResource Muted}"/>
+     </Grid>
+    </DockPanel>
+   </Border>
+   <Border Grid.Column="2" Name="CountryPanel" Style="{StaticResource Panel}" Visibility="Collapsed" Padding="16,15">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top">
+      <Button DockPanel.Dock="Right" Click="OpenAreaFilter" Content="清除篩選" Padding="9,5"/>
+      <TextBlock Name="CountryTitle" Style="{StaticResource Heading}" Text="全臺 22 縣市"/>
+     </DockPanel>
+     <TextBlock DockPanel.Dock="Top" Name="CountrySummary" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,6,0,4"/>
+     <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="0,12,0,0">
+      <DockPanel>
+       <Button Name="OpenNationalLot" DockPanel.Dock="Right" Content="查看場站地圖" Style="{StaticResource Primary}" Click="OpenNationalMap" Padding="12,8"/>
+       <StackPanel>
+        <TextBlock Name="ChosenLot" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="16"/>
+        <TextBlock Name="ChosenSource" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" Margin="0,5,0,0" FontSize="12"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+     <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,12" FontSize="12" Text="點縣市篩選　·　數字為場站筆數，綠色表示有近期有效回報"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="0.83*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Viewbox Margin="0,0,8,0"><Canvas Width="265" Height="368" Name="Island"/></Viewbox>
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+       <UniformGrid Name="CountyButtons" Columns="2"/>
+      </ScrollViewer>
      </Grid>
     </DockPanel>
    </Border>
@@ -381,7 +408,7 @@
        </WrapPanel>
        <TextBlock Name="ErrorText" Style="{StaticResource Description}"/>
        <TextBlock Name="TimeAdvice" TextWrapping="Wrap"/>
-       <TextBlock Text="行政區使用率排行" FontWeight="Bold" Margin="0,14,0,3"/>
+       <TextBlock Text="區域使用率排行" FontWeight="Bold" Margin="0,14,0,3"/>
        <TextBlock Text="依目前篩選的有效車位加權計算" Style="{StaticResource Description}"/>
        <StackPanel Name="Ranking"/>
       </StackPanel>
