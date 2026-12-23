@@ -286,6 +286,8 @@ internal static class Verification
         var merged=Network.Merge("臺中市",tdxSites,tdxData).Single();
         Check(merged.Free==3&&merged.Total==8&&merged.Located&&merged.Fresh(new DateTime(2026,12,1,8,35,0)),"TDX 格式測試資料合併");
         Check(!Network.Merge("臺中市",tdxSites,[]).Single().Fresh(now)&&Taiwan.Resource<JsonElement[]>("Chiayi").Length==29,"無對應回報不計入與嘉義場站");
+        var road=DrivePath.Parse("""{"waypoints":[{"distance":1}],"routes":[{"distance":1350,"duration":300,"geometry":{"coordinates":[[120,23],[120.01,23]]}}]}""").Single();
+        Check(road.Minutes==5&&road.Km==1.35&&road.Near(new("",23,120))<.001,"開車路線單位與鄰近取樣");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

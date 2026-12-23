@@ -21,3 +21,7 @@ ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立�
 ## v4.2.0　停車資料與 TDX
 
 [交通部 TDX](https://tdx.transportdata.tw/) 以 OAuth2 client credentials 連接 OffStreet CarPark 及 ParkingAvailability。只在介面驗證通過後對指定縣市使用，依 CarParkID 與汽車類別處理，缺格數或無時間不採計。此版開發環境未持有金鑰，僅以合成回應核對欄位。[嘉義市公有路外停車場](https://data.gov.tw/dataset/52317)摘錄名稱、地址及可辨識座標，供獨立參考。
+
+## v4.3.0　多路線與抵達時間
+
+[高公局路段](https://tisvcloud.freeway.gov.tw/history/motc20/Section.xml)、[路速 37658](https://data.gov.tw/dataset/37658)、[攝影機 37665](https://data.gov.tw/dataset/37665)以路段編號、方向與里程關聯。OSRM 由 routing.openstreetmap.de 提供，路網 © OpenStreetMap contributors。

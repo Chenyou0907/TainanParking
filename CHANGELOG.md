@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v4.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.3.0)　多路線與抵達時間
+
+比較開車備選路線、距離與預計抵達時間，對照沿線國道路速。
+
 ## [v4.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.2.0)　停車資料與 TDX
 
 檢視各縣市的實際回報與資料來源，加入可選的 TDX 停車查詢與嘉義市公有場站參考。

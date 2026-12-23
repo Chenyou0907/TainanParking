@@ -135,6 +135,7 @@
       </RadioButton>
       <Button Name="Transfer" Click="TransferSheet" Content="周邊轉乘" Margin="5,2" Padding="9,8" Style="{StaticResource Primary}"/>
       <Button Name="V0" Click="Module0" Content="資料與授權" Margin="5,2" Padding="9,7"/>
+      <Button Name="V1" Click="Module1" Content="路線與路速" Margin="5,2" Padding="9,7"/>
       <Button Name="Across" Click="AcrossSheet" Content="全臺搜尋" Margin="5,2" Padding="9,7"/>
       <Button Name="Pressure" Click="ShowPressure" Content="全臺壓力圖" Margin="5,2" Padding="9,7"/>
       <Button Name="Coverage" Click="AreaSheet" Content="縣市資料" Margin="5,2" Padding="9,7"/>
