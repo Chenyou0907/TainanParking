@@ -142,6 +142,25 @@ internal static class Verification
             var row=reopened.ReadTrips(now).Single();
             Check(row.Paid==25 && row.Estimate==40 && reopened.ReadTrips(now.AddMonths(-1)).Count==0,
                 "依月份分組並區別實付與估算");
+            Check(MainWindow.LowAlerts([far],[far with{Free=3}],now,3).Length==1 &&
+                MainWindow.LowAlerts([far],[far with{Free=3}],now,0).Length==0,"收藏門檻與關閉");
+            reopened.Put("low","3");
+            reopened.SavePlace(new Place("測試",23,120.2));
+            var bookmark=reopened.Places().Single();
+            reopened.Note(trip.Id,new("B1","A","120","電梯旁",Planner.Qr(first)));
+            var backup=Path.Combine(folder,"test.db");
+            reopened.Backup(backup);
+            reopened.Forget(bookmark.Id);
+            reopened.Put("low","9");
+            reopened.Note(trip.Id,new("","","","",null));
+            bool invalidBackup=false;
+            try {reopened.Restore(path);} catch {invalidBackup=true;}
+            Check(invalidBackup && reopened.Value("low")==9,"拒絕無效檔案且保留現況");
+            var original=reopened.Restore(backup);
+            Check(File.Exists(original) && reopened.Value("low")==3 && reopened.Places().Single()==bookmark,
+                "還原設定與地點並保留原始資料庫");
+            Check(reopened.Note(trip.Id).Space=="120" && reopened.Note(trip.Id).Photo!.Length>100,
+                "車位與照片完整還原");
             reopened.Begin(bike,now,10);
             reopened.Finish(reopened.Active()!,now.AddMinutes(8),null);
             Check(reopened.ReadTrips(now).First().Cost=="待確認" ||

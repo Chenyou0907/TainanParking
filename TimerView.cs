@@ -47,7 +47,11 @@ public partial class MainWindow
             Period.Text=month.ToString("yyyy 年 MM 月");
             NextMonth.IsEnabled=month.AddMonths(1)<=Lot.Now;
             var records=store.ReadTrips(month);
+            var selectedId=(Trips.SelectedItem as Trip)?.Id;
             Trips.ItemsSource=records;
+            Trips.SelectedItem=records.Find(t=>t.Id==selectedId);
+            ActiveNote.IsEnabled=active!=null;
+            PastNote.IsEnabled=records.Count>0;
             NoTrips.Visibility=Show(records.Count==0);
             int unknown=records.Count(t=>t.Paid==null && t.Estimate==null);
             var unconfirmed=records.Where(t=>t.Paid==null && t.Estimate!=null).ToList();
@@ -60,6 +64,7 @@ public partial class MainWindow
             string average=paid.Count>0?$"NT$ {(double)total/paid.Count:N1}":"—";
             MonthStats.Text=$"累計 {(int)records.Sum(t=>(t.Stop!.Value-t.Start).TotalMinutes)} 分鐘　"+
                 $"每次平均實付 {average}　上月已登記實付 NT$ {before:N0}　差額 {total-before:+#,0;-#,0;0} 元";
+            Spending(records,total);
             Tick();
         }
         catch (Exception ex) { Tell("無法讀取停車紀錄　"+ex.Message); }

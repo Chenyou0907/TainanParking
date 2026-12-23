@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v1.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.6.0)　個人停車管理
+
+加入車位與照片備註、常用目的地、每月預算與支出分析、低空位提醒、SQLite 備份與還原。
+
 ## [v1.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.5.0)　歷史分析與情境規劃
 
 增加歷史熱圖、滿位風險、時段比較、預測誤差、多場比較、自訂權重與預算及步行限制。

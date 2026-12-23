@@ -187,6 +187,7 @@
      </Grid>
     </DockPanel>
     <DockPanel Margin="0,5,0,0">
+     <Button Name="SavedMenu" Click="PlaceMenu" DockPanel.Dock="Right" Content="常用地點" Padding="9,3" Margin="10,0"/>
      <TextBlock Name="WalkInfo" DockPanel.Dock="Right" Foreground="{DynamicResource Mint}" FontWeight="Bold"/>
      <TextBlock Name="AreaInfo" DockPanel.Dock="Right" Margin="14,0" Foreground="{DynamicResource Muted}"/>
      <Button Content="定位至目的地" Click="FocusPlace" Padding="8,3" FontSize="12" Margin="0,0,9,0"/>
@@ -403,6 +404,7 @@
      <StackPanel DockPanel.Dock="Top">
       <DockPanel>
        <Button DockPanel.Dock="Right" Click="GoHome" Content="回總覽選場"/>
+       <Button Name="ActiveNote" DockPanel.Dock="Right" Click="EditCar" Content="記住車位與照片"/>
        <TextBlock Name="TripSite" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
       <Border Background="{DynamicResource Alternate}" Padding="18,14" CornerRadius="10" Margin="0,10">
@@ -426,19 +428,33 @@
        <Button Content="上個月" Click="ShiftMonth" Tag="-1"/>
        <TextBlock Name="Period" FontWeight="Bold" Margin="10,0"/>
        <Button Name="NextMonth" Content="下個月" Click="ShiftMonth" Tag="1"/>
-       <TextBlock Text="按結束月份統計" HorizontalAlignment="Right" Foreground="{DynamicResource Muted}"/>
+       <Button Name="PastNote" Click="EditCar" Content="查看所選紀錄與照片" DockPanel.Dock="Right"/>
+       <Button Name="BudgetButton" Click="SaveBudget" Content="設定預算" DockPanel.Dock="Right"/>
+       <TextBox Name="Budget" Width="86" DockPanel.Dock="Right" MaxLength="8" ToolTip="本月預算金額，0 表示不限制"/>
+       <TextBlock Text="月預算（元）" HorizontalAlignment="Right" Margin="0,0,6,0"/>
       </DockPanel>
       <TextBlock Name="MonthTotals" FontWeight="SemiBold" FontSize="16" Margin="4,4,0,4" TextWrapping="Wrap"/>
       <TextBlock Name="MonthStats" Style="{StaticResource Description}" Margin="4,0,0,12"/>
      </StackPanel>
      <Grid>
-      <DataGrid Name="Trips">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Grid.Column="1" Background="{DynamicResource Alternate}" Margin="12,0,0,0" Padding="15" CornerRadius="10">
+       <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+         <TextBlock Name="BudgetState" FontWeight="Bold" TextWrapping="Wrap"/>
+         <ProgressBar Name="BudgetMeter" Height="8" Margin="0,10,0,12" Background="{DynamicResource Input}" Foreground="{DynamicResource Mint}" BorderThickness="0"/>
+         <TextBlock Text="本月實付排行" FontWeight="Bold" Margin="0,5,0,8"/>
+         <StackPanel Name="Costs"/>
+        </StackPanel>
+       </ScrollViewer>
+      </Border>
+      <DataGrid Name="Trips" MouseDoubleClick="EditCar">
        <DataGrid.Columns>
-        <DataGridTextColumn Header="停車場" Binding="{Binding Name}" Width="*"/>
-        <DataGridTextColumn Header="車位類別" Binding="{Binding Vehicle}" Width="120"/>
-        <DataGridTextColumn Header="進出時間" Binding="{Binding Period}" Width="240"/>
-        <DataGridTextColumn Header="停車時長" Binding="{Binding Length}" Width="100"/>
-        <DataGridTextColumn Header="停車費" Binding="{Binding Cost}" Width="148"/>
+        <DataGridTextColumn Header="停車場" Binding="{Binding Name}" Width="*" MinWidth="135"/>
+        <DataGridTextColumn Header="車位類別" Binding="{Binding Vehicle}" Width="104"/>
+        <DataGridTextColumn Header="進出時間" Binding="{Binding Period}" Width="197"/>
+        <DataGridTextColumn Header="停車時長" Binding="{Binding Length}" Width="90"/>
+        <DataGridTextColumn Header="停車費" Binding="{Binding Cost}" Width="105"/>
        </DataGrid.Columns>
       </DataGrid>
       <TextBlock Name="NoTrips" Text="本月還沒有已結束的停車紀錄" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}"/>
@@ -468,6 +484,15 @@
        <CheckBox IsChecked="{Binding IsChecked,ElementName=RainFirst,Mode=TwoWay}" Content="綜合推薦納入降雨"/>
       </WrapPanel>
       <TextBlock Style="{StaticResource Description}" Text="主題會保存在本機。自動更新與降雨偏好適用本次使用。切換車種會重新篩選並清除匯出勾選。"/>
+      <WrapPanel Margin="0,15,0,5">
+       <TextBlock Text="收藏場空位降至"/>
+       <TextBox Name="Threshold" Width="55" Margin="8,0" MaxLength="4"/>
+       <TextBlock Text="格以下提醒（0 關閉）"/>
+       <Button Click="SetThreshold" Name="SetLimit" Content="儲存門檻"/>
+       <Button Click="LocalBackup" Content="備份資料" Margin="15,0,4,0"/>
+       <Button Click="LocalRestore" Content="還原備份"/>
+      </WrapPanel>
+      <TextBlock Style="{StaticResource Description}" Text="備份含常用地點、收藏、照片、停車紀錄及設定。還原前會在資料夾自動保留一份。請妥善保管，僅使用自己的備份。"/>
       <TextBlock Text="資料與隱私" Style="{StaticResource Heading}" Margin="0,22,0,8"/>
       <TextBlock Style="{StaticResource Description}" Text="車位超過 30 分鐘未更新，或數字、時間異常時，不列入統計與推薦。特殊車位只列出市府回報容量為正的場站。"/>
       <TextBlock Style="{StaticResource Description}" Text="收藏、上次查詢、近 30 天車位、停車紀錄與主題保存在本機。只有程式執行期間會更新資料及發出提醒。"/>
@@ -481,6 +506,32 @@
      </StackPanel>
     </ScrollViewer>
    </Border>
+  <Border Grid.RowSpan="4" Name="NoteDialog" KeyboardNavigation.TabNavigation="Cycle" Background="#AA04101D" Visibility="Collapsed" Panel.ZIndex="60">
+   <Border Style="{StaticResource Panel}" Width="670" VerticalAlignment="Center" Padding="23">
+    <StackPanel>
+     <TextBlock Name="NoteTitle" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
+     <UniformGrid Columns="3" Margin="-5,15,-5,8">
+      <StackPanel Margin="5,0"><TextBlock Text="樓層" Margin="0,0,0,6"/><TextBox Name="FloorBox" MaxLength="24"/></StackPanel>
+      <StackPanel Margin="5,0"><TextBlock Text="區域" Margin="0,0,0,6"/><TextBox Name="AreaBox" MaxLength="32"/></StackPanel>
+      <StackPanel Margin="5,0"><TextBlock Text="車格編號" Margin="0,0,0,6"/><TextBox Name="SpotBox" MaxLength="24"/></StackPanel>
+     </UniformGrid>
+     <TextBlock Text="備註" Margin="0,0,0,5"/>
+     <TextBox Name="MemoBox" MaxLength="500" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="65"/>
+     <Border Margin="0,10" Background="{DynamicResource Alternate}" CornerRadius="8">
+      <Grid Height="200">
+       <TextBlock Name="NoPhoto" Text="尚未加入照片" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"/>
+       <Image Name="Photo" Stretch="Uniform"/>
+      </Grid>
+     </Border>
+     <DockPanel>
+      <Button Name="NoteSave" Content="儲存" Click="SaveNote" Style="{StaticResource Primary}" DockPanel.Dock="Right"/>
+      <Button Content="取消" Click="CancelNote" DockPanel.Dock="Right"/>
+      <Button Content="選擇照片" Click="PickPhoto"/>
+      <Button Content="移除照片" Click="ClearPhoto" HorizontalAlignment="Left"/>
+     </DockPanel>
+    </StackPanel>
+   </Border>
+  </Border>
   <DockPanel Grid.Row="3" Margin="1,6,1,0">
    <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource Muted}" FontSize="12">臺南市政府交通局　過期及異常資料不計入空位</TextBlock>
    <TextBlock x:Name="Notice" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Mint}" FontSize="13"/>

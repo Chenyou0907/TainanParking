@@ -17,6 +17,8 @@ public sealed partial class Store : IDisposable
         }.ToString());
         db.Open();
         using var init = Command("""
+            CREATE TABLE IF NOT EXISTS notes(trip INTEGER PRIMARY KEY,level TEXT,area TEXT,space TEXT,memo TEXT,photo BLOB);
+            CREATE TABLE IF NOT EXISTS places(id INTEGER PRIMARY KEY,label TEXT NOT NULL,lat REAL,lon REAL);
             CREATE TABLE IF NOT EXISTS settings(id TEXT PRIMARY KEY,value TEXT);
             CREATE TABLE IF NOT EXISTS trips(id INTEGER PRIMARY KEY,name TEXT,kind TEXT,
                 start INTEGER,stop INTEGER,fee TEXT,alarm INTEGER,paid INTEGER,estimate INTEGER);

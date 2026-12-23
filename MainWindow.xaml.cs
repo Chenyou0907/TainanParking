@@ -54,6 +54,7 @@ public partial class MainWindow : Window
                 lots = feed = store.Last();
                 ApplyTheme(store.Light);
                 active=store.Active();
+                Threshold.Text=store.Value("low").ToString();
             }
             catch { StoreError(); }
             SetZones();
@@ -103,6 +104,16 @@ public partial class MainWindow : Window
             if (!ready) return;
             var now = Lot.Now;
             alerts = Lot.Alerts(Favorites(feed),Favorites(fresh),stars,now);
+            if(store!=null)
+            {
+                try
+                {
+                    var low=LowAlerts(Favorites(feed),Favorites(fresh),now,store.Value("low"));
+                    if(low.Length>0) alerts=alerts.Select(x=>"有空位　"+x).Concat(low).ToArray();
+                    else alerts=alerts.Select(x=>"有空位　"+x).ToArray();
+                }
+                catch {Tell("無法讀取空位提醒設定");}
+            }
             feed=fresh;
             ProjectType();
             marked.IntersectWith(lots.Select(x => x.Code));
@@ -122,7 +133,7 @@ public partial class MainWindow : Window
         Display();
         if (alerts.Length > 0)
         {
-            Tell("收藏有空位了　" + string.Join("、", alerts));
+            Tell("收藏提醒　" + string.Join("、", alerts));
             System.Media.SystemSounds.Asterisk.Play();
             MessageBox.Show(this, Notice.Text,"空位提醒",MessageBoxButton.OK,MessageBoxImage.Information);
         }
