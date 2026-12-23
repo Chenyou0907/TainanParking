@@ -286,6 +286,9 @@ internal static class Verification
         var merged=Network.Merge("臺中市",tdxSites,tdxData).Single();
         Check(merged.Free==3&&merged.Total==8&&merged.Located&&merged.Fresh(new DateTime(2026,12,1,8,35,0)),"TDX 格式測試資料合併");
         Check(!Network.Merge("臺中市",tdxSites,[]).Single().Fresh(now)&&Taiwan.Resource<JsonElement[]>("Chiayi").Length==29,"無對應回報不計入與嘉義場站");
+        var typedSites=JsonSerializer.Deserialize<JsonElement[]>("""[{"CarParkID":"A","CarParkName":{"Zh_tw":"測試"},"Spaces":[{"VehicleType":2,"Spaces":60},{"VehicleType":1,"Spaces":20}]}]""")!;
+        var typedAvail=JsonSerializer.Deserialize<JsonElement[]>("""[{"CarParkID":"A","Availabilities":[{"VehicleType":1,"AvailableSpaces":4}]}]""")!;
+        Check(Network.Merge("臺中市",typedSites,typedAvail).Single() is {Total:20,Free:4},"模擬分車種靜態容量與動態回報合併");
         var road=DrivePath.Parse("""{"waypoints":[{"distance":1}],"routes":[{"distance":1350,"duration":300,"geometry":{"coordinates":[[120,23],[120.01,23]]}}]}""").Single();
         Check(road.Minutes==5&&road.Km==1.35&&road.Near(new("",23,120))<.001,"開車路線單位與鄰近取樣");
         Check(Bulletin.Group("道路施工","施工封閉")=="災害與封路"&&Bulletin.Group("事故","回堵")=="事故","路況關鍵字優先與事故分類");
@@ -308,6 +311,13 @@ internal static class Verification
         var schedule=new Commute(true,true,"10:00","測試");
         Check(schedule.Due(now,null)&&!schedule.Due(now,now.ToString("yyyyMMdd"))&&!schedule.Due(now.AddDays(3),null),"平日提醒與每日去重");
         Check(!Commute.Read("invalid").Remind&&Commute.Read(JsonSerializer.Serialize(schedule))==schedule,"通勤設定讀取");
+        var places=Destination.SearchFor("台北",[],now);
+        Check(places.Any(x=>x.Type=="軌道")&&places.Any(x=>x.Type=="停車場")&&places.Any(x=>x.Type=="公車"),"搜尋跨資料來源與臺台正規化");
+        Check(places.SequenceEqual(Destination.SearchFor("臺北",[],now))&&!places.Any(x=>x.Fresh),"位置不推測空位");
+        Check(Destination.SearchFor("國道充電",[],now).Any(x=>x.Type=="國道充電")&&Destination.SearchFor("台北",[],now,true).Length==0,"補能搜尋與展示隔離");
+        Check(Destination.SearchFor("高雄 捷運",[],now).Any(x=>x.Type=="軌道"&&x.Area=="高雄市"),"多關鍵字篩選");
+        var queryLot=merged with{Name="單元測試專用場站",Updated=now};
+        Check(Destination.SearchFor(queryLot.Name,[queryLot],now).Single().Fresh&&!Destination.SearchFor(queryLot.Name,[queryLot],now.AddHours(1)).Single().Fresh,"搜尋排除逾時格數");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

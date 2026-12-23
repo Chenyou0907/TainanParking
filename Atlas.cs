@@ -24,6 +24,7 @@ internal static class Atlas
         }
         return null;
     }
+    internal static IEnumerable<Lot> Index=>All.Value;
     public static Lot[] Find(string text)
     {
         string[] terms=text.Trim().Replace('台','臺').Split(' ',StringSplitOptions.RemoveEmptyEntries);

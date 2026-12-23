@@ -217,5 +217,12 @@ public partial class MainWindow
         FullMap.Content=wide?"退出全螢幕  Esc":"全螢幕";
         if(!wide)RenderPage();
     }
-    void ScreenKey(object sender,KeyEventArgs e){if(wide && e.Key==Key.Escape)ToggleFull(sender,e);}
+    void ScreenKey(object sender,KeyEventArgs e)
+    {
+        if(e.Key==Key.K&&Keyboard.Modifiers==ModifierKeys.Control&&!Sheet.IsVisible)
+        {e.Handled=true;Module8(sender,e);}
+        else if(e.Key==Key.Escape&&wide&&!Sheet.IsVisible){e.Handled=true;ToggleFull(sender,e);}
+        else if(e.Key==Key.Escape&&Sheet.IsVisible&&SheetBody.Children.OfType<TextBox>().Any(b=>b.Tag as string=="Unified"))
+        {e.Handled=true;CloseSheet(sender,e);}
+    }
 }

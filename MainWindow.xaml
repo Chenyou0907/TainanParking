@@ -79,7 +79,7 @@
    <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
    <Setter Property="Margin" Value="10,3"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
-    <Border Name="Tab" Background="Transparent" Padding="13,13" CornerRadius="9"><ContentPresenter/></Border>
+    <Border Name="Tab" Background="Transparent" Padding="9,10" CornerRadius="9"><ContentPresenter/></Border>
     <ControlTemplate.Triggers>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="{DynamicResource Input}"/></Trigger>
      <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Mint}"/>
@@ -103,6 +103,23 @@
    <Setter Property="BorderThickness" Value="0"/><Setter Property="CanUserSortColumns" Value="False"/>
    <Setter Property="CanUserReorderColumns" Value="False"/><Setter Property="CanUserResizeRows" Value="False"/>
   </Style>
+  <Style TargetType="Button" x:Key="RailAction" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+   <Setter Property="Margin" Value="8,1"/><Setter Property="Padding" Value="10,9"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="RailBg" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+     <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,9,0"/>
+      <ContentPresenter VerticalAlignment="Center"/>
+     </StackPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RailBg" Property="Background" Value="{DynamicResource Input}"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="RailBg" Property="Background" Value="{DynamicResource Select}"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="RailBg" Property="Opacity" Value=".5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
  </Window.Resources>
  <Grid>
   <Grid.ColumnDefinitions><ColumnDefinition Name="NavWidth" Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -114,7 +131,8 @@
      </Border>
      <TextBlock Text="智慧交通" FontSize="17" FontWeight="Bold" Margin="9,0,0,0"/>
     </StackPanel>
-    <Button Name="NationHome" DockPanel.Dock="Top" Content="全臺總覽" Click="GoNation" Style="{StaticResource Primary}" Margin="10,0,10,6" Padding="10,8"/>
+    <Button Name="V8" Click="Module8" Content="搜尋　Ctrl+K" DockPanel.Dock="Top" Margin="10,0,10,7" Padding="5,10" Style="{StaticResource Primary}" ToolTip="搜尋地點與交通服務"/>
+    <Button Name="NationHome" DockPanel.Dock="Top" Content="全臺總覽" Click="GoNation" Foreground="{DynamicResource Mint}" Background="{DynamicResource Select}" Margin="10,0,10,6" Padding="10,8"/>
     <ComboBox x:Name="RegionBox" DockPanel.Dock="Top" Margin="10,0,10,10" Padding="10,6" SelectionChanged="RegionChanged" ToolTip="選擇縣市"/>
     <StackPanel DockPanel.Dock="Bottom" Margin="11,4,11,18">
      <Button x:Name="Theme" Click="ToggleTheme" Content="切換淺色" Padding="10,9"/>
@@ -124,50 +142,53 @@
     </StackPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
      <StackPanel>
-      <Button Name="Butler" Content="AI 停車管家" Click="Concierge" Style="{StaticResource Primary}" Padding="10,9" Margin="5,0,5,8"/>
       <RadioButton x:Name="Home" Checked="TabChanged" IsChecked="True" Tag="停車總覽">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="停車總覽"/></StackPanel>
       </RadioButton>
       <RadioButton x:Name="MapTab" Checked="TabChanged" Tag="車位地圖">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="車位地圖"/></StackPanel>
       </RadioButton>
-      <Button Name="Transfer" Click="TransferSheet" Content="周邊轉乘" Margin="5,2" Padding="9,8" Style="{StaticResource Primary}"/>
-      <Button Name="V0" Click="Module0" Content="資料與授權" Margin="5,2" Padding="9,7"/>
-      <Button Name="V1" Click="Module1" Content="路線與路速" Margin="5,2" Padding="9,7"/>
-      <Button Name="V2" Click="Module2" Content="路況與活動" Margin="5,2" Padding="9,7"/>
-      <Button Name="V3" Click="Module3" Content="省錢助手" Margin="5,2" Padding="9,7"/>
-      <Button Name="V4" Click="Module4" Content="大眾運輸" Margin="5,2" Padding="9,7"/>
-      <Button Name="V5" Click="Module5" Content="電動車補能" Margin="5,2" Padding="9,7"/>
-      <Button Name="V6" Click="Module6" Content="預測與備案" Margin="5,2" Padding="9,7"/>
-      <Button Name="V7" Click="Module7" Content="通勤儀表板" Margin="5,2" Padding="9,7"/>
-      <Button Name="Across" Click="AcrossSheet" Content="全臺搜尋" Margin="5,2" Padding="9,7"/>
-      <Button Name="Pressure" Click="ShowPressure" Content="全臺壓力圖" Margin="5,2" Padding="9,7"/>
-      <Button Name="Coverage" Click="AreaSheet" Content="縣市資料" Margin="5,2" Padding="9,7"/>
+      <Button Name="Butler" Click="Concierge" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="AI 停車管家"/>
+      <Button Name="V7" Click="Module7" Style="{StaticResource RailAction}" Tag="&#xE77B;" Content="我的通勤"/>
+      <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="出行服務"/>
+      <Button Name="V1" Click="Module1" Style="{StaticResource RailAction}" Tag="&#xE81C;" Content="路線與路速"/>
+      <Button Name="V2" Click="Module2" Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="路況與活動"/>
+      <Button Name="V4" Click="Module4" Style="{StaticResource RailAction}" Tag="&#xE7C1;" Content="大眾運輸"/>
+      <Button Name="V5" Click="Module5" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="電動車補能"/>
+      <Button Name="Transfer" Click="TransferSheet" Style="{StaticResource RailAction}" Tag="&#xE806;" Content="周邊轉乘"/>
+      <Button Name="TourButton" Click="TourView" Style="{StaticResource RailAction}" Tag="&#xE707;" Content="多站行程"/>
+      <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="停車決策"/>
+      <Button Name="V3" Click="Module3" Style="{StaticResource RailAction}" Tag="&#xE8C7;" Content="省錢助手"/>
+      <Button Name="V6" Click="Module6" Style="{StaticResource RailAction}" Tag="&#xE9D9;" Content="預測與備案"/>
       <RadioButton x:Name="PlanTab" Checked="TabChanged" Tag="推薦試算">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="推薦試算"/></StackPanel>
       </RadioButton>
       <RadioButton x:Name="ChartTab" Checked="TabChanged" Tag="趨勢分析">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="趨勢分析"/></StackPanel>
       </RadioButton>
+      <Button Name="ArrivalButton" Click="ArrivalView" Style="{StaticResource RailAction}" Tag="&#xE823;" Content="抵達預測"/>
+      <Button Name="Pressure" Click="ShowPressure" Style="{StaticResource RailAction}" Tag="&#xE9D2;" Content="全臺壓力圖"/>
+      <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="個人與資料"/>
       <RadioButton x:Name="StarsTab" Checked="TabChanged" Tag="我的收藏">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="我的收藏"/></StackPanel>
       </RadioButton>
       <RadioButton x:Name="TripsTab" Checked="TabChanged" Tag="停車紀錄">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="停車紀錄"/></StackPanel>
       </RadioButton>
-      <Button Name="ArrivalButton" Content="抵達預測" Click="ArrivalView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
-      <Button Name="TourButton" Content="多站行程" Click="TourView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
-      <Button Name="CityButton" Content="立體地圖" Click="OpenCity" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
-      <Button Name="Hub" Content="城市數據" Click="OpenHub" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
-      <Button Name="PairButton" Content="手機連動" Click="PairView" Margin="5,3" Padding="9,8" HorizontalContentAlignment="Left"/>
+      <Button Name="PairButton" Click="PairView" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機連動"/>
+      <Button Name="CityButton" Click="OpenCity" Style="{StaticResource RailAction}" Tag="&#xE809;" Content="立體地圖"/>
+      <Button Name="Hub" Click="OpenHub" Style="{StaticResource RailAction}" Tag="&#xE80A;" Content="城市數據"/>
+      <Button Name="Across" Click="AcrossSheet" Style="{StaticResource RailAction}" Tag="&#xE721;" Content="停車場索引"/>
+      <Button Name="Coverage" Click="AreaSheet" Style="{StaticResource RailAction}" Tag="&#xE909;" Content="縣市資料"/>
+      <Button Name="V0" Click="Module0" Style="{StaticResource RailAction}" Tag="&#xE72E;" Content="資料與授權"/>
       <RadioButton x:Name="SettingsTab" Checked="TabChanged" Tag="偏好設定">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="偏好設定"/></StackPanel>
       </RadioButton>
      </StackPanel>

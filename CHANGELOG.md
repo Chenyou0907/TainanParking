@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.0.0)　臺灣智慧交通平台
+
+整合全臺地圖、統一搜尋、停車、路況、轉乘、充電與語音助理。
+
 ## [v4.9.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v4.9.0)　個人通勤儀表板
 
 自訂常用地點、通勤提醒與月支出目標，集中查看找車資訊與照片。

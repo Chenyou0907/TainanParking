@@ -74,6 +74,11 @@ internal static class Network
             // Never mix total capacity across different vehicle types.
             var free=car.Number("AvailableSpaces");
             var total=car.Number("TotalSpaces");
+            if(total==null&&x.Child("Spaces") is {ValueKind:JsonValueKind.Array} capacities)
+            {
+                var cars=capacities.EnumerateArray().Where(p=>p.Number("VehicleType")==1).ToArray();
+                if(cars.Length==1)total=cars[0].Number("Spaces")??cars[0].Number("TotalSpaces");
+            }
             if(v.Number("ServiceStatus") is 0 or 2)free=null;
             rows.Add(new("TDX-"+CityCode(city)+"-"+key,name,x.S("TownName") is ""?city:x.S("TownName"),x.S("Address"),x.S("FareDescription"),free,total,stamp,
                 pos.Real("PositionLat"),pos.Real("PositionLon")){Region=city,Source="交通部 TDX · "+city});

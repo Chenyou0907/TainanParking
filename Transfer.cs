@@ -22,7 +22,7 @@ internal record Node(string Kind,string Region,Place Point,string Source,DateTim
 internal static class Mobility
 {
     static readonly HttpClient Client=new(){Timeout=TimeSpan.FromSeconds(9)};
-    static readonly Lazy<Node[]> Index=new(()=>Read("B","公車").Concat(Read("Y","YouBike")).Concat(Read("E","充換電")).ToArray());
+    internal static readonly Lazy<Node[]> Index=new(()=>Read("B","公車").Concat(Read("Y","YouBike")).Concat(Read("E","充換電")).ToArray());
     static IEnumerable<Node> Read(string file,string kind)
     {
         foreach(var (city,items) in Taiwan.Resource<Dictionary<string,JsonElement>>("Transit"+file))
