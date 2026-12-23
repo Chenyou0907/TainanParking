@@ -182,6 +182,10 @@ public partial class MainWindow
     void ShowQr(object sender,RoutedEventArgs e)
     {
         if (current is not { Located:true } site) return;
+        QrFor(site);
+    }
+    void QrFor(Lot site)
+    {
         using var stream=new MemoryStream(Planner.Qr(site));
         var bitmap=new BitmapImage();
         bitmap.BeginInit();

@@ -113,6 +113,7 @@ public partial class MainWindow
     {
         SheetTitle.Text=title;
         SheetBody.Children.Clear();
+        SheetScroll.ScrollToTop();
         Sheet.Visibility=Visibility.Visible;
         Sidebar.IsEnabled=false;
     }

@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.0.0)　自然語言停車規劃
+
+輸入目的地、時間、步行及預算偏好，查詢路網與剩餘車位，依風險排序及產生前三名導航。
+
 ## [v1.9.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.9.0)　步行導航與地圖探索
 
 地圖繪製步行路線、標記入口、返程導航、周邊設施、衛星影像與右鍵操作。

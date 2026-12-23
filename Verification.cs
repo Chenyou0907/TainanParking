@@ -22,6 +22,13 @@ internal static class Verification
         Check(pathData.Steps[0].Lat==23 && pathData.Time.Seconds==160,"步行折線經緯與秒數");
         var poi=Geo.ParseStops("""{"elements":[{"center":{"lat":23,"lon":120},"tags":{"amenity":"bicycle_rental","brand":"YouBike"}},{"lat":23,"lon":120,"tags":{"amenity":"bicycle_rental"}}]}""");
         Check(poi[0].Name.StartsWith("YouBike") && poi[1].Name.StartsWith("單車"),"設施中心與品牌辨識");
+        var ask=RequestPlan.Parse("我要去台南火車站附近吃飯，預計停三小時，預算100元，希望走路不超過五分鐘。");
+        Check(ask.Places.Single()=="台南火車站" && ask.Minutes==180 && ask.Budget==100 && ask.WalkMinutes==5,"中文規劃條件");
+        Check(ask.Fits(100,new(200,300)) && !ask.Fits(100,new(200,300.01)) && !ask.Fits(null,new(1,1))
+            && !ask.Fits(101,new(10,30)),"路網秒數、預算邊界與費率未知");
+        var two=RequestPlan.Parse("赤崁樓＋臺南車站，停一個小時半，預算一百五十元，想省錢");
+        Check(two.Minutes==90 && two.Places.Length==2 && two.Budget==150 && two.Mode==2,"雙目的地與省錢偏好");
+        Check(RequestPlan.Parse("安平古堡，空位多").Mode==3 && RequestPlan.Parse("臺南車站，就近停車").Mode==1,"空位與就近意圖");
         var mid=Geo.Unproject(new System.Windows.Point(1048576,1048576),13);
         Check(mid.Lat==0 && mid.Lon==0,"地圖反投影");
         Check(Geo.Pixels(500,23,15)>Geo.Pixels(300,23,15) &&

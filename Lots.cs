@@ -35,6 +35,7 @@ public sealed record Lot(string Code, string Name, string Zone, string Address, 
     public string TimeText => Updated?.ToString("MM/dd HH:mm") ?? "未知";
     public string Label => $"{Zone} / {Name}";
     public string Space => ValidNumbers ? $"{Free:N0} / {Total:N0}" : "—";
+    public bool Conflicting=>Vehicle.StartsWith("car") && Name.Contains("機車停車場") && !Name.Contains("汽機車");
     public bool ValidNumbers => Total > 0 && Free >= 0 && Free <= Total;
     public string State(DateTime now)
     {

@@ -376,6 +376,7 @@
         <Button Name="Scan" Content="手機 QR" Click="ShowQr" Padding="10,7"/>
         <Button Content="比價" Click="GoPlan" Padding="10,7"/>
         <Button Content="計時" Click="GoTrips" Padding="10,7"/>
+        <Button Name="MyRating" Content="評價與資料" Click="Feedback" Padding="10,7"/>
        </WrapPanel>
        <TextBlock x:Name="Address" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,4" FontSize="13"/>
        <TextBlock x:Name="Info" TextWrapping="Wrap" FontWeight="SemiBold"/>
@@ -393,6 +394,7 @@
     <DockPanel>
      <StackPanel DockPanel.Dock="Top">
       <DockPanel>
+       <Button DockPanel.Dock="Right" Name="Ask" Style="{StaticResource Primary}" Click="AskPlan" Content="智慧助理"/>
        <Button DockPanel.Dock="Right" Click="GoMap" Content="更換目的地"/>
        <TextBlock x:Name="Origin" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
@@ -562,7 +564,7 @@
       <Button Name="CloseOverlay" DockPanel.Dock="Right" Click="CloseSheet" Content="關閉"/>
       <TextBlock Name="SheetTitle" Style="{StaticResource Heading}"/>
      </DockPanel>
-     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="505">
+     <ScrollViewer Name="SheetScroll" VerticalScrollBarVisibility="Auto" MaxHeight="505">
       <StackPanel Name="SheetBody"/>
      </ScrollViewer>
     </DockPanel>
