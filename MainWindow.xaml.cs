@@ -25,13 +25,14 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMinutes(1) };
     private static readonly string[] Modes = ["全部狀態","有空位","充足","偏少","已滿","過期","異常"];
 
-    public MainWindow() : this(Store.Folder) { }
+    public MainWindow() : this(Showcase.Enabled?Directory.CreateTempSubdirectory("TainanDemo-").FullName:Store.Folder) { }
     public MainWindow(string dataFolder)
     {
         InitializeComponent();
         SetupExperience();
+        SetupModern();
         Title += "  " + Releases.Tag;
-        VersionText.Text = "臺南智慧停車系統  " + Releases.Tag;
+        VersionText.Text = "臺南智慧停車決策與導航系統  " + Releases.Tag;
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
         Height = Math.Min(Height,SystemParameters.WorkArea.Height);
         Loaded += async (_,_) => {
@@ -51,6 +52,8 @@ public partial class MainWindow : Window
             try
             {
                 store = new Store(dataFolder);
+                if(Showcase.Enabled)Showcase.Load(store);
+                palette=Math.Clamp(store.Value("palette"),0,2);
                 fares=store.Fares();
                 stars = store.Stars();
                 feed = store.Last(); ReadEntries(store); ProjectType();
@@ -65,14 +68,17 @@ public partial class MainWindow : Window
             clock.Start();
             Tick();
             Display();
+            if(Showcase.Enabled){OfflineView();return;}
+            _=AutoInstall();
             timer.Tick += async (_,_) => {
                 if (Automatic.IsChecked == true) await RefreshAsync();
-                else if (!busy) { Connection.Text = "暫停自動更新"; Display(); }
+                else if (!busy) { nextRefresh=DateTime.UtcNow.AddMinutes(1); Connection.Text = "暫停自動更新"; Display(); }
             };
             timer.Start();
             await RefreshAsync();
         };
-        Closed += (_,_) => { ready = false; timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); store?.Dispose(); };
+        Closed += (_,_) => { ready = false; timer.Stop(); toastTimer.Stop(); clock.Stop(); scrub.Stop(); movie.Stop(); store?.Dispose();
+            if(Showcase.Enabled)Showcase.Clean(dataFolder); };
     }
     void StoreError()
     {
@@ -94,7 +100,8 @@ public partial class MainWindow : Window
     async void RefreshClick(object sender, RoutedEventArgs e) => await RefreshAsync();
     async Task RefreshAsync()
     {
-        if (busy) return;
+        if (busy || Showcase.Enabled) return;
+        timer.Stop();
         busy = true;
         Skeleton.Visibility=Show(feed.Count==0);
         _=UpdateWeather();
@@ -132,7 +139,7 @@ public partial class MainWindow : Window
             Connection.Text = lots.Count == 0 ? "無法連線" : "更新失敗，顯示上次資料";
             Notify($"請稍後重新整理。{ex.Message}");
         }
-        finally { busy = false; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }
+        finally { if(ready){nextRefresh=DateTime.UtcNow.AddMinutes(1);CountDown();timer.Start();} busy = false; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }
         Display();
         if (alerts.Length > 0)
         {
@@ -173,7 +180,7 @@ public partial class MainWindow : Window
         UseMeter.Value=capacity==0?0:100d*(capacity-free)/capacity;
         ExportReport.IsEnabled=visible.Count>0;
         CountText.Text = visible.Count.ToString("N0");
-        FreeText.Text = good.Sum(x => x.Free).GetValueOrDefault().ToString("N0");
+        CountUp(FreeText,free);
         FullText.Text = good.Count(x => x.Free == 0).ToString();
         BadText.Text = (visible.Count - good.Count).ToString();
         var rows = visible.Select(x => new Row(x,marked.Contains(x.Code),
@@ -202,7 +209,7 @@ public partial class MainWindow : Window
     {
         if (WalkButton.Tag as string!=current?.Key){WalkInfo.Text="";track=null;}
         WalkButton.Tag=current?.Key;
-        WalkButton.IsEnabled=Target!=null && current?.Located==true;
+        WalkButton.IsEnabled=!Showcase.Enabled && Target!=null && current?.Located==true;
         AreaInfo.Text=$"範圍內 {visible.Count} 場";
         OtherLots.Children.Clear();
         Details.Visibility = current == null ? Visibility.Hidden : Visibility.Visible;
@@ -212,7 +219,8 @@ public partial class MainWindow : Window
             LotName.ToolTip = LotName.Text = lot.Name;
             Address.Text = lot.Address;
             Favorite.Content = stars.Contains(lot.Key) ? "★ 已收藏" : "☆ 收藏";
-            Scan.IsEnabled = Navigate.IsEnabled = lot.Located;
+            Scan.IsEnabled=lot.Located;
+            Navigate.IsEnabled=lot.Located && !Showcase.Enabled;
             Info.Text = $"{lot.State(now)}　剩餘 {lot.Space} 格　{lot.Updated:yyyy/MM/dd HH:mm:ss}";
             Info.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ColorOf(lot.State(now))));
             Rate.ToolTip = Rate.Text = lot.Fee.Length > 0 ? lot.Fee : "市府未提供費率，請依現場公告";
@@ -290,6 +298,7 @@ public partial class MainWindow : Window
     }
     void Open(string url)
     {
+        if(Showcase.Enabled){Tell("離線展示不開啟外部服務");return;}
         try { Process.Start(new ProcessStartInfo(url){UseShellExecute = true}); }
         catch (Exception ex) { Tell("無法開啟瀏覽器　" + ex.Message); }
     }

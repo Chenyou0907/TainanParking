@@ -24,7 +24,7 @@ public partial class MainWindow
         ReadReplay();
         if (map)
         {
-            if (replay!=null) ViewTitle.Text="歷史熱圖 · 清單維持即時";
+            if (replay!=null) ViewTitle.Text=Showcase.Enabled?"歷史熱圖 · 清單為快照":"歷史熱圖 · 清單維持即時";
             SwitchView.IsEnabled=replay==null;
             DrawMap();
             return;
@@ -151,6 +151,7 @@ public partial class MainWindow
     void DrawMap(bool rebuild=true)
     {
         double w=Viewport.ActualWidth,h=Viewport.ActualHeight;
+        Floating();
         var origin=current is {Located:true}?current:MapTab.IsChecked==true?Target:null;
         if (origin?.Key!=focusKey || origin==null)
         {
@@ -174,7 +175,8 @@ public partial class MainWindow
             return;
         }
         double left=Math.Round(camera.Center.X-w/2), top=Math.Round(camera.Center.Y-h/2);
-        UpdateTiles(left,top,w,h,rebuild);
+        if(Showcase.Enabled)MapStatus.Text=$"{zoom} 級 · 離線座標圖";
+        else UpdateTiles(left,top,w,h,rebuild);
         var shift=overlayOrigin-new Point(left,top);
         if (!rebuild && Math.Abs(shift.X)<128 && Math.Abs(shift.Y)<128)
         {

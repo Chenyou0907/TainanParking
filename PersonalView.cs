@@ -156,6 +156,7 @@ public partial class MainWindow
             MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         if(busy || db.Active()!=null){Tell("更新中或計時尚未結束，請稍後再試");return;}
         var path=db.Restore(dialog.FileName);
+        palette=Math.Clamp(db.Value("palette"),0,2);
         ApplyTheme(db.Light);
         fares=db.Fares(); ReadEntries(db);
         stars=db.Stars();

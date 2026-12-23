@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺南停車查詢</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2b;color:#eff6ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:22px 16px 60px}
+header,article,section{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:24px;margin:8px 0}h2{font-size:17px;margin:0 0 5px}p{font-size:14px;color:#bccee5;margin:8px 0}
+input,select,button,a{font:inherit;border-radius:12px;border:none;padding:11px 13px}
+input,select{background:#223754;color:white;min-width:0}input{width:100%}input::placeholder{color:#b5c6db}
+button,a{display:block;background:#69e8cc;color:#103836;text-decoration:none;font-weight:650;white-space:nowrap}
+button:disabled{opacity:.55}article{margin:12px 0;background:#182b42;border:1px solid #2a4059;border-radius:16px;padding:16px}
+strong{color:#7af3d6}small{color:#b9cce2}footer a{padding:0;background:none;color:#93d6ff;font-size:14px}
+</style>
+<main>
+<header><h1>臺南停車查詢</h1><button id="reload">更新</button></header>
+<p>查一般小型車。超過 30 分鐘或數字異常的回報不列入空位排序。</p>
+<section>
+<input type="search" id="query" placeholder="場名、路名或行政區" aria-label="場名、路名或行政區">
+<select id="mode" aria-label="車位狀態"><option>有空位</option><option>全部</option></select>
+</section>
+<p id="summary" aria-live="polite"></p>
+<div id="results"></div>
+<button id="more" hidden style="display:none">再看 20 場</button>
+<footer><p>車位以現場為準。導航會開啟 Google 地圖。</p>
+<a href="https://data.gov.tw/dataset/102772">臺南市政府交通局開放資料</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const query=byId('query'),mode=byId('mode'),reload=byId('reload'),more=byId('more');
+let items=[],limit=20,message='';
+function draw(){
+  const now=Date.now();
+  const rows=items.filter(x=>(x.name+x.address+x.zone).includes(query.value.trim())).map(x=>{
+    const age=now-Date.parse(String(x.update_time).replace(' ','T')+'+08:00');
+    const free=Number(x.car),total=Number(x.car_total);
+    const valid=age>=-300000&&age<=1800000&&Number.isInteger(free)&&Number.isInteger(total)
+      &&/^\d+$/.test(String(x.car))&&total>0&&free>=0&&free<=total
+      &&!(/機車停車場/.test(x.name)&&!x.name.includes('汽機車'));
+    return {x,space:valid?free:-1};
+  }).filter(r=>mode.selectedIndex||r.space>0).sort((a,b)=>b.space-a.space);
+  byId('summary').textContent=message+'　符合 '+rows.length+' 場';
+  const list=byId('results');list.replaceChildren();
+  for(const {x,space} of rows.slice(0,limit)){
+    const card=document.createElement('article'),info=document.createElement('div');card.append(info);
+    function add(tag,text){const el=document.createElement(tag);el.textContent=text;info.append(el)}
+    add('h2',x.name);add('strong',space<0?'待確認':'剩 '+space+' / '+x.car_total+' 格');
+    add('p',x.address||x.zone);add('small',x.update_time||'未提供時間');
+    const [lat,lon]=String(x.lnglat).split(/[,，]/).map(Number);
+    if(lat>=22&&lat<=24&&lon>=119&&lon<=121){
+      const a=document.createElement('a');a.textContent='導航';
+      a.href='https://www.google.com/maps/dir/?api=1&destination='+lat+','+lon+'&travelmode=driving';
+      card.append(a);
+    }
+    list.append(card);
+  }
+  more.hidden=rows.length<=limit;more.style.display=more.hidden?'none':'block';
+}
+async function load(){
+  reload.disabled=true;message='查詢中…';draw();
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const response=await fetch('https://soa.tainan.gov.tw/Api/Service/Get/91073f40-d251-42cc-9f4c-88e8937c9911',
+      {signal:ctrl.signal,cache:'no-store'});
+    const {data}=await response.json();
+    if(!response.ok||!Array.isArray(data)||!data.length)throw Error();
+    items=data.filter(x=>x&&x.code&&typeof x.name==='string');
+    message='臺北時間 '+new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})+' 取得';
+  }catch{message=items.length?'連線失敗，保留上次資料':'取得失敗，請重試'}
+  finally{clearTimeout(timer);reload.disabled=false;draw()}
+}
+query.oninput=mode.onchange=()=>{limit=20;draw()};
+more.onclick=()=>{limit+=20;draw()};reload.onclick=load;
+load();setInterval(()=>{if(!document.hidden&&!reload.disabled)load()},60000);
+</script>
+</html>

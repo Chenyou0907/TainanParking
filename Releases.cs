@@ -43,7 +43,7 @@ public partial class MainWindow
         {
             var latest=await Releases.Check();
             UpdateStatus.Text=latest==null?"尚未取得可辨識的正式版本。" :
-                latest>Releases.Current?$"已有 v{latest}，請從「歷代版本與下載」取得新版。" :
+                latest>Releases.Current?$"已有 v{latest}，請前往「安裝與版本管理」更新。" :
                 latest==Releases.Current?$"已是最新正式版 v{latest}。" :
                 $"GitHub 目前的正式版為 v{latest}，本機版本較新。";
         }

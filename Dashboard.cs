@@ -65,6 +65,7 @@ public partial class MainWindow
         Set("Select","#174445","#C3F1E4");
         Set("Alternate","#192B41","#F5F8FC");
         Set("Amber","#FFBD74","#A25102");
+        ApplyPalette();
     }
     void ToggleTheme(object sender,RoutedEventArgs e)
     {
@@ -128,6 +129,7 @@ public partial class MainWindow
         PlanPanel.Visibility=Show(plan);
         TopHeight.Height=new GridLength(map?2:1.1,GridUnitType.Star);
         LeftWidth.Width=new GridLength(map?.76:1.2,GridUnitType.Star);
+        if(!map)StopPlayback();
         if (plan) Plan();
         if (trips) ReadMonth();
         if (Explore.Visibility==Visibility.Visible) ShowView(); else PauseMap();

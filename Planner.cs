@@ -98,7 +98,14 @@ public record Weather(DateTime Time,double Temp,double Rain)
     public bool Recent(DateTime now)=>Time>=now.AddMinutes(-45) && Time<=now.AddMinutes(5);
     public static async Task<Weather> Load()
     {
-        using var json=JsonDocument.Parse(await Client.GetStringAsync(Url));
+        string payload;
+        try {payload=await Client.GetStringAsync(Url);}
+        catch(HttpRequestException ex) when((int?)ex.StatusCode is 502 or 503 or 504)
+        {
+            await Task.Delay(1800);
+            payload=await Client.GetStringAsync(Url);
+        }
+        using var json=JsonDocument.Parse(payload);
         var c=json.RootElement.GetProperty("current");
         return new(c.GetProperty("time").GetDateTime(),c.GetProperty("temperature_2m").GetDouble(),
             c.GetProperty("precipitation").GetDouble());

@@ -26,6 +26,7 @@ internal static partial class Geo
     static readonly Dictionary<string,string> cache=[];
     static async Task<string> Read(string url)
     {
+        if(Showcase.Enabled)throw new InvalidOperationException("離線展示");
         await gate.WaitAsync();
         try
         {
@@ -161,6 +162,7 @@ public partial class MainWindow
     }
     async void LocateMe(object sender,RoutedEventArgs e)
     {
+        if(Showcase.Enabled)return;
         int request=++lookupId;
         Locate.IsEnabled=false;
         try
@@ -189,7 +191,7 @@ public partial class MainWindow
                 TraceWalk(line,from,goal,"步行");
         }
         catch {if(current?.Key==from.Key && previous==destination)WalkInfo.Text="無可用步行路線";}
-        finally {WalkButton.IsEnabled=Target!=null && current?.Located==true;}
+        finally {WalkButton.IsEnabled=!Showcase.Enabled && Target!=null && current?.Located==true;}
     }
     void ToggleFull(object sender,RoutedEventArgs e)
     {

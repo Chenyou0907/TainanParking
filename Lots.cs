@@ -30,7 +30,7 @@ public sealed record Lot(string Code, string Name, string Zone, string Address, 
         if (!Spaces.TryGetValue(type,out var pair) || !(pair.Total>0)) return null;
         return this with { Vehicle=type, Free=pair.Free, Total=pair.Total };
     }
-    public static DateTime Now => DateTime.UtcNow.AddHours(8);
+    public static DateTime Now => Showcase.Enabled?Showcase.When:DateTime.UtcNow.AddHours(8);
     public bool Located => Lat is >= 22 and <= 24 && Lon is >= 119 and <= 121;
     public string TimeText => Updated?.ToString("MM/dd HH:mm") ?? "未知";
     public string Label => $"{Zone} / {Name}";

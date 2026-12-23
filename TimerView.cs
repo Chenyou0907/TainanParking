@@ -14,6 +14,7 @@ public partial class MainWindow
     void Tick()
     {
         if (!ready) return;
+        CountDown();
         var now=Lot.Now;
         var delta=active==null?TimeSpan.Zero:now-active.Start;
         if (delta<TimeSpan.Zero) delta=TimeSpan.Zero;
@@ -38,7 +39,7 @@ public partial class MainWindow
             if (active?.Id!=previous) { sounded=false; Paid.Clear(); }
             TripSite.Text=active==null?current==null?"請先在總覽選擇停車場":current.Name+"　·　"+current.Kind:
                 active.Name+"　·　"+active.Vehicle;
-            StartTrip.IsEnabled=current!=null && active==null;
+            StartTrip.IsEnabled=!Showcase.Enabled && current!=null && active==null;
             Alarm.IsEnabled=active==null;
             EndTrip.IsEnabled=Paid.IsEnabled=active!=null;
             if (active!=null) Alarm.Text=active.Alarm.ToString();

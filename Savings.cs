@@ -100,7 +100,7 @@ public partial class MainWindow
             return;
         }
         var cost=active.Calculate(time.AddSeconds(1));
-        Jump.Text=$"建議 {time:MM/dd HH:mm:ss} 前離場 · 下次預估 {Planner.Money(cost)}";
+        Jump.Text=$"建議 {time:HH:mm:ss} 前離場 · 還有 {(time-now):hh\\:mm\\:ss} · 下次 {Planner.Money(cost)}";
         string id=active.Id+"-"+time.Ticks;
         if(meter.Terms.Lead>0 && time>now && time<=now.AddMinutes(meter.Terms.Lead) && advised!=id)
         {
@@ -183,7 +183,7 @@ public partial class MainWindow
         var year=Enumerable.Range(1,12).Select(i=>db.ReadTrips(new DateTime(month.Year,i,1))).ToList();
         var sums=year.Select(rows=>rows.Sum(t=>(long)(t.Paid??0))).ToList();
         Line($"年度實付 NT$ {sums.Sum():N0}　共 {year.Sum(t=>t.Count)} 次",true);
-        Line("每月長條以最高月為基準。僅計登記實付，未填金額不計入。");
+        Line("依離場月份歸類，每月長條以最高月為基準。僅計登記實付，未填金額不計入。");
         for(int i=0;i<12;i++)
         {
             var row=new DockPanel{Margin=new(0,4,8,4)};

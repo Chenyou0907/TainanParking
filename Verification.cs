@@ -186,6 +186,39 @@ internal static class Verification
                 reopened.ReadTrips(now).Last().Cost=="待確認","未填金額且無費率不當免費");
         }
         finally { Directory.Delete(folder,true); }
+        var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
+        using(var isolated=new Store(demo))
+        {
+            Showcase.Load(isolated);
+            Check(isolated.Last().Any(l=>l.Fresh(Showcase.When)) && isolated.At(Showcase.When.AddMinutes(-3)).Count>0,
+                "內附歷史快照與較早觀測");
+            var end=new DateTime(2026,2,1,0,10,0);
+            isolated.Begin(isolated.Last().First(),end.AddMinutes(-20),10);
+            isolated.Finish(isolated.Active()!,end,50);
+            Check(isolated.ReadTrips(end).Single().Paid==50 && isolated.ReadTrips(end.AddMonths(-1)).Count==0,"跨月支出歸入離場月份");
+            Check(isolated.Active()==null && isolated.Stars().Count==0,"示範資料不含個人紀錄");
+        }
+        Showcase.Clean(demo);
+        Check(!Directory.Exists(demo),"展示資料庫清理");
+        if(args.Contains("--install-test"))
+        {
+            var stage=Directory.CreateTempSubdirectory("TainanSetupTest-").FullName;
+            try
+            {
+                string link=Path.Combine(stage,"測試捷徑.lnk");
+                foreach(string tag in args.SkipWhile(x=>x!="--install-test").Skip(1))
+                {
+                    var version=Releases.ParseTag(tag)!;
+                    var official=await Distribution.Official(version);
+                    var binary=await Distribution.Stage(official,stage);
+                    Check(Distribution.Valid(binary,official) && !Distribution.Valid(binary,official with{Digest=new string('0',64)}),
+                        tag+" 官方檔案與錯誤驗證值");
+                    Distribution.Activate(binary,link);
+                    Check(File.Exists(link) && Distribution.Valid(await Distribution.Stage(official,stage),official),tag+" 測試捷徑與重用已驗證版本");
+                }
+            }
+            finally {Directory.Delete(stage,true);}
+        }
         if (args.Contains("--live"))
         {
             var meteo=await Weather.Load();

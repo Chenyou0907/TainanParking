@@ -95,12 +95,12 @@ public partial class MainWindow
         scrub.Stop();
         scrub.Start();
     }
-    void LiveMap(object sender,RoutedEventArgs e)=>Timeline.Value=0;
+    void LiveMap(object sender,RoutedEventArgs e){StopPlayback();Timeline.Value=0;}
     void ReadReplay()
     {
         scrub.Stop();
         replay=Timeline.Value==0 || MapTab.IsChecked!=true ? null : Lot.Now.AddMinutes(-Timeline.Value);
-        ReplayLabel.Text=replay==null?"即時地圖":$"回看 {replay:MM/dd HH:mm}";
+        ReplayLabel.Text=replay==null?(Showcase.Enabled?"歷史快照":"即時地圖"):$"回看 {replay:MM/dd HH:mm}";
         pastLots.Clear();
         if (replay is not DateTime when)return;
         try

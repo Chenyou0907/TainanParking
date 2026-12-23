@@ -89,6 +89,7 @@ public partial class MainWindow
             Add("設為入口 · "+site.Name,()=>SaveEntry(site,point));
             if(entries.ContainsKey(site.Code))Add("恢復原場站座標",()=>SaveEntry(site,null));
         }
+        if(Showcase.Enabled){menu.IsOpen=true;return;}
         Add(satellite?"切換街道圖":"衛星與航照 · Esri",ToggleImagery);
         Add("查附近 500 公尺設施 · Overpass",()=>FindStops(point));
         if(stops.Length>0)Add("隱藏設施",()=>{stopRequest++;stops=[];DrawMap();});

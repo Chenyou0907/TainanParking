@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.1.0)　臺南智慧停車決策與導航系統
+
+新版介面、配色、地圖浮卡與倒數，加入離線展示、歷史播放、程式安裝、更新與回退。
+
 ## [v2.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.0.0)　自然語言停車規劃
 
 輸入目的地、時間、步行及預算偏好，查詢路網與剩餘車位，依風險排序及產生前三名導航。
