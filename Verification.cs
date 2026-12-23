@@ -243,6 +243,10 @@ internal static class Verification
         Check(Taiwan.Cities.Distinct().Count()==22&&Taiwan.Cities.All(city=>Taiwan.PointCount(city)>0&&
             Taiwan.Points(city).All(x=>x.Located&&x.Region==city&&!x.Fresh(now)&&x.Free==null)),"22 縣市位置與缺值");
         Check(Taiwan.Cities.SelectMany(Taiwan.Points).DistinctBy(x=>x.Code).Count()==Taiwan.Cities.Sum(Taiwan.PointCount),"位置識別碼唯一");
+        Check(Atlas.At(25.0339,121.5645)=="臺北市"&&Atlas.At(23.48,120.45)=="嘉義市"&&Atlas.At(0,0)==null,"內層縣市與境外");
+        Check(Atlas.At(24.432,118.32)=="金門縣"&&Atlas.At(22.9915,120.1956)=="臺南市","離島及本島判區");
+        var train=Atlas.Find("台中 高鐵");
+        Check(train.Length>0&&train.All(x=>x.Region=="臺中市")&&Atlas.Find("高鐵").Select(x=>x.Region).Distinct().Count()>1,"多關鍵字跨區");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

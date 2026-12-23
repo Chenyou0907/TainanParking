@@ -7,7 +7,7 @@
 - [新北場站](https://data.gov.tw/dataset/122955)與[剩餘車位](https://data.gov.tw/dataset/122902)以 ID 串接。無回報時間者不計入即時統計。雙北的 TWD97 TM2 121 座標轉為經緯度。
 - [桃園停車資訊](https://data.gov.tw/dataset/25940)採用 XML 的總格數、剩餘格數與檔案更新時間。
 - [高雄停車場](https://data.gov.tw/dataset/46944)僅使用登記資料，未收錄空位。
-- [內政部國土測繪中心縣市界](https://data.gov.tw/dataset/7442)採用 COUNTY_MOI_1140318 圖資作縣市歸類，邊界附近可能有誤差。
+- [內政部國土測繪中心縣市界](https://data.gov.tw/dataset/7442)採用 COUNTY_MOI_1140318 圖資作縣市歸類。Regions.json 為簡化外環（經度、緯度），定位遇到內含的臺北市及嘉義市時優先判定內層。邊界附近可能有誤差。
 
 ## 開放街圖
 

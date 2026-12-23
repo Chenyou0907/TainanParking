@@ -132,6 +132,7 @@
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>
         <TextBlock Text="車位地圖"/></StackPanel>
       </RadioButton>
+      <Button Name="Across" Click="AcrossSheet" Content="全臺搜尋" Margin="5,2" Padding="9,7"/>
       <Button Name="Coverage" Click="AreaSheet" Content="縣市資料" Margin="5,2" Padding="9,7"/>
       <RadioButton x:Name="PlanTab" Checked="TabChanged" Tag="推薦試算">
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,11,0"/>

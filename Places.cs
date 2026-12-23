@@ -43,7 +43,7 @@ internal static partial class Geo
     static async Task ReleaseLater(){await Task.Delay(1100);gate.Release();}
     public static async Task<Place[]> Find(string query,string city="臺南市")
     {
-        var q=query.Replace("台南","臺南").Replace("臺南火車站","臺南車站");
+        var q=query.Replace("台","臺").Replace("臺南火車站","臺南車站");
         if (!Taiwan.Cities.Any(q.Contains)) q=city+" "+q;
         string host=Environment.GetEnvironmentVariable("TAINAN_NOMINATIM")??"https://nominatim.openstreetmap.org";
         var url=host.TrimEnd('/')+"/search?countrycodes=tw&format=jsonv2&accept-language=zh-TW&limit=5&q="+Uri.EscapeDataString(q);
@@ -91,8 +91,15 @@ public partial class MainWindow
     int RangeMeters=>MapRange.SelectedIndex switch {0=>300,1=>500,2=>1000,_=>3000};
     Lot? Target=>destination?.Point(Vehicle);
     bool Within(Lot site)=>MapTab.IsChecked!=true || Target is not Lot dest || site.Distance(dest)*1000<=RangeMeters;
-    void SetPlace(Place? p)
+    async void SetPlace(Place? p)
     {
+        if(p!=null && !Showcase.Enabled && Atlas.At(p.Lat,p.Lon) is string city && city!=region)
+        {
+            if(busy){Tell("讀取中，請稍後再選點");return;}
+            var pending=lookupId;
+            await ChangeArea(city);
+            if(!ready||region!=city||lookupId!=pending+1)return;
+        }
         if(p!=null && !p.Point(Vehicle).Located){Tell("請選擇臺灣範圍內的位置");return;}
         lookupId++;
         destination=p; track=null;

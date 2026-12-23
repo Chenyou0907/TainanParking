@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v3.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.3.0)　定位與跨縣市搜尋
+
+依定位或地標切換縣市，也能跨區搜尋停車場，從結果直接開啟地圖。
+
 ## [v3.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.2.0)　全臺停車場索引
 
 支援 22 縣市，查看各地位置索引與官方資料覆蓋，斷線時保留查找與導航能力。
