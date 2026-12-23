@@ -5,7 +5,7 @@ using System.Windows.Controls;
 
 namespace Parking;
 
-internal record RequestPlan(string[] Places,int Minutes,int? Budget,int? WalkMinutes,int Mode)
+internal partial record RequestPlan(string[] Places,int Minutes,int? Budget,int? WalkMinutes,int Mode)
 {
     // Self-authored examples. Multinomial naive Bayes over character pairs.
     static readonly string[] samples=[
@@ -114,12 +114,15 @@ public partial class MainWindow
             {
                 var p=(await Geo.Find(term)).FirstOrDefault();
                 if(!Active())return;
-                if(p==null){status.Text="找不到「"+term+"」，請調整地標";ActionButton("重新輸入",AskPlan);return;}
+                if(p==null){status.Text="找不到「"+term+"」，請調整地標";ActionButton("重新輸入",plan.Chat?Concierge:AskPlan);return;}
                 places.Add(p);
             }
             var goals=places.Select(p=>p.Point(Vehicle)).ToArray();
             var now=Lot.Now;
+            var habits=plan.Personal && store!=null?store.Patterns(Vehicle,now):new Habits(0,0,[]);
             var candidates=Planner.Rank(lots.Where(l=>l.Located && !l.Conflicting),goals[0],now,plan.Minutes,0,false,3,terms:fares)
+                .Select(c=>plan.Arrive is DateTime at?c with{Price=fares.GetValueOrDefault(c.Site.Key,FareTerms.Default)
+                    .Bill(c.Site.Fee,Vehicle,at,at.AddMinutes(plan.Minutes))}:c)
                 .Where(c=>goals.All(g=>c.Site.Distance(g)<=3) && (plan.Budget==null || c.Price<=plan.Budget))
                 .OrderBy(c=>goals.Max(g=>c.Site.Distance(g))).Take(20).ToArray();
             status.Text="正在計算步行路線…";
@@ -139,28 +142,49 @@ public partial class MainWindow
                 var slow=legs.MaxBy(w=>w.Seconds)!;
                 if(!plan.Fits(c.Price,slow))continue;
                 var history=store?.History(site.Key,now).Where(o=>o.Time<=now).ToList()??[];
-                var forecast=Planner.Predict(history,site,now);
-                string risk=Analysis.Risk(forecast,site.Total,0);
+                var forecast=plan.Arrive==null?Planner.Predict(history,site,now):null;
+                string risk=plan.Arrive==null?Analysis.Risk(forecast,site.Total,0):"指定時段不預測";
                 double score=(plan.Mode==1?80:40)/(1+slow.Seconds/300)
                     +(plan.Mode==3?80:30)*Math.Min(1,site.Free!.Value/30d)
                     +(c.Price is int price?(plan.Mode==2?90:30)/(1+price/50d):0)
                     -(risk.StartsWith("高")?30:risk.StartsWith("中")?12:0);
+                score+=habits.Bonus(site.Name)+(plan.Rain && site.Name.Contains("地下")?15:0);
                 rows.Add(new(c,legs,risk,score,history.Count,history.Count(x=>x.Free==0)));
             }
+            var ranked=plan.Strict switch{
+                1=>rows.OrderBy(r=>r.Paths.Max(p=>p.Seconds)).ToArray(),
+                2=>rows.Where(r=>r.Choice.Price.HasValue).OrderBy(r=>r.Choice.Price).ToArray(),
+                3=>rows.OrderByDescending(r=>r.Choice.Site.Free).ToArray(),
+                _=>rows.OrderByDescending(r=>r.Score).ToArray()
+            };
             status.Text=plan.Summary;
+            if(plan.Chat)
+            {
+                Line(plan.Explain+"　·　空位採目前回報，抵達前請再確認。");
+                if(ranked.Length>0)
+                {
+                    var top=ranked[0];
+                    string reason=plan.Strict switch{1=>"步行時間最短",2=>"可估費用最低",3=>"目前空位最多",_=>"綜合評分最高"};
+                    Line($"在 {ranked.Length} 場可比較的候選中，{top.Choice.Site.Name}{reason}。"+
+                        (top.Choice.Price==null?"這裡費率不明，請先核對現場收費。":""));
+                }
+                ActionButton("繼續對話",Concierge);
+            }
             Line("地標首筆結果　"+string.Join(" ／ ",places.Select(p=>p.Name.Split(',')[0]))+
                 $"　·　{now:HH:mm}　{Lot.Types[Vehicle]}");
             status.ToolTip=string.Join("\n",places);
-            if(rows.Count==0)Line("沒有符合的停車場。可放寬步行或預算，費率未知時無法通過預算限制。",true);
+            if(ranked.Length==0)Line("候選範圍內沒有符合的停車場。可放寬步行或預算，費率未知時無法比較最低費用或通過預算限制。",true);
             int order=0;
-            foreach(var row in rows.OrderByDescending(x=>x.Score).Take(3))
+            foreach(var row in ranked.Take(3))
             {
                 var site=row.Choice.Site;
                 Line($"{++order}　{site.Name}　·　剩 {site.Free} 格　·　{row.Choice.Cost}",true);
-                Line("步行 "+string.Join(" ／ ",row.Paths.Select(w=>w.ToString()))+"　15 分鐘滿位風險　"+row.Risk);
+                Line("步行 "+string.Join(" ／ ",row.Paths.Select(w=>w.ToString()))+(plan.Arrive==null?"　15 分鐘滿位風險　":"　")+row.Risk);
                 var sample=row.SampleCount<4?"滿位樣本不足":$"滿位 {row.Full}/{row.SampleCount} 筆";
                 var best=row.Paths.Max(w=>w.Seconds)<=300?"步行 5 分內":site.Free>=30?"空位達 30 格":
                     row.Choice.Price!=null?"可估費用":"符合步行條件";
+                if(habits.Bonus(site.Name)>0)best+=" · 常停加分";
+                if(plan.Rain && site.Name.Contains("地下"))best+=" · 推定地下";
                 var caption=Line($"{best}　·　市府 {site.TimeText} 更新　·　近 24 小時{sample}　·　{row.Score:0.0} 分");
                 caption.FontSize=12;
                 var nav=ActionButton("手機導航 QR",(_,_)=>QrFor(site));
@@ -180,6 +204,6 @@ public partial class MainWindow
             Line("在各站 3 公里內，取符合預算且有空位的最近 20 場查路網。步行越短、空位越多、已知費用越低，分數越高。預測風險中、高者扣分。");
         }
         catch {if(!Active())return;status.Text="查詢未完成，請檢查地標、網路或路徑服務後重試。";}
-        if(Active())ActionButton("調整條件",AskPlan);
+        if(Active() && (!plan.Chat || !SheetBody.Children.OfType<Button>().Any()))ActionButton("調整條件",plan.Chat?Concierge:AskPlan);
     }
 }

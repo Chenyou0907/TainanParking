@@ -217,6 +217,24 @@ internal static class Verification
             Check((await http.GetStringAsync(session.Address+"/state")).Contains("true"),"配對後可同步");
         }
         finally {await session.End();}
+        var atNoon=new DateTime(2026,12,23,12,0,0);
+        var dialog=RequestPlan.Converse("我晚上六點要去花園夜市，預計停三小時，預算一百元，今天可能下雨，幫我找最適合的停車場。",null,atNoon);
+        Check(dialog.Places.Single()=="花園夜市" && dialog.Arrive==atNoon.AddHours(6) && dialog.Minutes==180 &&
+            dialog.Budget==100 && dialog.Rain,"指定晚上入場、預算、時長與下雨情境");
+        var revise=RequestPlan.Converse("預算改成150元，步行放寬到十分鐘",dialog,atNoon);
+        Check(revise.Budget==150 && revise.WalkMinutes==10 && revise.Arrive==dialog.Arrive && revise.Minutes==180,"續問沿用並修改條件");
+        var cheap=RequestPlan.Converse("再便宜一點",revise,atNoon);
+        Check(cheap.Mode==2 && cheap.Arrive==dialog.Arrive && RequestPlan.Converse("取消預算",cheap,atNoon).Budget==null,"續問省錢與取消預算");
+        if(args.Contains("--model-test"))
+        {
+            Check(await LocalModel.Intent("帶長輩不想走太多")==1,"Qwen 就近意圖");
+            Check(await LocalModel.Intent("我想減少開銷")==2,"Qwen 省錢意圖");
+            Check(await LocalModel.Intent("不要排隊喜歡好停的")==3,"Qwen 空位意圖");
+        }
+        Check(RequestPlan.Converse("哪個最便宜",dialog,atNoon).Strict==2 &&
+            RequestPlan.Converse("哪個步行最短",dialog,atNoon).Strict==1 &&
+            RequestPlan.Converse("空位最多",dialog,atNoon).Strict==3,"追問指定排序");
+        Check(RequestPlan.Converse("改去赤崁樓",dialog,atNoon).Places.Single()=="赤崁樓","主動切換目的地");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
@@ -226,6 +244,9 @@ internal static class Verification
             var end=new DateTime(2026,2,1,0,10,0);
             isolated.Begin(isolated.Last().First(),end.AddMinutes(-20),10);
             isolated.Finish(isolated.Active()!,end,50);
+            var mine=isolated.Patterns("car",end.AddHours(1));
+            Check(mine.Count==1 && mine.Average==20 && mine.Bonus(isolated.Last().First().Name)==2 &&
+                isolated.Patterns("car",end.AddDays(91)).Count==0,"常停場站與 90 天範圍");
             Check(isolated.ReadTrips(end).Single().Paid==50 && isolated.ReadTrips(end.AddMonths(-1)).Count==0,"跨月支出歸入離場月份");
             Check(isolated.Active()==null && isolated.Stars().Count==0,"示範資料不含個人紀錄");
         }

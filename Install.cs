@@ -173,7 +173,7 @@ public partial class MainWindow
         }
         Option("安裝目前正式版",Releases.Current);
         Option("取得最新正式版",null);
-        var older=new HashSet<Version>{new(2,0,0)};
+        var older=new HashSet<Version>{new(2,6,0),new(2,0,0)};
         if(Directory.Exists(Distribution.Root))
         foreach(var path in Directory.EnumerateDirectories(Distribution.Root))
             if(Releases.ParseTag(Path.GetFileName(path)) is Version v && v>=new Version(1,8,0))older.Add(v);

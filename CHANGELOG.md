@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v3.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v3.0.0)　AI 智慧停車管家
+
+在本機對話規劃停車，結合語音輸入、個人紀錄、天氣與實際場站條件。
+
 ## [v2.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.6.0)　手機與電腦連動
 
 使用限時配對同步行程、停車倒數、提醒、車位照片與收藏。
@@ -88,7 +92,7 @@
 
 ## 發行方式
 
-採用「主版號.次版號.修訂號」。不相容改動增加主版號，相容的新功能增加次版號，修正錯誤增加修訂號。已發布的標籤與下載檔保留，修正另發新版。
+採用「主版號.次版號.修訂號」。主版號代表專題里程碑或不相容改動，次版號增加功能，修訂號修正錯誤。已發布的標籤與下載檔保留，修正另發新版。
 
 在專案目錄完成版本設定、測試、報告與變更紀錄並提交後，使用 PowerShell 執行下列命令。打包只讀取指定提交，版號不符或輸出目錄已存在時會停止。
 
