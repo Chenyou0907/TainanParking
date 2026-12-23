@@ -20,7 +20,16 @@ public partial class MainWindow
         SwitchView.Content=map ? heat?"數字標記":"使用熱圖" : pie?"空位趨勢":"使用比例";
         MapPanel.Visibility = map ? Visibility.Visible : Visibility.Collapsed;
         Chart.Visibility = ChartNote.Visibility = map ? Visibility.Collapsed : Visibility.Visible;
-        if (map) { DrawMap(); return; }
+        TimeStrip.Visibility=Show(MapTab.IsChecked==true);
+        ReadReplay();
+        if (map)
+        {
+            if (replay!=null) ViewTitle.Text="歷史熱圖 · 清單維持即時";
+            SwitchView.IsEnabled=replay==null;
+            DrawMap();
+            return;
+        }
+        SwitchView.IsEnabled=true;
         PauseMap();
         var model = new PlotModel { Background = OxyColor.Parse(light?"#FFFFFF":"#142236"),
             TextColor = OxyColor.Parse(light?"#102E40":"#E6EDF7"), DefaultFont = "Microsoft JhengHei UI",
@@ -33,6 +42,7 @@ public partial class MainWindow
         var future=current==null?null:Planner.Predict(samples,current,now);
         Prediction.ToolTip=Prediction.Text=future==null ? "暫無推估　需最近一小時至少 4 筆、跨度 10 分鐘，最新回報在 10 分鐘內" :
             $"預估空位　15 分後 {future[0]} 格　30 分後 {future[1]} 格　60 分後 {future[2]} 格";
+        ShowAnalysis(samples,future,now);
         Ranking.Children.Clear();
         var groups=visible.Where(l=>l.Fresh(now)).GroupBy(l=>l.Zone)
             .Select(g=>new {Zone=g.Key, Used=1-(double)g.Sum(l=>l.Free!.Value)/g.Sum(l=>l.Total!.Value)})
@@ -192,9 +202,12 @@ public partial class MainWindow
             Put(new Border{Background=Brushes.RoyalBlue,Padding=new(6,3,6,3),CornerRadius=new(6),
                 Child=new TextBlock{Text="目的地",Foreground=Brushes.White},IsHitTestVisible=false},pt.X-left-25,pt.Y-top-26);
         }
-        if (heat)
+        var shown=replay==null?visible:pastLots;
+        var when=replay??Lot.Now;
+        bool glow=heat || replay!=null;
+        if (glow)
         {
-            foreach (var lot in visible.Where(l=>l.Located && l.Fresh(Lot.Now)))
+            foreach (var lot in shown.Where(l=>l.Located && l.Fresh(when)))
             {
                 var pt=Project(lot,zoom);
                 if (!InRange(pt.X-left,pt.Y-top)) continue;
@@ -207,8 +220,8 @@ public partial class MainWindow
                     pt.X-left-radius,pt.Y-top-radius);
             }
         }
-        var grouped=visible.Where(l=>l.Located && l.Key!=focusKey)
-            .GroupBy(l=>{var p=Project(l,zoom);double cell=heat?23:53;
+        var grouped=shown.Where(l=>l.Located && l.Key!=focusKey)
+            .GroupBy(l=>{var p=Project(l,zoom);double cell=glow?23:53;
                 return (Math.Floor(p.X/cell),Math.Floor(p.Y/cell));});
         var skip=new HashSet<string>();
         foreach(var group in grouped.Where(g=>zoom<=14 && g.Count()>1))
@@ -221,24 +234,24 @@ public partial class MainWindow
                 ToolTip="按一下放大此區域",Child=new TextBlock {Text=group.Count()+"場",Foreground=Brushes.White,FontSize=11}};
             Put(badge,pt.X-left-17,pt.Y-top-12);
         }
-        foreach (var lot in visible.Where(l => l.Located && !skip.Contains(l.Code)).OrderBy(l => l.Key == focusKey))
+        foreach (var lot in shown.Where(l => l.Located && !skip.Contains(l.Code)).OrderBy(l => l.Key == focusKey))
         {
             var point = Project(lot,zoom);
             double x = point.X-left, y = point.Y-top;
             if (!InRange(x,y)) continue;
-            var state = lot.State(Lot.Now);
+            var state = lot.State(when);
             var active = lot.Key == focusKey;
             var pin = new Border { BorderBrush = active ? Brushes.White : Brushes.Black,
                 BorderThickness = new Thickness(active ? 3 : 1), CornerRadius=new(12), Padding=new(7,2,7,2),
                 Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ColorOf(state))),
                 ToolTip = $"{lot.Name}　{state}　{lot.Space}", Cursor=System.Windows.Input.Cursors.Hand,
-                Child = new TextBlock { Text = lot.Fresh(Lot.Now) ? lot.Free.ToString() : "—",
+                Child = new TextBlock { Text = lot.Fresh(when) ? lot.Free.ToString() : "—",
                     Foreground=light ? Brushes.White : Brushes.Black,FontWeight=System.Windows.FontWeights.Bold,FontSize=active ? 15 : 12 } };
-            if (heat && !active)
+            if (glow && !active)
             {
                 pin.Child=null;
                 pin.Width=pin.Height=9;
-                if (lot.Fresh(Lot.Now))
+                if (lot.Fresh(when))
                 {
                     var used=1.0-(double)lot.Free!.Value/lot.Total!.Value;
                     pin.Background=used>=.85?Brushes.Crimson:used>=.6?Brushes.DarkOrange:Brushes.SeaGreen;
@@ -298,7 +311,7 @@ public partial class MainWindow
     {
         string status=cells.Values.Any(fetching.Contains) ? "載入中…" :
             cells.Values.Any(i=>i.Source==null) ? "底圖未完整載入" :
-            heat ? "黃 ≥60%　紅 ≥85%" : "數字為空位";
+            replay!=null?"回看 · 依現有容量":heat ? "黃 ≥60%　紅 ≥85%" : "數字為空位";
         MapStatus.Text=$"{zoom} 級　{status}";
     }
 }

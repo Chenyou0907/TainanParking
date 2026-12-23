@@ -278,6 +278,11 @@
        <Button DockPanel.Dock="Right" Name="SwitchView" Click="SwitchLayer" Padding="10,6" Margin="0"/>
        <TextBlock Name="ViewTitle" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
+      <DockPanel Name="TimeStrip" DockPanel.Dock="Top" Margin="2,0,2,7" Visibility="Collapsed">
+       <Button Content="即時" DockPanel.Dock="Right" Padding="7,3" Click="LiveMap"/>
+       <TextBlock Name="ReplayLabel" FontSize="12" Text="即時地圖" MinWidth="76" Foreground="{DynamicResource Mint}"/>
+       <Slider Name="Timeline" Minimum="0" Maximum="1440" TickFrequency="5" IsSnapToTickEnabled="True" IsDirectionReversed="True" ValueChanged="Scrubbed" VerticalAlignment="Center" Margin="7,0" ToolTip="向左拖曳可回看 24 小時，清單與明細維持即時。"/>
+      </DockPanel>
       <Grid>
        <Grid x:Name="MapPanel" ClipToBounds="True" Background="{DynamicResource Base}">
         <Grid x:Name="Viewport" ClipToBounds="True" Background="Transparent" Cursor="Hand"
@@ -303,14 +308,20 @@
      </DockPanel>
     </Border>
     <Border Name="Insights" Grid.Row="2" Style="{StaticResource Panel}" Padding="16,12" Visibility="Collapsed">
-     <DockPanel>
-      <StackPanel DockPanel.Dock="Top">
+     <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
        <TextBlock Name="Prediction" FontWeight="Bold" Foreground="{DynamicResource Mint}" TextWrapping="Wrap"/>
+       <WrapPanel Margin="0,9,0,2">
+        <ComboBox Name="Horizon" Width="115" SelectionChanged="UpdateHorizon"/>
+        <TextBlock Name="RiskText" Margin="12,0,0,0"/>
+       </WrapPanel>
+       <TextBlock Name="ErrorText" Style="{StaticResource Description}"/>
+       <TextBlock Name="TimeAdvice" TextWrapping="Wrap"/>
        <TextBlock Text="行政區使用率排行" FontWeight="Bold" Margin="0,14,0,3"/>
        <TextBlock Text="依目前篩選的有效車位加權計算" Style="{StaticResource Description}"/>
+       <StackPanel Name="Ranking"/>
       </StackPanel>
-      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Ranking"/></ScrollViewer>
-     </DockPanel>
+     </ScrollViewer>
     </Border>
     <Border Grid.Row="2" Name="SiteCard" Style="{StaticResource Panel}" Padding="16,12">
      <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -339,7 +350,7 @@
     <DockPanel>
      <StackPanel DockPanel.Dock="Top">
       <DockPanel>
-       <Button DockPanel.Dock="Right" Click="GoHome" Content="更換目的地"/>
+       <Button DockPanel.Dock="Right" Click="GoMap" Content="更換目的地"/>
        <TextBlock x:Name="Origin" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
       <TextBlock x:Name="Quote" Style="{StaticResource Description}" MaxHeight="44"/>
@@ -351,17 +362,35 @@
        <CheckBox Name="RainFirst" Margin="16,0" Content="下雨時地下場加分" IsChecked="True" Click="Replan"/>
        <Button Name="Choose" Content="查看選取場站" Style="{StaticResource Primary}" Click="PickChoice"/>
       </WrapPanel>
+      <WrapPanel Margin="0,2,0,4">
+       <TextBlock Text="預算（元）"/><TextBox Name="MaxFee" TextChanged="Replan" MaxLength="6" Width="72" ToolTip="空白表示不限"/>
+       <TextBlock Text="步行上限（公尺）" Margin="12,0,0,0"/><TextBox Name="MaxWalk" TextChanged="Replan" Width="65" MaxLength="5" ToolTip="空白表示不限"/>
+       <Button Name="RouteBatch" Content="計算步行" Margin="12,0,4,0" Click="MeasureWalks" ToolTip="將目的地與直線最近至多 20 場的座標交由 OSRM 計算"/>
+       <Button Name="Compare" Content="比較選取" Click="CompareNow"/>
+       <TextBlock Text="Ctrl 選 2–5 場" Margin="6,0" Foreground="{DynamicResource Muted}"/>
+      </WrapPanel>
+      <WrapPanel Margin="0,5,0,1">
+       <TextBlock Text="評分權重　距離"/>
+       <Slider Name="DistanceWeight" Minimum="0" Maximum="100" Value="45" ValueChanged="Replan" Width="115" Margin="7,0"/>
+       <TextBlock Text="空位" Margin="10,0,0,0"/>
+       <Slider Name="VacancyWeight" Minimum="0" Maximum="100" Value="35" ValueChanged="Replan" Width="115" Margin="7,0"/>
+       <TextBlock Text="費用" Margin="10,0,0,0"/>
+       <Slider Name="PriceWeight" Minimum="0" Maximum="100" Value="20" ValueChanged="Replan" Width="115" Margin="7,0"/>
+       <Button Content="恢復預設" Click="ResetWeights" Padding="9,4"/>
+      </WrapPanel>
+      <TextBlock Name="RouteHint" Foreground="{DynamicResource Mint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
       <TextBlock Name="Rules" Style="{StaticResource Description}"/>
      </StackPanel>
      <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Description}" Text="距離為兩場直線距離。簡單費率依單位進位，日上限按午夜重計。地下場依名稱推定，費用和遮雨情形請以現場為準。"/>
      <Grid>
-      <DataGrid Name="Choices" MouseDoubleClick="PickChoice">
+      <DataGrid Name="Choices" SelectionMode="Extended" MouseDoubleClick="PickChoice">
        <DataGrid.Columns>
         <DataGridTextColumn Header="附近替代場" Binding="{Binding Title}" Width="*"/>
         <DataGridTextColumn Header="行政區" Binding="{Binding Site.Zone}" Width="86"/>
         <DataGridTextColumn Header="直線距離" Binding="{Binding Km}" Width="100"/>
         <DataGridTextColumn Header="剩餘 / 總數" Binding="{Binding Site.Space}" Width="110"/>
         <DataGridTextColumn Header="預估費用" Binding="{Binding Cost}" Width="112"/>
+        <DataGridTextColumn Header="步行路網" Binding="{Binding Walking}" Width="155"/>
         <DataGridTextColumn Header="綜合分數" Binding="{Binding Score}" Width="93"/>
        </DataGrid.Columns>
       </DataGrid>
@@ -441,7 +470,7 @@
       <TextBlock Style="{StaticResource Description}" Text="主題會保存在本機。自動更新與降雨偏好適用本次使用。切換車種會重新篩選並清除匯出勾選。"/>
       <TextBlock Text="資料與隱私" Style="{StaticResource Heading}" Margin="0,22,0,8"/>
       <TextBlock Style="{StaticResource Description}" Text="車位超過 30 分鐘未更新，或數字、時間異常時，不列入統計與推薦。特殊車位只列出市府回報容量為正的場站。"/>
-      <TextBlock Style="{StaticResource Description}" Text="收藏、上次查詢、近 24 小時車位、停車紀錄與主題保存在本機。只有程式執行期間會更新資料及發出提醒。"/>
+      <TextBlock Style="{StaticResource Description}" Text="收藏、上次查詢、近 30 天車位、停車紀錄與主題保存在本機。只有程式執行期間會更新資料及發出提醒。"/>
       <TextBlock Style="{StaticResource Description}" Text="天氣採市區固定點。按「目前位置」才會請求 Windows 定位。地圖向 OSM 請求圖磚，搜尋字詞交由 Nominatim，步行查詢將起訖座標交由 routing.openstreetmap.de。"/>
       <TextBlock Style="{StaticResource Description}" Text="趨勢為近期空位的線性推估，至少需 4 個時間點、跨度達 10 分鐘，且最新回報在 10 分鐘內。"/>
       <WrapPanel Margin="0,19,0,0">

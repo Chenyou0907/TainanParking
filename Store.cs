@@ -23,6 +23,7 @@ public sealed partial class Store : IDisposable
             CREATE UNIQUE INDEX IF NOT EXISTS one_active ON trips((1)) WHERE stop IS NULL;
             CREATE TABLE IF NOT EXISTS favorites(code TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS observations(code TEXT,stamp INTEGER,free INTEGER,PRIMARY KEY(code,stamp));
+            CREATE INDEX IF NOT EXISTS time_index ON observations(stamp);
             CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY,payload TEXT);
             """);
         init.ExecuteNonQuery();
@@ -63,7 +64,7 @@ public sealed partial class Store : IDisposable
             """);
         save.Transaction = tx;
         save.Parameters.AddWithValue("$json",JsonSerializer.Serialize(lots));
-        save.Parameters.AddWithValue("$cut",now.AddDays(-1).Ticks);
+        save.Parameters.AddWithValue("$cut",now.AddDays(-30).Ticks);
         save.ExecuteNonQuery();
         tx.Commit();
     }

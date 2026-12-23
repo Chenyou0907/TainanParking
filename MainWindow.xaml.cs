@@ -34,6 +34,9 @@ public partial class MainWindow : Window
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
         Height = Math.Min(Height,SystemParameters.WorkArea.Height);
         Loaded += async (_,_) => {
+            Horizon.ItemsSource=new[]{"15 分鐘後","30 分鐘後","60 分鐘後"};
+            Horizon.SelectedIndex=0;
+            scrub.Tick+=(_,_)=>{scrub.Stop(); if(ready && MapTab.IsChecked==true)ShowView();};
             MapRange.ItemsSource=new[]{"300 公尺","500 公尺","1 公里","3 公里"};
             MapRange.SelectedIndex=1;
             VehicleBox.ItemsSource=Lot.Types.Values;
@@ -66,7 +69,7 @@ public partial class MainWindow : Window
             timer.Start();
             await RefreshAsync();
         };
-        Closed += (_,_) => { ready = false; timer.Stop(); clock.Stop(); store?.Dispose(); };
+        Closed += (_,_) => { ready = false; timer.Stop(); clock.Stop(); scrub.Stop(); store?.Dispose(); };
     }
     void StoreError()
     {

@@ -93,6 +93,10 @@ internal static class Verification
             "推估限制於有效容量");
         Check(first.Route.Contains("destination=23,120.2&") &&
             Planner.Qr(first).Take(4).SequenceEqual(new byte[]{137,80,78,71}),"導航網址與 QR 圖檔");
+        Check(Analysis.Risk([0,3,20],100,0).StartsWith("高") && Analysis.Risk(null,50,1)=="樣本不足","風險門檻");
+        var backtest=Enumerable.Range(0,9).Select(i=>(now.AddMinutes(5*i),i+1)).ToList();
+        Check(Analysis.Errors(backtest,next,15,now.AddMinutes(40)).SequenceEqual([0,0,0]),"僅以過去資料回測");
+        Check(Planner.Rank([next,far],first,now,60,0,false,3,100,0,0)[0].Site==next,"距離優先權重");
         var folder=Directory.CreateTempSubdirectory("parking-check-").FullName;
         try
         {
@@ -121,6 +125,15 @@ internal static class Verification
             Check(reopened.History(bike.Key,now).Single().Free==9 &&
                 reopened.History("a",now).Single().Free==1 && reopened.Last()[0].As("moto")!.Free==9,
                 "歷史與快照依車種讀取");
+            Check(reopened.At(now)["a"].Free==1 && !reopened.At(now.AddMinutes(-1)).ContainsKey("a"),"歷史熱圖不取未來值");
+            for(int day=1;day<=3;day++)
+            foreach(int h in new[]{8,14})
+            foreach(int m in new[]{0,5})
+            {
+                var date=now.Date.AddDays(-day).AddHours(h).AddMinutes(m);
+                reopened.Save([next with{Code="hour",Free=h,Updated=date}],date);
+            }
+            Check(reopened.Best("hour",now).Contains("14 時"),"多日同時段比較");
             var trip=reopened.Active()!;
             Check(reopened.Light && trip.Start==now && !trip.Due(now.AddMinutes(59)) && trip.Due(now.AddHours(1)),
                 "主題、進行中的計時與提醒門檻");

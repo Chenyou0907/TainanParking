@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v1.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.5.0)　歷史分析與情境規劃
+
+增加歷史熱圖、滿位風險、時段比較、預測誤差、多場比較、自訂權重與預算及步行限制。
+
 ## [v1.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v1.4.0)　智慧地圖與步行規劃
 
 地標搜尋、Windows 定位、右鍵選點、半徑篩選、步行距離與時間、標記群組及全螢幕地圖。

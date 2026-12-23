@@ -7,6 +7,8 @@ namespace Parking;
 
 public record Choice(Lot Site,double Distance,int? Price,double Points)
 {
+    public Walk? Path {get;init;}
+    public string Walking=>Path?.ToString()??"—";
     public string Title => Site.Name + (Site.Name.Contains("地下") ? "  ·  推定地下" : "");
     public string Km => $"{Distance:0.00} km";
     public string Cost => Planner.Money(Price);
@@ -45,14 +47,14 @@ public static class Planner
     }
 
     public static List<Choice> Rank(IEnumerable<Lot> lots,Lot origin,DateTime now,int minutes,
-        int mode,bool wet,double radius)
+        int mode,bool wet,double radius,double distance=45,double vacancy=35,double price=20)
     {
         var options=lots.Where(l=>l.Code!=origin.Code && l.Vehicle==origin.Vehicle && l.Fresh(now)
             && l.Free>0 && l.Distance(origin)<=radius).Select(l=>{
                 double km=l.Distance(origin);
                 var cost=Price(l.Fee,l.Vehicle,now,now.AddMinutes(minutes));
-                double points=45/(1+km)+35*Math.Min(1,l.Free!.Value/30d)
-                    +(cost.HasValue?20/(1+cost.Value/50d):0);
+                double points=distance/(1+km)+vacancy*Math.Min(1,l.Free!.Value/30d)
+                    +(cost.HasValue?price/(1+cost.Value/50d):0);
                 if (wet && l.Name.Contains("地下")) points+=15;
                 return new Choice(l,km,cost,points);
             });

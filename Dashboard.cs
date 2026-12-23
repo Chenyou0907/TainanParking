@@ -42,6 +42,7 @@ public partial class MainWindow
         Home.IsChecked=true;
         Display(code);
     }
+    void GoMap(object sender,RoutedEventArgs e)=>MapTab.IsChecked=true;
     void GoHome(object sender,RoutedEventArgs e)=>Home.IsChecked=true;
     void GoPlan(object sender,RoutedEventArgs e)=>PlanTab.IsChecked=true;
     void GoTrips(object sender,RoutedEventArgs e)=>TripsTab.IsChecked=true;
@@ -132,6 +133,10 @@ public partial class MainWindow
         if (Explore.Visibility==Visibility.Visible) ShowView(); else PauseMap();
     }
 
+    void ResetWeights(object sender,RoutedEventArgs e)
+    {
+        DistanceWeight.Value=45; VacancyWeight.Value=35; PriceWeight.Value=20;
+    }
     void Replan(object sender,RoutedEventArgs e) { if (ready) Plan(); }
     void Plan()
     {
@@ -139,19 +144,33 @@ public partial class MainWindow
         var origin=Target??current;
         Origin.Text=destination!=null?"目的地　"+destination.Name:current==null?"請先在總覽選擇停車場":"目的地　"+current.Label;
         bool valid=int.TryParse(Duration.Text,out var minutes) && minutes is >=1 and <=1440;
+        if(origin==null || routedGoal!=GoalKey(origin)) { routes.Clear(); queried.Clear(); }
+        bool money=Limit(MaxFee,out var budget);
+        bool steps=Limit(MaxWalk,out var limit);
+        double sum=DistanceWeight.Value+VacancyWeight.Value+PriceWeight.Value;
+        double weight=sum>0?100/sum:0;
+        double d=DistanceWeight.Value*weight,v=VacancyWeight.Value*weight,p=PriceWeight.Value*weight;
         var previous=(Choices.SelectedItem as Choice)?.Site.Code;
-        var list=origin==null || !valid ? [] : Planner.Rank(lots,origin,now,minutes,Order.SelectedIndex,
-            Wet,Radius.SelectedIndex switch {0=>1,1=>3,2=>5,_=>double.MaxValue});
+        candidates=origin==null || !valid || !money || !steps || sum==0? [] : Planner.Rank(lots,origin,now,minutes,Order.SelectedIndex,
+            Wet,Radius.SelectedIndex switch {0=>1,1=>3,2=>5,_=>double.MaxValue},d,v,p)
+            .Where(c=>budget==int.MaxValue || c.Price<=budget).ToList();
+        var list=candidates.Select(c=>c with {Path=routes.GetValueOrDefault(c.Site.Code)})
+            .Where(c=>limit==int.MaxValue || c.Path?.Meters<=limit)
+            .Where(c=>!comparing || compare.Contains(c.Site.Key)).ToList();
+        RouteHint.Text=!steps || !money || sum==0?"請輸入非負整數，至少一項權重需大於零。":
+            $"符合 {list.Count} 場　步行已取得 {list.Count(c=>c.Path!=null)} 條 · 按計算查最近 20 場。設定上限時排除未知值，空白不限。";
+        if (limit!=int.MaxValue && queried.Count>0)
+            RouteHint.Text+=$" 已查 {queried.Count} 場，{queried.Count-routes.Count} 場無路線。";
         Quote.ToolTip=Quote.Text=destination!=null?"以地圖目的地為中心，可在車位地圖清除目的地。":current==null || !valid ? "請輸入 1 至 1440 分鐘" :
             $"本站 {current.State(now)}　費用 {Planner.Money(Planner.Price(current.Fee,Vehicle,now,now.AddMinutes(minutes)))}　｜　"+
             (current.Fee.Length==0?"市府未提供費率":current.Fee);
-        Rules.Text="同車種有位替代場　距離 45 分、空位 35 分、費用 20 分。未知費率不加分，低價排序僅列可試算場站。"+
+        Rules.Text=$"同車種有位替代場　距離 {d:0}%、空位 {v:0}%、費用 {p:0}%。未知費率不加分，低價排序僅列可試算場站。"+
             (Wet?" 市區降雨，推定地下場加 15 分。":" 未套用雨天加分。");
         Choices.ItemsSource=list;
         Choices.SelectedItem=list.Find(c=>c.Site.Code==previous)??list.FirstOrDefault();
         Choose.IsEnabled=list.Count>0;
         NoChoice.Visibility=Show(list.Count==0);
-        NoChoice.Text=!valid?"停車時間需在 1 至 1440 分鐘之間":origin is not {Located:true}?
+        NoChoice.Text=comparing?"選取場站皆不符條件，按「全部結果」返回":limit!=int.MaxValue?"請按計算步行或放寬上限":!valid?"停車時間需在 1 至 1440 分鐘之間":origin is not {Located:true}?
             "請選擇有座標的目的地":"沒有符合條件的替代場，請放大範圍或切換排序";
     }
     void PickChoice(object sender,RoutedEventArgs e)
