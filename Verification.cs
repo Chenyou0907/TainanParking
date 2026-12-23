@@ -200,6 +200,10 @@ internal static class Verification
         var shape=Geo.Structures("""{"elements":[{"type":"node","id":1,"lat":23,"lon":120},{"type":"node","id":2,"lat":23.001,"lon":120},{"type":"node","id":3,"lat":23,"lon":120.001},{"type":"way","nodes":[1,2,3,1],"tags":{"building":"yes"}}]}""",
             first with{Lat=23,Lon=120});
         Check(shape.Single().Building && shape[0].Shape[1].Y<0 && shape[0].Shape[2].X>0,"建物閉合及北、東投影");
+        var press=AreaScore.Sum("test",[first with{Updated=now,Total=20,Free=10},first with{Updated=now,Total=80,Free=20},
+            first with{Updated=now.AddDays(-1),Free=0,Total=300}],now);
+        Check(press.Pressure==70 && AreaScore.Sum("test",[],now).Pressure==null,"全市加權壓力與空集合");
+        Check(AreaScore.Monday(new DateTime(2027,1,3))==new DateTime(2026,12,28),"跨年週報界線");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

@@ -39,10 +39,11 @@ public partial class MainWindow
     void SetupModern()
     {
         movie.Tick+=(_,_)=>{
-            Timeline.Value=Math.Max(0,Timeline.Value-(Showcase.Enabled?1:5));
+            Timeline.Value=Math.Max(0,Timeline.Value-(Showcase.Enabled?1:movieStep));
             if(Timeline.Value==0)StopPlayback();
         };
     }
+    int movieStep=5;
     void PlayTimeline(object sender,RoutedEventArgs e)
     {
         if(movie.IsEnabled){StopPlayback();return;}
@@ -51,7 +52,7 @@ public partial class MainWindow
     }
     void StopPlayback()
     {
-        movie.Stop();PlayHistory.Content="播放";
+        movie.Stop();movieStep=5;PlayHistory.Content="播放";
     }
     void Floating()
     {

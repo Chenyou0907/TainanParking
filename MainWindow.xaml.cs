@@ -31,6 +31,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         SetupExperience();
         SetupModern();
+        reportsFolder=Path.Combine(dataFolder,"weekly");
         Title += "  " + Releases.Tag;
         VersionText.Text = "臺南智慧停車決策與導航系統  " + Releases.Tag;
         Width = Math.Min(Width,SystemParameters.WorkArea.Width);
@@ -129,6 +130,7 @@ public partial class MainWindow : Window
             if(City.IsVisible)AnimateCity();
             marked.IntersectWith(lots.Select(x => x.Code));
             try { store?.Save(feed, now); } catch { StoreError(); }
+            WeeklyIfDue();
             SetZones();
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Mint");
             Connection.Text = $"連線成功　{now:HH:mm:ss} 取得";
@@ -142,6 +144,7 @@ public partial class MainWindow : Window
         }
         finally { if(ready){nextRefresh=DateTime.UtcNow.AddMinutes(1);CountDown();timer.Start();} busy = false; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }
         Display();
+        if(hubStatus!=null && Sheet.IsVisible && SheetBody.Children.Contains(hubStatus))OpenHub(this,new RoutedEventArgs());
         if (alerts.Length > 0)
         {
             Notify("收藏提醒　" + string.Join("、", alerts));

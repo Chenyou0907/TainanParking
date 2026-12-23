@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v2.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.5.0)　城市數據中心
+
+檢視停車壓力、行政區與場站排行、異常資料、歷史縮時及每週報告。
+
 ## [v2.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v2.4.0)　立體城市地圖
 
 在可旋轉、傾斜與縮放的日夜場景中查看立體建築與剩餘車位變化。
