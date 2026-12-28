@@ -55,3 +55,7 @@ ParkingPlaces.json 與 TransitB.json、TransitY.json、TransitE.json 為獨立�
 TDX 容量也可比對靜態 Spaces 陣列中唯一同車種的筆數，已用模擬資料檢查，尚未實測授權回應。
 
 統一搜尋在本機比對目前車種已載入的停車場、全臺 OSM 停車及交通位置、軌道站點與有對應位置的國道設備。僅在空位通過數量與時間檢查時列出剩餘格數。國道停車區座標是參考點。選擇結果後可載入該區資料與底圖。傳入 AI 輸入框不會直接提交查詢，語音使用 Windows 辨識服務。
+
+## v5.6.0　旅遊與周邊服務
+
+點選「搜尋周邊」才將中心點座標、半徑和分類送到 [Overpass API](https://overpass-api.de/)，使用 OpenStreetMap 的 tourism、amenity 與 opening_hours 標籤。最多取 200 筆再依直線距離篩選，可能缺漏。© OpenStreetMap contributors，ODbL 1.0。

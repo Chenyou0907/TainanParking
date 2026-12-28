@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.6.0)　旅遊與周邊服務
+
+以目的地或停車場為中心搜尋景點、餐飲、住宿、廁所及加油站，接續查找車位。
+
 ## [v5.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.5.0)　全程交通成本
 
 整合停車費、油電、道路通行費及轉乘費，比較整趟與每人負擔。

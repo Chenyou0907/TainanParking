@@ -329,6 +329,9 @@ internal static class Verification
         Check(exampleRide.Fits(185,200).Contains("勿進入")&&exampleRide.Fits(210,220).Contains("低於"),"淨空臨界值");
         Check(TravelCost.Read(["100","7.5","30","50","15","30","2"]) is {Total:320,Each:160},"全程費用與兩人分攤");
         Check(TravelCost.Read(["100","4","10","","0","0","2"])==null&&TravelCost.Read(["25","4","7","0","0","0","0"])==null,"缺費率與零人不可試算");
+        var testNearby=Geo.LeisureRows("""{"elements":[{"tags":{"amenity":"fuel","name":"測試"},"center":{"lat":23,"lon":120.2}},{"tags":{"amenity":"toilets","access":"private"},"lat":23,"lon":120.2}]}""",new Place("",23,120.2),1);
+        Check(testNearby.Length==1&&testNearby[0].Category=="加油站","設施區域中心與私人設施排除");
+        Check(Geo.LeisureRows("""{"elements":[{"tags":{"tourism":"museum"},"lat":24,"lon":121}]}""",new Place("",23,120.2),1).Length==0,"排除範圍外景點");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
