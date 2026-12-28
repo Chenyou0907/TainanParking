@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.5.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.5.0)　全程交通成本
+
+整合停車費、油電、道路通行費及轉乘費，比較整趟與每人負擔。
+
 ## [v5.4.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.4.0)　個人車庫
 
 保存多輛汽機車的尺寸、油耗或電耗與充電規格，核對場站限制。

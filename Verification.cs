@@ -327,6 +327,8 @@ internal static class Verification
         var exampleRide=new Ride("測試車",0,185,195,false,7.5m,"");
         Check(Ride.Read(JsonSerializer.Serialize(new[]{exampleRide})).Single()==exampleRide&&!(exampleRide with{Usage=0}).Valid,"車庫往返與耗能驗證");
         Check(exampleRide.Fits(185,200).Contains("勿進入")&&exampleRide.Fits(210,220).Contains("低於"),"淨空臨界值");
+        Check(TravelCost.Read(["100","7.5","30","50","15","30","2"]) is {Total:320,Each:160},"全程費用與兩人分攤");
+        Check(TravelCost.Read(["100","4","10","","0","0","2"])==null&&TravelCost.Read(["25","4","7","0","0","0","0"])==null,"缺費率與零人不可試算");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
