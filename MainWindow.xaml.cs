@@ -74,7 +74,7 @@ public partial class MainWindow : Window
                 RestoreArea(store.Last()); ReadEntries(store); ProjectType();
                 ApplyTheme(store.Light);
                 active=store.Active();
-                commute=Commute.Read(store.Setting("commute"));lastCommute=store.Setting("lastCommute");
+                LoadEngine(store);commute=Commute.Read(store.Setting("commute"));lastCommute=store.Setting("lastCommute");
                 Threshold.Text=store.Value("low").ToString();
             }
             catch { StoreError(); }

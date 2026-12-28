@@ -106,7 +106,7 @@ public partial class MainWindow
             $"共 {habits.Count} 次，平均停留 {habits.Average} 分鐘　常停 {habits.Visits.MaxBy(v=>v.Value).Key}。");
         bool rain=weather is {Rain:>0} && weather.Recent(Lot.Now);
         Line("市區目前 "+WeatherText.Text.Replace("\n","　")+"。有雨或要求遮雨時依場名優先推薦地下場。");
-        var info=Line(LocalModel.Available?"可使用本機 Qwen3 判斷偏好。":"未安裝 Qwen3，可先用本機規則。",true);
+        var info=Line(LocalModel.Available?LocalModel.Label+" 判斷偏好。":"使用內建規則。",true);
         var options=new ComboBox{ItemsSource=RequestPlan.Labels,SelectedIndex=0,Visibility=Visibility.Collapsed};
         SheetBody.Children.Add(options);
         RequestPlan? draft=null;
@@ -117,7 +117,7 @@ public partial class MainWindow
             await Suggest(conversation);
         });
         run.Visibility=Visibility.Collapsed;
-        Line("先在電腦解析，確認後才將地標交給 Nominatim、座標交給 OSRM。語音使用 Windows 辨識服務，可能由 Microsoft 線上處理。");
+        Line(ModelDesk.Choice==4?"自訂 API 已啟用。按分析將送出輸入文字，確認查詢後另送地標及座標。":"先在電腦解析，確認後才將地標交給 Nominatim、座標交給 OSRM。語音使用 Windows 辨識服務，可能由 Microsoft 線上處理。");
         void Clear(){draft=null;run.Visibility=options.Visibility=Visibility.Collapsed;}
         input.TextChanged+=(_,_)=>{Clear();info.Text="按分析需求檢查地標與條件";};
         bool Here()=>ready && Sheet.IsVisible && SheetBody.Children.Contains(input);
@@ -137,7 +137,7 @@ public partial class MainWindow
                         int intent=await LocalModel.Intent(sentence);
                         if(!Here())return;
                         if(intent!=0 && p.Strict==0)p=p with{Mode=intent};
-                        p.ModelName="Qwen3 ＋ 規則";
+                        p.ModelName=LocalModel.Label+" ＋ 規則";
                     }
                     catch{p.ModelName="模型未完成，改用規則";}
                 }
@@ -166,12 +166,6 @@ public partial class MainWindow
             finally{bar.IsEnabled=true;}
         });
         Control("清除對話",(_,_)=>{conversation=null;utterance="";Concierge(this,e);});
-        if(!LocalModel.Available)Control("下載模型（約 667 MB）",async (_,_)=>{
-            bar.IsEnabled=false;
-            var progress=new Progress<string>(s=>info.Text=s);
-            try{await LocalModel.Install(progress);if(Here())Concierge(this,e);}
-            catch(Exception ex){info.Text="下載未完成　"+ex.Message;}
-            finally{bar.IsEnabled=true;}
-        });
+        Control("模型管理",(_,_)=>Desk0(this,e));
     }
 }

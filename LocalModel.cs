@@ -16,22 +16,30 @@ internal static class LocalModel
     static readonly string local=Path.Combine(Store.Folder,"AI-b13640");
     static readonly string portable=Path.Combine(AppContext.BaseDirectory,"AI-b13640");
     static readonly SemaphoreSlim gate=new(1,1);
-    static string Root=>File.Exists(Path.Combine(portable,Model))?portable:local;
+    static string Root(int c,bool gpu)
+    {
+        if(c==1&&!gpu&&File.Exists(Path.Combine(portable,Model))&&File.Exists(Tool(portable)))return portable;
+        return c==1&&!gpu?local:local+"-"+c+(gpu?"-vk":"-cpu");
+    }
     static string Tool(string dir)=>Path.Combine(dir,"engine","llama-completion.exe");
-    internal static bool Available=>File.Exists(Tool(Root)) && File.Exists(Path.Combine(Root,Model));
+    internal static bool Ready(int c,bool gpu)=>c is >=1 and <=3&&File.Exists(Tool(Root(c,gpu)))&&File.Exists(Path.Combine(Root(c,gpu),ModelDesk.Choices[c-1].FileName));
+    internal static bool Available=>ModelDesk.Choice==4||Ready(ModelDesk.Choice,ModelDesk.Vulkan);
+    internal static string Label=>ModelDesk.Choice==4?"自訂 API":ModelDesk.Choice==0?"內建規則":ModelDesk.Choices[ModelDesk.Choice-1].Label;
     static async Task<bool> Matches(string path,string hash)
     {
         using var input=File.OpenRead(path);
         return Convert.ToHexString(await SHA256.HashDataAsync(input)).Equals(hash,StringComparison.OrdinalIgnoreCase);
     }
-    internal static async Task Install(IProgress<string> status)
+    internal static async Task Install(IProgress<string> status,int choice=1,bool gpu=false)
     {
         if(Showcase.Enabled || !await gate.WaitAsync(0))throw new InvalidOperationException("目前忙碌");
-        string stage=local+"-"+Guid.NewGuid().ToString("N");
+        string folder=Root(choice,gpu);
+        var spec=ModelDesk.Choices[choice-1];
+        string stage=folder+"-"+Guid.NewGuid().ToString("N");
         try
         {
-            if(Available)return;
-            if(Directory.Exists(local))throw new IOException("模型資料夾已有其他檔案，請先檢查");
+            if(Ready(choice,gpu))return;
+            if(Directory.Exists(folder))throw new IOException("模型資料夾已有其他檔案，請先檢查");
             Directory.CreateDirectory(stage);
             using var web=new HttpClient{Timeout=TimeSpan.FromMinutes(15)};
             web.DefaultRequestHeaders.UserAgent.ParseAdd("TainanParking/"+Releases.Current);
@@ -55,11 +63,14 @@ internal static class LocalModel
                 if(!await Matches(path,expected))throw new InvalidDataException("下載驗證失敗");
                 return path;
             }
-            string zip=await Download("https://github.com/ggml-org/llama.cpp/releases/download/b13640/"+Engine,Engine,EngineHash,27765244);
-            await Download("https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/"+Model,Model,ModelHash,639446688);
+            string zip=gpu?await Download("https://github.com/ggml-org/llama.cpp/releases/download/b13640/llama-b13640-bin-win-vulkan-x64.zip","vk.zip","0ff553d37a61fd652bc60baabbc88cf7b6a4160efe4919c1171841877406eb8b",31158123)
+                :await Download("https://github.com/ggml-org/llama.cpp/releases/download/b13640/"+Engine,Engine,EngineHash,27765244);
+            var from=Path.Combine(Root(choice,!gpu),spec.FileName);
+            if(File.Exists(from)&&await Matches(from,spec.Hash))File.Copy(from,Path.Combine(stage,spec.FileName));
+            else await Download(spec.Url,spec.FileName,spec.Hash,spec.Bytes);
             ZipFile.ExtractToDirectory(zip,Path.Combine(stage,"engine"));
             if(!File.Exists(Tool(stage)))throw new InvalidDataException();
-            File.Delete(zip);Directory.Move(stage,local);
+            File.Delete(zip);Directory.Move(stage,folder);
         }
         finally
         {
@@ -70,6 +81,9 @@ internal static class LocalModel
     internal static async Task<int> Intent(string query)
     {
         if(!Available || Showcase.Enabled)throw new InvalidOperationException("缺少本機模型");
+        if(ModelDesk.Choice==4){var intent=await ModelDesk.Remote(query);return intent>=0?intent:throw new InvalidDataException();}
+        var choice=ModelDesk.Choice;bool gpu=ModelDesk.Vulkan;
+        var root=Root(choice,gpu);
         await gate.WaitAsync();
         string file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".txt");
         try
@@ -77,10 +91,10 @@ internal static class LocalModel
             var prompt="<|im_start|>system\n任務是判斷停車偏好，僅可選「綜合、就近、省錢、空位」。少走路、靠近、長輩選就近；省錢、便宜、減少開銷選省錢；不排隊、好停、空車位多選空位；只給時間、預算上限或地點則選綜合。<|im_end|>\n<|im_start|>user\n"
                 +query.Replace("<","").Replace(">","")+" /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n偏好：";
             await File.WriteAllTextAsync(file,prompt,new UTF8Encoding(false));
-            var start=new ProcessStartInfo(Tool(Root)){UseShellExecute=false,CreateNoWindow=true,
-                WorkingDirectory=Path.Combine(Root,"engine"),RedirectStandardOutput=true,RedirectStandardError=true,
+            var start=new ProcessStartInfo(Tool(root)){UseShellExecute=false,CreateNoWindow=true,
+                WorkingDirectory=Path.Combine(root,"engine"),RedirectStandardOutput=true,RedirectStandardError=true,
                 StandardOutputEncoding=Encoding.UTF8};
-            foreach(var arg in new[]{"-m",Path.Combine(Root,Model),"--no-conversation","--no-display-prompt","--no-warmup",
+            foreach(var arg in new[]{"-m",Path.Combine(root,ModelDesk.Choices[choice-1].FileName),"-ngl",gpu?"99":"0","--no-conversation","--no-display-prompt","--no-warmup",
                 "-t","5","-c","1024","-n","10","--temp","0","--grammar","root ::= \"綜合\" | \"就近\" | \"省錢\" | \"空位\"","-f",file})
                 start.ArgumentList.Add(arg);
             using var process=Process.Start(start)!;

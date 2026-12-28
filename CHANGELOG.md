@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.1.0)　模型管理中心
+
+辨識本機記憶體與顯示卡，依硬體選配 Qwen3、Vulkan 或自訂 API，也能完全使用規則。
+
 ## [v5.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.0.0)　臺灣智慧交通平台
 
 整合全臺地圖、統一搜尋、停車、路況、轉乘、充電與語音助理。

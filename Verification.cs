@@ -318,6 +318,8 @@ internal static class Verification
         Check(Destination.SearchFor("高雄 捷運",[],now).Any(x=>x.Type=="軌道"&&x.Area=="高雄市"),"多關鍵字篩選");
         var queryLot=merged with{Name="單元測試專用場站",Updated=now};
         Check(Destination.SearchFor(queryLot.Name,[queryLot],now).Single().Fresh&&!Destination.SearchFor(queryLot.Name,[queryLot],now.AddHours(1)).Single().Fresh,"搜尋排除逾時格數");
+        Check(ModelDesk.Recommend(16,8192)==3&&ModelDesk.Recommend(3,0)==0,"硬體建議上下界");
+        Check(ModelDesk.Allowed("https://example.com/v1/chat/completions")&&!ModelDesk.Allowed("http://example.com")&&!LocalModel.Ready(0,false),"HTTPS 與規則模式");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
