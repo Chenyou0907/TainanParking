@@ -336,6 +336,11 @@ internal static class Verification
         Check(Arrival.Profile(Enumerable.Range(0,7).SelectMany(d=>new[]{(now.Date.AddDays(-d),1),(now.Date.AddDays(-d).AddMinutes(10),0)}).ToList()).All(x=>x.Full==0.5),"平日週末滿位比");
         Check(PhoneSpot.Create("測試",23,120)?.Name=="測試"&&PhoneSpot.Create("測試",null,120)==null,"手機選點缺座標處理");
         Check(PhoneSpot.Create("不在範圍內",0,0)==null,"手機導航範圍");
+        var notification=new AgendaEvent(Guid.NewGuid().ToString("N"),new string('臺',38)+",\n測試",new DateTime(2027,1,2,0,15,0),true);
+        var calendar=AgendaEvent.Calendar([notification],now);
+        Check(calendar.Contains("DTSTART:20270101T161500Z")&&calendar.Contains("BEGIN:VALARM"),"ICS 臺灣時間轉 UTC");
+        Check(calendar.Split("\r\n").All(x=>System.Text.Encoding.UTF8.GetByteCount(x)<=75)&&calendar.Replace("\r\n ","").Contains("\\,\\n測試"),"ICS 中文換行及跳脫");
+        Check(notification.Due(notification.When)&&!(notification with{Done=true}).Due(notification.When),"繳費補發與去重");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

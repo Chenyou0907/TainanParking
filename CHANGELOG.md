@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.9.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.9.0)　行事曆與出行提醒
+
+將行程匯出至行事曆，設定出發與繳費提醒，搭配降水提示。
+
 ## [v5.8.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.8.0)　手機地圖與尋車
 
 在配對網頁檢視可移動地圖、尋車路線、提醒倒數與電腦選取的場站。
