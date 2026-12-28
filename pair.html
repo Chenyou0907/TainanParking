@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>臺南停車連動</title>
+<title>智慧停車連動</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#edf5ff;background:#0e1a2a;margin:auto;padding:20px;max-width:600px}
 h1{font-size:24px}h2{font-size:18px;margin:0 0 10px}p{margin:7px 0;color:#b8cee8}
@@ -12,8 +12,12 @@ input{width:100%;background:#e7f0ff;text-align:left}button{margin:8px 0;width:10
 [hidden]{display:none!important}small{color:#acc9dd}li{margin:7px 0}ol{padding-left:20px}
 #items button{background:#233e60;color:white;text-align:left}
 #items .marked{color:#8af4d6}
+.strip{display:flex;gap:8px}.strip button{padding:9px 5px;font-size:14px;background:#274462;color:#fff}
+button:disabled{opacity:.4}a{color:#86ecd0}a.walk{display:block;padding:12px 0}
+#map{position:relative;overflow:hidden;height:235px;border-radius:12px;background:#284055;touch-action:none;user-select:none}
+#tiles img{position:absolute;left:0;top:0;pointer-events:none}#pin{position:absolute;top:calc(50% - 17px);left:calc(50% - 17px);background:#08645e;color:white;font:bold 19px/30px system-ui;border:2px solid white;width:34px;height:34px;border-radius:50%;text-align:center;box-shadow:0 1px 8px #1239}
 </style>
-<h1>臺南停車連動</h1>
+<h1>智慧停車連動</h1>
 <p id="state" role="status">正在連線…</p>
 <main hidden id="content">
 <article>
@@ -28,6 +32,19 @@ input{width:100%;background:#e7f0ff;text-align:left}button{margin:8px 0;width:10
 <small>畫面和電腦需保持開啟。背景、鎖屏或靜音時可能無法提醒。</small>
 </div>
 </article>
+<article id="locationCard" hidden>
+<h2 id="pname"></h2>
+<div class="strip"><button id="carSpot">已停車輛</button><button id="pcSpot">電腦選取</button></div>
+<p id="coords"></p>
+<button id="enableMap">開啟底圖 · 向 OSM 取得圖磚</button>
+<section id="liveMap" hidden>
+<div id="map" aria-label="可拖曳的停車場地圖"><div id="tiles"></div><span id="pin">P</span></div>
+<div class="strip"><button id="minus">縮小</button><button id="center">回到場站</button><button id="plus">放大</button></div>
+<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>　<span id="tileInfo"></span></small>
+</section>
+<a class="walk" id="walk" rel="noreferrer" target="_blank">用 Google 地圖步行至場站</a>
+<small>座標指向停車場，請依車格與樓層尋車。</small>
+</article>
 <article><h2>最近一次行程</h2><ol id="tour"></ol></article>
 <article><h2 id="kind">收藏</h2>
 <input type="search" id="find" placeholder="搜尋場站以加入收藏">
@@ -38,6 +55,49 @@ const $=id=>document.getElementById(id);
 const key=location.hash.slice(1);
 history.replaceState(null,'',location.pathname);
 let info,until,audio,alerted,working=false;
+let source='parked',spot=null,zoom=16,dx=0,dy=0,drag=null,enabled=false;
+const map=$('map');
+function draw(){
+ if(!enabled||!spot||!map.clientWidth)return;
+ const w=map.clientWidth,h=map.clientHeight,n=2**zoom,lat=spot.lat*Math.PI/180;
+ const x=(spot.lon+180)/360*n*256-w/2-dx,y=(1-Math.asinh(Math.tan(lat))/Math.PI)/2*n*256-h/2-dy;
+ const keep=new Set();
+ $('tileInfo').textContent=zoom+' 級';
+ for(let i=Math.floor(x/256);i<=Math.floor((x+w)/256);i++)for(let j=Math.floor(y/256);j<=Math.floor((y+h)/256);j++){
+  const id='tile-'+zoom+'-'+i+'-'+j;keep.add(id);let img=$(id);
+  if(!img){
+   img=new Image();img.id=id;img.alt='';img.width=img.height=256;
+   img.referrerPolicy='strict-origin';img.onerror=()=>{$('tileInfo').textContent='底圖未完整載入'};
+   img.src='https://tile.openstreetmap.org/'+zoom+'/'+i+'/'+j+'.png';$('tiles').append(img);
+  }
+  img.style.transform='translate('+Math.round(i*256-x)+'px,'+Math.round(j*256-y)+'px)';
+ }
+ for(const img of [...$('tiles').children])if(!keep.has(img.id))img.remove();
+ $('pin').style.transform='translate('+dx+'px,'+dy+'px)';
+}
+function displaySpot(){
+ const s=info[source]||info.parked||info.selected;
+ if(!info[source])source=info.parked?'parked':'selected';
+ $('locationCard').hidden=!s;
+ if(!s){spot=null;return}
+ if(!spot||spot.lat!==s.lat||spot.lon!==s.lon)dx=dy=0;
+ spot=s;
+ $('carSpot').disabled=!info.parked;$('pcSpot').disabled=!info.selected;
+ $('pname').textContent=(source==='parked'?'尋車 · ':'電腦選取 · ')+s.name;
+ $('coords').textContent=s.lat.toFixed(5)+', '+s.lon.toFixed(5);
+ $('walk').href='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon+'&travelmode=walking';
+ draw();
+}
+$('enableMap').onclick=()=>{enabled=true;$('liveMap').hidden=false;$('enableMap').hidden=true;draw()};
+$('carSpot').onclick=()=>{source='parked';displaySpot()};
+$('pcSpot').onclick=()=>{source='selected';displaySpot()};
+$('minus').onclick=()=>{zoom=Math.max(12,zoom-1);dx=dy=0;draw()};
+$('plus').onclick=()=>{zoom=Math.min(18,zoom+1);dx=dy=0;draw()};
+$('center').onclick=()=>{dx=dy=0;draw()};
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag=[e.clientX-dx,e.clientY-dy]};
+map.onpointermove=e=>{if(!drag)return;dx=e.clientX-drag[0];dy=e.clientY-drag[1];draw()};
+map.onpointercancel=map.onpointerup=()=>drag=null;
+window.addEventListener('resize',draw);
 async function api(path,body){
  const r=await fetch('/'+path,{headers:{Authorization:'Bearer '+key},method:body?'POST':'GET',
  body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
@@ -95,7 +155,7 @@ async function sync(){
   for(const line of data.tour.length?data.tour:['尚無行程']){
    const li=document.createElement('li');li.textContent=line;$('tour').append(li);
   }
-  $('content').hidden=false;tick();showItems();
+  $('content').hidden=false;tick();showItems();displaySpot();
  }catch(e){$('state').textContent=e.message+'，請重新掃碼';$('content').hidden=true;info=null}
  finally{working=false}
 }

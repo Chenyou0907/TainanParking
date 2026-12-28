@@ -45,7 +45,7 @@ internal sealed class LinkSession
             var r=ctx.Request;var res=ctx.Response;
             res.Headers.CacheControl="no-store";
             res.Headers["Referrer-Policy"]="no-referrer";
-            res.Headers["Content-Security-Policy"]="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'";
+            res.Headers["Content-Security-Policy"]="default-src 'none'; connect-src 'self'; img-src https://tile.openstreetmap.org; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'";
             if(DateTime.UtcNow>=Expires || r.Host.Value!=$"{address}:{ctx.Connection.LocalPort}" ||
                 ctx.Connection.RemoteIpAddress is not IPAddress ip || !Local(ip))
             {res.StatusCode=403;return;}
@@ -82,7 +82,9 @@ public partial class MainWindow
         if(endpoint=="/state")
         {
             var note=active==null?null:store.Note(active.Id);
-            return new {stamp=Lot.Now.ToString("HH:mm:ss"),kind=Lot.Types[Vehicle],tour=itinerary,
+            var meter=active==null?null:Meter.Read(active);
+            return new {parked=PhoneSpot.Create(active?.Name,meter?.Lat,meter?.Lon),
+                selected=PhoneSpot.Create(current?.Name,current?.Lat,current?.Lon),stamp=Lot.Now.ToString("HH:mm:ss"),kind=Lot.Types[Vehicle],tour=itinerary,
                 trip=active?.Id,name=active?.Name??"目前沒有停車計時",
                 seconds=active==null?0:(active.Start.AddMinutes(active.Alarm)-Lot.Now).TotalSeconds,
                 spot=note==null?"":$"{note.Level} {note.Area} {note.Space}",
@@ -139,7 +141,7 @@ public partial class MainWindow
         if(pair==null)
         {
             Line("手機與電腦請使用同一個可信任的私人網路。",true);
-            Line("使用區網 HTTP，沒有傳輸加密。請勿在公共網路使用。配對者可讀取本次行程、停車資訊與收藏，變更收藏及加入一張車位照片。");
+            Line("使用區網 HTTP，沒有傳輸加密。請勿在公共網路使用。配對者可讀取本次行程、場站座標、停車資訊與收藏，變更收藏及加入一張車位照片。");
             Line("選擇電腦使用的私人 IPv4 位址後才會啟動。兩小時後自動停止，也可隨時關閉。");
             var ips=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
                 .SelectMany(n=>n.GetIPProperties().UnicastAddresses.Select(u=>u.Address))

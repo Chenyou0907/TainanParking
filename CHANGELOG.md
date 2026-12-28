@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.8.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.8.0)　手機地圖與尋車
+
+在配對網頁檢視可移動地圖、尋車路線、提醒倒數與電腦選取的場站。
+
 ## [v5.7.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.7.0)　預測與歷史排行
 
 對照預估與實際回報、平假日與滿位排行，透過圖表查看各時段。
