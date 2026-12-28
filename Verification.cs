@@ -322,6 +322,8 @@ internal static class Verification
         Check(ModelDesk.Allowed("https://example.com/v1/chat/completions")&&!ModelDesk.Allowed("http://example.com")&&!LocalModel.Ready(0,false),"HTTPS 與規則模式");
         Check(ToolChat.Read(JsonSerializer.Serialize(Enumerable.Range(1,15).Select(i=>new ChatTurn(i.ToString(),"答")))).First().Question=="4","對話上限 12 組");
         Check(ToolChat.Read("bad").Count==0,"未識別紀錄不顯示");
+        Check(Departure.Parse("2027-01-02 00:10","20","10","10","5")?.Leave==new DateTime(2027,1,1,23,25,0),"跨日倒推抵達期限");
+        Check(Departure.Parse("2027-02-29 12:00","1","1","0","2")==null&&Departure.Parse("2027-01-31 12:00","-1","1","0","2")==null,"排除錯誤日期與負數");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

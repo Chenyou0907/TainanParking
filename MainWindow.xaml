@@ -152,6 +152,7 @@
       </RadioButton>
       <Button Name="S0" Click="Desk0" Style="{StaticResource RailAction}" Tag="&#xE950;" Content="模型管理"/>
       <Button Name="S1" Click="Desk1" Style="{StaticResource RailAction}" Tag="&#xE8BD;" Content="停車對話"/>
+      <Button Name="S2" Click="Desk2" Style="{StaticResource RailAction}" Tag="&#xE916;" Content="出發時間"/>
       <Button Name="Butler" Click="Concierge" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="AI 停車管家"/>
       <Button Name="V7" Click="Module7" Style="{StaticResource RailAction}" Tag="&#xE77B;" Content="我的通勤"/>
       <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="出行服務"/>

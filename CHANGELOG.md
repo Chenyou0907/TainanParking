@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.3.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.3.0)　最晚出發時間
+
+從到達期限倒推行車、找位、步行與緩衝時間，支援路網估算及自行修正。
+
 ## [v5.2.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.2.0)　對話與停車工具
 
 即時顯示文字回覆，保留本機偏好與對話，可依需求查找有位場站、價格與排除原因。
