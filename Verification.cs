@@ -324,6 +324,9 @@ internal static class Verification
         Check(ToolChat.Read("bad").Count==0,"未識別紀錄不顯示");
         Check(Departure.Parse("2027-01-02 00:10","20","10","10","5")?.Leave==new DateTime(2027,1,1,23,25,0),"跨日倒推抵達期限");
         Check(Departure.Parse("2027-02-29 12:00","1","1","0","2")==null&&Departure.Parse("2027-01-31 12:00","-1","1","0","2")==null,"排除錯誤日期與負數");
+        var exampleRide=new Ride("測試車",0,185,195,false,7.5m,"");
+        Check(Ride.Read(JsonSerializer.Serialize(new[]{exampleRide})).Single()==exampleRide&&!(exampleRide with{Usage=0}).Valid,"車庫往返與耗能驗證");
+        Check(exampleRide.Fits(185,200).Contains("勿進入")&&exampleRide.Fits(210,220).Contains("低於"),"淨空臨界值");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {
