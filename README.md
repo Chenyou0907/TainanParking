@@ -1,8 +1,8 @@
 # 臺灣智慧停車與交通決策系統
 
-[下載 v6.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.0) · [期末專題報告 PDF](TainanParking.pdf) · [資料來源與授權](DATA.md) · [版本沿革](CHANGELOG.md)
+[下載 v6.0.1](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.1) · [期末專題報告 PDF](TainanParking.pdf) · [資料來源與授權](DATA.md) · [版本沿革](CHANGELOG.md)
 
-這是 C# 視窗程式設計期末專題，沿用課堂範例 6「AQI 空氣品質監測」的 WPF 架構。程式讀取停車場資料，讓使用者在地圖選擇目的地、比較車位和費用，並將指定場站的資料另存。**v6.0.0** 可直接執行，課堂示範不需要下載 AI 模型或申請 API 金鑰。
+這是 C# 視窗程式設計期末專題，沿用課堂範例 6「AQI 空氣品質監測」的 WPF 架構。程式讀取停車場資料，讓使用者在地圖選擇目的地、比較車位和費用，並將指定場站的資料另存。**v6.0.1** 可直接執行，課堂示範不需要下載 AI 模型或申請 API 金鑰。
 
 ## 期末專題要求對照
 
@@ -14,7 +14,7 @@
 | 2. 使用第三方圖表或元件 | [OxyPlot.Wpf 2.2.0](Parking.csproj) 繪製空位趨勢折線圖與使用比例環圈圖，WPF 進度條呈現區域使用率排行。另用 QRCoder 產生導航 QR Code、SkiaSharp 製作分析 PDF、Microsoft.Data.Sqlite 儲存歷史資料。見 [Visuals.cs](Visuals.cs)。 |
 | 3. 將選取的部分資料存檔 | 勾選後按「CSV」或「JSON」，只匯出已勾選的場站。全臺總覽可跨縣市勾選。匯出欄位包含場名、車種、空位、回報時間、狀態及來源。見 [Export.Write](Lots.cs)。 |
 | 4. 自行擴增功能 | 22 縣市位置搜尋、互動地圖、停車費試算、出發時間倒推、車庫、行程成本、歷史回測、提醒與[五種情境模擬](scenarios.png)。 |
-| 5. 完整程式碼、功能說明、執行截圖及 GitHub | [完整原始碼](https://github.com/Chenyou0907/TainanParking/tree/v6.0.0)與[期末報告 PDF](TainanParking.pdf)已收錄在專案中。報告包含操作說明、執行截圖與程式碼附錄。[正式發布頁](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.0)另提供 Windows x64 執行檔、原始碼 ZIP、報告 PDF 與 SHA256SUMS.txt。 |
+| 5. 完整程式碼、功能說明、執行截圖及 GitHub | [完整原始碼](https://github.com/Chenyou0907/TainanParking/tree/v6.0.1)與[期末報告 PDF](TainanParking.pdf)已收錄在專案中。報告包含操作說明、執行截圖與程式碼附錄。[正式發布頁](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.1)另提供 Windows x64 執行檔、原始碼 ZIP、報告 PDF 與 SHA256SUMS.txt。 |
 
 ### 快速示範流程
 
@@ -40,7 +40,7 @@
 
 ![資料品質頁顯示各縣市的有效場數、來源與回報時間](quality.png)
 
-## v6.0.0 操作指南
+## v6.0.1 操作指南
 
 「自訂首頁」可固定三個不同的常用工具，也能收起統計卡，留出更多地圖及清單空間。按 Ctrl+K 搜尋停車場、車站與充電點。「AI 助理」浮窗可直接進入停車對話、行程規劃或模型管理。
 
@@ -53,6 +53,13 @@
 | 交通與轉乘 | 查找公車、單車、軌道站點，使用手機連動查看倒數、地圖與停車位置。 |
 | 分析與來源 | 檢視歷史排行、平日與週末滿位比例、預測誤差、壓力圖與各縣市來源。 |
 | AI 與對話 | 輸入「附近，停兩小時，空位最多」，再問「哪個最便宜」。停車對話依已載入的清單逐段回傳結果，列出滿位、資料不足及費率限制。 |
+
+### 語音授權與手機連動
+
+- **語音輸入**　在「AI 停車管家」按「語音輸入」，選「允許這次使用」才開始辨識。選「先不用」會保留輸入框內容。若 Windows 已禁止麥克風，程式會詢問是否開啟隱私設定。線上語音辨識、輸入裝置及語言套件有各自的提示。調整設定後需重新按「語音輸入」。
+- **選擇網路**　手機連上與電腦同一路由器的 Wi-Fi，電腦也可接網路線。在「手機連動」選擇對應的 Wi-Fi 或乙太網路，掃描新產生的 QR Code。程式按網卡類型及名稱辨識常見虛擬網卡，將它們放在「其他網路」。除非手機也加入相同虛擬網路，請勿選用 VPN 位址。
+- **手機開不了網頁**　用 Safari 或 Chrome 輸入電腦當下顯示的完整 HTTP 網址，包含連接埠。若電腦仍顯示「等待手機開啟網頁」，請檢查瀏覽器的區域網路權限、訪客 Wi-Fi、裝置隔離及 Windows 防火牆的私人網路規則。配對碼無法解決網路不通。
+- **網頁已開啟但沒有配對**　在電腦按「產生一次性配對碼」，於手機輸入 8 位數字。配對碼最長有效 5 分鐘，成功一次或輸錯 5 次即失效。重新整理網頁後可重新掃碼或產生新碼。確認電腦顯示「已同步」及時間，離開前按「停止連動並重選網路」。
 
 ### 情境模擬
 
@@ -71,7 +78,7 @@
 
 ### Windows
 
-從[發布頁](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.0)下載 `TainanParking-v6.0.0-win-x64.exe`。單檔版包含執行環境，適用 Windows 10 版本 2004 以上或 Windows 11 x64。第一次查即時空位需要網路。離線教學可執行 `TainanParking-v6.0.0-win-x64.exe --demo`，使用獨立暫存資料庫與臺南歷史快照。
+從[發布頁](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.1)下載 `TainanParking-v6.0.1-win-x64.exe`。單檔版包含執行環境，適用 Windows 10 版本 2004 以上或 Windows 11 x64。第一次查即時空位需要網路。離線教學可執行 `TainanParking-v6.0.1-win-x64.exe --demo`，使用獨立暫存資料庫與臺南歷史快照。
 
 使用 Visual Studio 2022 安裝「.NET 桌面開發」與 .NET 8 SDK，開啟 [Parking.csproj](Parking.csproj)，還原 NuGet 套件後按 F5。命令列可在專案根目錄執行下列指令。
 
@@ -89,13 +96,13 @@ dotnet run --project Parking.csproj -c Release
 
 ## 驗證紀錄
 
-[Verification.cs](Verification.cs) 在 v6.0.0 完整測試通過 **170 項檢查**，含 22 縣市載入、即時資料、道路通報、臺北 YouBike、Qwen3 0.6B 的 CPU 與 Vulkan 分類。另以 WPF 視窗測試首頁與五種情境，並比對桃園市及臺北市各一筆勾選結果，確認 CSV、JSON 的場名、代碼、縣市與空位一致。
+[Verification.cs](Verification.cs) 在 v6.0.1 通過 **188 項檢查**，含 22 縣市載入、即時資料、道路通報、臺北 YouBike、Qwen3 0.6B 的 CPU 與 Vulkan 分類。v6.0.0 另以 WPF 視窗測試首頁與五種情境，並比對桃園市及臺北市各一筆勾選結果，確認 CSV、JSON 的場名、代碼、縣市與空位一致。
 
 | 項目 | 實際驗證範圍 |
 | --- | --- |
 | TDX | 授權資料僅以模擬格式測試，未以有效憑證驗證即時充電槍狀態與費率。 |
-| 模型與語音 | 已測 0.6B 的 CPU 與 Vulkan 偏好分類。4B、8B 已核對官方檔案資料，未實跑推論。未以外部付費 API 或實體麥克風測試。 |
-| 手機配對 | 本機回環與 Edge 手機尺寸模擬通過倒數、切換目標、載入圖磚、拖曳、縮放及回中，未驗證實體手機。 |
+| 模型與語音 | 已測 0.6B 的 CPU 與 Vulkan 偏好分類。4B、8B 已核對官方檔案資料，未實跑推論。實測 WPF 拒絕授權後保留輸入。Windows 權限分支使用模擬測試，未以外部付費 API 或實體麥克風測試。 |
+| 手機配對 | v6.0.1 以本機回環和 Edge 手機尺寸模擬驗證 WPF 畫面掃碼、手動輸碼、拒絕重複使用及同步狀態。先前已模擬倒數、切換目標、載入圖磚、拖曳、縮放及回中。未驗證實體手機。 |
 | 預測與行事曆 | 報告內時段圖使用標明的模擬資料。ICS 已檢查臺灣時間轉換、中文折行與跳脫，未逐一測試外部行事曆。 |
 
 在專案目錄執行離線檢查。驗證模式使用獨立的測試資料庫。

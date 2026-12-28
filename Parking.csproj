@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>TainanParking</AssemblyName>
-    <Version>6.0.0</Version>
+    <Version>6.0.1</Version>
     <RootNamespace>Parking</RootNamespace>
     <ApplicationIcon>parking.ico</ApplicationIcon>
   </PropertyGroup>

@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-using Windows.Media.SpeechRecognition;
 
 namespace Parking;
 
@@ -150,20 +149,24 @@ public partial class MainWindow
             finally{bar.IsEnabled=input.IsEnabled=true;}
         });
         Control("語音輸入",async (_,_)=>{
-            bar.IsEnabled=false;
+            using var stop=new CancellationTokenSource();
+            void OnVisibility(object s,DependencyPropertyChangedEventArgs args)
+            {
+                if(!input.IsVisible)stop.Cancel();
+            }
+            input.IsVisibleChanged+=OnVisibility;
+            bar.IsEnabled=input.IsEnabled=run.IsEnabled=false;
             try
             {
-                using var speech=new SpeechRecognizer(new Windows.Globalization.Language("zh-TW"));
-                speech.Timeouts.InitialSilenceTimeout=TimeSpan.FromSeconds(8);
-                var compiled=await speech.CompileConstraintsAsync();
-                if(compiled.Status!=SpeechRecognitionResultStatus.Success)throw new InvalidOperationException();
-                info.Text="請說出停車需求…";
-                var response=await speech.RecognizeAsync();
-                if(response.Status!=SpeechRecognitionResultStatus.Success)throw new InvalidOperationException();
-                if(Here())input.Text=response.Text;
+                var text=await Dictate(info,stop.Token);
+                if(Here() && !string.IsNullOrWhiteSpace(text))input.Text=text;
             }
-            catch{info.Text="語音辨識未完成。請檢查 Windows 中文語音與麥克風授權，也可在輸入框按 Win + H。";input.Focus();}
-            finally{bar.IsEnabled=true;}
+            finally
+            {
+                input.IsVisibleChanged-=OnVisibility;
+                bar.IsEnabled=input.IsEnabled=run.IsEnabled=true;
+                if(Here())input.Focus();
+            }
         });
         Control("清除對話",(_,_)=>{conversation=null;utterance="";Concierge(this,e);});
         Control("模型管理",(_,_)=>Desk0(this,e));

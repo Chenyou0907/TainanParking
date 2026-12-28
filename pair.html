@@ -19,6 +19,16 @@ button:disabled{opacity:.4}a{color:#86ecd0}a.walk{display:block;padding:12px 0}
 </style>
 <h1>智慧停車連動</h1>
 <p id="state" role="status">正在連線…</p>
+<article id="manual" hidden>
+<h2>輸入一次性配對碼</h2>
+<p>在電腦的「手機連動」按「產生一次性配對碼」，或用手機相機重新掃碼。</p>
+<form id="pair">
+<input id="pairCode" aria-label="8 位數配對碼" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{8}" placeholder="8 位數配對碼" required>
+<button id="join" type="submit">配對</button>
+</form>
+<small>僅在可信任的私人網路使用。請勿分享配對碼。</small>
+</article>
+<noscript>請用 Safari 或 Chrome 開啟，並允許 JavaScript。</noscript>
 <main hidden id="content">
 <article>
 <h2 id="lot"></h2>
@@ -52,8 +62,8 @@ button:disabled{opacity:.4}a{color:#86ecd0}a.walk{display:block;padding:12px 0}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const key=location.hash.slice(1);
-history.replaceState(null,'',location.pathname);
+let key=/^#[0-9a-f]{64}$/i.test(location.hash)?location.hash.slice(1):'';
+try{history.replaceState(null,'',location.pathname)}catch{}
 let info,until,audio,alerted,working=false;
 let source='parked',spot=null,zoom=16,dx=0,dy=0,drag=null,enabled=false;
 const map=$('map');
@@ -98,12 +108,36 @@ map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag=[e.clientX-dx,e.cl
 map.onpointermove=e=>{if(!drag)return;dx=e.clientX-drag[0];dy=e.clientY-drag[1];draw()};
 map.onpointercancel=map.onpointerup=()=>drag=null;
 window.addEventListener('resize',draw);
-async function api(path,body){
- const r=await fetch('/'+path,{headers:{Authorization:'Bearer '+key},method:body?'POST':'GET',
- body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error(r.status===409?'車位已有照片、編輯中或計時已結束':'連線失敗或配對已結束');
- return r.json();
+function needCode(message){
+ key='';info=null;$('content').hidden=true;$('manual').hidden=false;
+ $('state').textContent=message;
 }
+async function api(path,body){
+ const pairing=path==='pair',controller=new AbortController();
+ const limit=setTimeout(()=>controller.abort(),8000);
+ try{
+  const r=await fetch('/'+path,{headers:pairing?{'X-Pair-Code':$('pairCode').value}:{Authorization:'Bearer '+key},
+   method:pairing||body?'POST':'GET',body,cache:'no-store',redirect:'error',signal:controller.signal});
+  if(r.status===401){
+   const msg=pairing?'配對碼錯誤或失效，請在電腦重新產生。':'配對已失效，請重新掃碼或輸入配對碼。';
+   needCode(msg);throw Error(msg);
+  }
+  if(!r.ok)throw Error(r.status===409?'車位已有照片、編輯中或計時已結束':'連動已停止或無法使用，請確認電腦的連動狀態。');
+  return await r.json();
+ }catch(e){
+  if(e.name==='AbortError'||e.name==='TypeError')throw Error('無法連到電腦，請檢查 Wi-Fi、區域網路權限與電腦連動狀態。');
+  throw e;
+ }finally{clearTimeout(limit)}
+}
+$('pair').onsubmit=async e=>{
+ e.preventDefault();$('join').disabled=true;
+ try{
+  const result=await api('pair');
+  key=result.token;$('manual').hidden=true;
+  await sync();
+ }catch(e){$('state').textContent=e.message}
+ finally{$('pairCode').value='';$('join').disabled=false}
+};
 function showItems(){
  const box=$('items');box.replaceChildren();
  for(const s of info.sites.filter(s=>$('find').value?s.name.includes($('find').value):s.star)){
@@ -144,7 +178,7 @@ $('photo').onchange=async()=>{
  $('photo').value='';
 };
 async function sync(){
- if(working)return;working=true;
+ if(working||!key)return;working=true;
  try{
   const data=await api('state');if(info?.trip!==data.trip)$('result').textContent='';
   info=data;until=performance.now()+data.seconds*1000;
@@ -156,8 +190,9 @@ async function sync(){
    const li=document.createElement('li');li.textContent=line;$('tour').append(li);
   }
   $('content').hidden=false;tick();showItems();displaySpot();
- }catch(e){$('state').textContent=e.message+'，請重新掃碼';$('content').hidden=true;info=null}
+ }catch(e){$('state').textContent=e.message;$('content').hidden=true;info=null}
  finally{working=false}
 }
-sync();setInterval(tick,500);setInterval(sync,10000);
+if(key)sync();else needCode('已連到電腦，尚未配對。');
+setInterval(tick,500);setInterval(sync,10000);
 </script></html>

@@ -1,5 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using System.Net;
+using System.Net.NetworkInformation;
+using VoiceState=Windows.Security.Authorization.AppCapabilityAccess.AppCapabilityAccessStatus;
 
 namespace Parking;
 
@@ -206,15 +209,74 @@ internal static class Verification
         Check(AreaScore.Monday(new DateTime(2027,1,3))==new DateTime(2026,12,28),"跨年週報界線");
         Check(LinkSession.Local(System.Net.IPAddress.Parse("192.168.1.9")) &&
             !LinkSession.Local(System.Net.IPAddress.Parse("203.0.113.1")),"連動僅限私人或本機 IPv4");
+        int prompts=0,requests=0,probes=0,help=0;
+        Task<bool> VoiceTest(VoiceState? status,bool yes,VoiceState result=VoiceState.Allowed)=>
+            VoiceAccess.Check(status,()=>{prompts++;return yes;},
+                ()=>{requests++;return Task.FromResult(result);},
+                ()=>{probes++;return Task.CompletedTask;},h=>{if(h==VoiceHelp.Microphone)help++;});
+        Check(!await VoiceTest(VoiceState.Allowed,false) && prompts==1 && probes==0 && requests==0,"語音拒絕後不接觸裝置");
+        Check(!await VoiceTest(VoiceState.DeniedByUser,true) && !await VoiceTest(VoiceState.DeniedBySystem,true)
+            && help==2 && prompts==1 && requests==0 && probes==0,"使用者或系統禁止時只詢問是否開啟設定");
+        Check(!await VoiceTest(VoiceState.UserPromptRequired,false) && requests==0,"不同意時不要求 Windows 授權");
+        Check(!await VoiceTest(VoiceState.UserPromptRequired,true,VoiceState.DeniedByUser) &&
+            requests==1 && probes==0 && help==2,"Windows 拒絕後停止且不重複詢問");
+        Check(await VoiceTest(VoiceState.UserPromptRequired,true) && requests==2 && probes==0,"模擬同意後系統授權");
+        Check(await VoiceTest(VoiceState.Allowed,true) && requests==2 && probes==0,"允許時不重複要求系統授權");
+        Check(!await VoiceTest(null,false) && probes==0 && await VoiceTest(VoiceState.NotDeclaredByApp,true)
+            && probes==1,"桌面版權限狀態不明時先徵求同意");
+        Check(VoiceHelp.Failure(new UnauthorizedAccessException())==VoiceHelp.Microphone &&
+            VoiceHelp.Failure(new Exception{HResult=unchecked((int)0x80045509)})==VoiceHelp.Online &&
+            VoiceHelp.Failure(new Exception{HResult=unchecked((int)0x8004503A)})==VoiceHelp.Language &&
+            VoiceHelp.Failure(new Exception{HResult=unchecked((int)0xC00DABE0)})==VoiceHelp.Device,
+            "麥克風、線上語音、語言套件與裝置分流");
+        Check(VoiceHelp.Failure(Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus.TimeoutExceeded).Settings==null &&
+            VoiceHelp.Failure(Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus.NetworkFailure).Settings==null,
+            "逾時或網路異常不誤判為權限問題");
+        Check(VoiceHelp.Failure(Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus.TopicLanguageNotSupported)==VoiceHelp.Language,
+            "語系不支援時引導檢查語音套件");
+        Check(PairNetwork.IsVirtual(NetworkInterfaceType.Ethernet,"ZeroTier Virtual Port") &&
+            PairNetwork.IsVirtual(NetworkInterfaceType.Tunnel,"tunnel") &&
+            !PairNetwork.IsVirtual(NetworkInterfaceType.Wireless80211,"Wi-Fi"),"區分虛擬網卡與 Wi-Fi");
+        var home=new PairNetwork("家用網路",IPAddress.Parse("10.0.1.20"),false,true,true);
+        var vpn=new PairNetwork("VPN",IPAddress.Parse("10.0.2.20"),true,true,true);
+        var other=home with{Name="其他網路",Address=IPAddress.Parse("192.168.8.9"),Preferred=false};
+        Check(PairNetwork.Sort([vpn,other,home,home,home with{Address=IPAddress.Loopback},
+            home with{Address=IPAddress.Parse("169.254.100.2")},home with{Address=IPAddress.Parse("203.0.113.9")}])
+            .SequenceEqual([home,other,vpn]),"一般網路優先、保留 10 開頭區網、排除無效位址並去重");
+        var shortCode=new PairCode();
+        shortCode.Issue(now,now.AddHours(2));
+        Check(shortCode.Current(now)?.Length==8 && shortCode.Current(now.AddMinutes(5))==null,"配對碼五分鐘到期");
+        shortCode.Issue(now,now.AddSeconds(15));
+        Check(shortCode.Current(now.AddSeconds(15))==null,"配對碼最晚隨連動到期");
+        shortCode.Issue(now,now.AddHours(2));
+        string originalCode=shortCode.Current(now)!;
+        string wrong=originalCode=="00000000"?"00000001":"00000000";
+        Check(Enumerable.Range(0,5).All(_=>!shortCode.Redeem(wrong,now)) && !shortCode.Redeem(originalCode,now),"輸錯五次即停用配對碼");
         var session=new LinkSession();
         try
         {
             await session.Start(System.Net.IPAddress.Loopback,(_,_)=>Task.FromResult<object?>(new{ok=true}));
             using var http=new System.Net.Http.HttpClient();
+            Check(session.Status.StartsWith("等待手機") && (await http.GetStringAsync(session.Address+"/")).Contains("一次性配對碼")
+                && session.Status.Contains("等待配對"),"首頁和配對完成狀態分開");
             var denied=await http.GetAsync(session.Address+"/state");
             Check((int)denied.StatusCode==401,"未配對不能讀手機資料");
-            http.DefaultRequestHeaders.Authorization=new("Bearer",new Uri(session.Url).Fragment[1..]);
-            Check((await http.GetStringAsync(session.Address+"/state")).Contains("true"),"配對後可同步");
+            async Task<System.Net.Http.HttpResponseMessage> Exchange(string code)
+            {
+                using var request=new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post,session.Address+"/pair");
+                request.Headers.Add("X-Pair-Code",code);
+                return await http.SendAsync(request);
+            }
+            Check((await Exchange("00000000")).StatusCode==HttpStatusCode.Unauthorized,"無配對碼時拒絕交換");
+            session.Code.Issue(DateTime.UtcNow,session.Expires);
+            string pin=session.Code.Current(DateTime.UtcNow)!;
+            using var response=await Exchange(pin);
+            using var token=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            string key=token.RootElement.GetProperty("token").GetString()!;
+            Check(key==new Uri(session.Url).Fragment[1..] && (await Exchange(pin)).StatusCode==HttpStatusCode.Unauthorized,
+                "手動配對與 QR 同一工作階段且配對碼限用一次");
+            http.DefaultRequestHeaders.Authorization=new("Bearer",key);
+            Check((await http.GetStringAsync(session.Address+"/state")).Contains("true") && session.Status.StartsWith("已同步"),"配對後可同步");
         }
         finally {await session.End();}
         var atNoon=new DateTime(2026,12,23,12,0,0);

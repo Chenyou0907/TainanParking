@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v6.0.1](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.1)　語音授權與手機配對
+
+語音輸入先徵求同意，權限不足時可前往 Windows 設定。手機連動優先列出一般區網，分開顯示開啟網頁與同步狀態，支援一次性配對碼。
+
 ## [v6.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.0)　個人首頁與情境模擬
 
 自訂首頁、快速開啟地圖與助理，檢查縣市資料品質，以隔離情境模擬突發變化。

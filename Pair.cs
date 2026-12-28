@@ -25,6 +25,20 @@ internal sealed class LinkSession
     }
     internal readonly DateTime Expires=DateTime.UtcNow.AddHours(2);
     readonly string secret=Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    internal readonly PairCode Code=new();
+    long lastSync;
+    int opened;
+    internal string Status
+    {
+        get
+        {
+            long stamp=Interlocked.Read(ref lastSync);
+            if(stamp==0)return Volatile.Read(ref opened)==0?"等待手機開啟網頁":"網頁已開啟，等待配對";
+            var latest=new DateTime(stamp,DateTimeKind.Utc);
+            return (DateTime.UtcNow-latest<TimeSpan.FromSeconds(30)?"已同步":"同步暫停，請回到手機網頁")+
+                $"　{latest.AddHours(8):HH:mm:ss}";
+        }
+    }
     WebApplication? host;
     public string Address=>host!.Urls.Single();
     public string Url=>Address+"/#"+secret;
@@ -49,7 +63,20 @@ internal sealed class LinkSession
             if(DateTime.UtcNow>=Expires || r.Host.Value!=$"{address}:{ctx.Connection.LocalPort}" ||
                 ctx.Connection.RemoteIpAddress is not IPAddress ip || !Local(ip))
             {res.StatusCode=403;return;}
-            if(r.Path=="/" && r.Method=="GET"){res.ContentType="text/html; charset=utf-8";await res.WriteAsync(page);return;}
+            if(r.Path=="/" && r.Method=="GET")
+            {
+                Volatile.Write(ref opened,1);
+                res.ContentType="text/html; charset=utf-8";await res.WriteAsync(page);return;
+            }
+            if(r.Path=="/pair" && r.Method=="POST")
+            {
+                // A custom header also prevents cross-origin form submissions.
+                var pin=r.Headers["X-Pair-Code"].ToString();
+                if(pin.Length!=8 || !pin.All(char.IsAsciiDigit) || !Code.Redeem(pin,DateTime.UtcNow))
+                {res.StatusCode=401;return;}
+                await res.WriteAsJsonAsync(new{token=secret});
+                return;
+            }
             if(r.Headers.Authorization.ToString()!="Bearer "+secret){res.StatusCode=401;return;}
             string path=r.Path.Value??"";
             if(!(path=="/state" && r.Method=="GET" || r.Method=="POST" && (path=="/star" || path.StartsWith("/photo/"))))
@@ -61,6 +88,7 @@ internal sealed class LinkSession
                 var result=await action(path,stream.ToArray());
                 if(result==null){res.StatusCode=409;return;}
                 await res.WriteAsJsonAsync(result);
+                if(path=="/state")Interlocked.Exchange(ref lastSync,DateTime.UtcNow.Ticks);
             }
             catch{if(!res.HasStarted)res.StatusCode=400;}
         });
@@ -119,10 +147,19 @@ public partial class MainWindow
         try
         {
             await session.Start(ip,(path,data)=>Dispatcher.InvokeAsync(()=>pair==session?PhoneCommand(path,data):null).Task);
-            if(!ready){await session.End();return;}
+            if(!ready || !Sheet.IsVisible || SheetTitle.Text!="手機連動"){await session.End();return;}
             pair=session;PairView(this,new RoutedEventArgs());
         }
-        catch{await session.End();Tell("無法開啟連動，請檢查所選網路與權限");}
+        catch(Exception ex)
+        {
+            if(pair==session)pair=null;
+            await session.End();
+            if(ready && Sheet.IsVisible && SheetTitle.Text=="手機連動")
+            {
+                PairView(this,new RoutedEventArgs());
+                Line($"無法在 {ip} 開啟連動（0x{ex.HResult:X8}）。請確認網路仍連線，再重新偵測。",true);
+            }
+        }
         finally{pairing=false;}
     }
     async Task StopPair()
@@ -140,24 +177,66 @@ public partial class MainWindow
         OpenSheet("手機連動");
         if(pair==null)
         {
-            Line("手機與電腦請使用同一個可信任的私人網路。",true);
-            Line("使用區網 HTTP，沒有傳輸加密。請勿在公共網路使用。配對者可讀取本次行程、場站座標、停車資訊與收藏，變更收藏及加入一張車位照片。");
-            Line("選擇電腦使用的私人 IPv4 位址後才會啟動。兩小時後自動停止，也可隨時關閉。");
-            var ips=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
-                .SelectMany(n=>n.GetIPProperties().UnicastAddresses.Select(u=>u.Address))
-                .Where(a=>LinkSession.Local(a) && !IPAddress.IsLoopback(a)).Distinct().ToArray();
-            if(ips.Length==0)Line("沒有可用的私人區域網路。請先連線到可信任的 Wi-Fi。");
-            foreach(var ip in ips)ActionButton("開啟連動　"+ip,async (_,_)=>await ConnectPhone(ip));
+            Line("手機請連上與電腦同一台路由器的 Wi-Fi",true);
+            Line("電腦可接網路線。請避開訪客 Wi-Fi。若 Windows 詢問防火牆權限，只在可信任的私人網路允許。");
+            Line("區網 HTTP 未加密。配對者可讀取行程、場站座標與停車資訊，查看或變更收藏、上傳車位照片。連動兩小時後停止。");
+            PairNetwork[] networks=[];
+            try{networks=PairNetwork.Available();}
+            catch(NetworkInformationException){Line("無法取得網卡資訊，請重新偵測。");}
+            var lan=networks.Where(n=>!n.Virtual).ToArray();
+            if(lan.Length==0)Line("找不到一般區網位址。請確認 Wi-Fi 或乙太網路已連線，再重新偵測。",true);
+            foreach(var n in lan)
+            {
+                bool recommended=n==lan[0] && (n.Preferred || n.Gateway || lan.Length==1);
+                var button=ActionButton((recommended?"開啟連動（建議）":"開啟連動")+"　"+n.Address+"　"+n.Name,
+                    async (_,_)=>await ConnectPhone(n.Address));
+                if(recommended)button.Style=(Style)FindResource("Primary");
+            }
+            ActionButton("重新偵測網路",(_,_)=>PairView(this,e));
+            if(networks.Any(n=>n.Virtual))
+                ActionButton("其他網路（VPN／虛擬網卡）",(sender,_)=>{
+                    ((Button)sender).Visibility=Visibility.Collapsed;
+                    Line("只有手機也加入相同虛擬網路才能使用。一般 Wi-Fi 請選上方區網位址。");
+                    foreach(var n in networks.Where(n=>n.Virtual))
+                        ActionButton(n.Address+"　"+n.Name,async (_,_)=>await ConnectPhone(n.Address));
+                });
             return;
         }
-        Line($"用手機相機掃碼　·　有效至 {pair.Expires.AddHours(8):MM/dd HH:mm} 臺北時間",true);
+        var session=pair;
+        var status=Line(session.Status,true);
+        Line("用手機相機掃碼，選 Safari 或 Chrome 開啟。請允許瀏覽器存取區域網路。");
         using var gen=new QRCodeGenerator();
-        using var data=gen.CreateQrCode(pair.Url,QRCodeGenerator.ECCLevel.M);
+        using var data=gen.CreateQrCode(session.Url,QRCodeGenerator.ECCLevel.M);
         using var code=new PngByteQRCode(data);
         using var stream=new MemoryStream(code.GetGraphic(6));
         var img=new BitmapImage();img.BeginInit();img.CacheOption=BitmapCacheOption.OnLoad;img.StreamSource=stream;img.EndInit();
-        SheetBody.Children.Add(new Image{Source=img,Height=218});
-        Line("請勿轉傳。手機請保持網頁開啟，點選開啟提示音。關閉此面板仍保持連線。");
-        ActionButton("停止連動",async (_,_)=>await StopPair());
+        var row=new DockPanel{Margin=new(0,8,0,8)};
+        var qr=new Image{Source=img,Width=220,Height=220,Margin=new(0,0,20,0)};
+        System.Windows.Media.RenderOptions.SetBitmapScalingMode(qr,System.Windows.Media.BitmapScalingMode.NearestNeighbor);
+        row.Children.Add(qr);
+        var manual=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+        row.Children.Add(manual);SheetBody.Children.Add(row);
+        manual.Children.Add(new TextBlock{Text="掃碼失敗時，在手機瀏覽器輸入",TextWrapping=TextWrapping.Wrap});
+        manual.Children.Add(new TextBlock{Text=session.Address,FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new(0,6,0,6)});
+        var issue=new Button{Content="產生一次性配對碼",HorizontalAlignment=HorizontalAlignment.Left,Margin=new(0,8,0,6)};
+        manual.Children.Add(issue);
+        var pin=new TextBlock{FontSize=22,FontWeight=FontWeights.Bold};
+        pin.SetResourceReference(TextBlock.ForegroundProperty,"Mint");
+        manual.Children.Add(pin);
+        manual.Children.Add(new TextBlock{Text="配對碼限用一次，最長 5 分鐘，輸錯 5 次失效。",TextWrapping=TextWrapping.Wrap});
+        void RefreshStatus()
+        {
+            status.Text=session.Status;
+            pin.Text=session.Code.Current(DateTime.UtcNow)??"";
+            issue.Content=pin.Text.Length==0?"產生一次性配對碼":"更換配對碼";
+        }
+        issue.Click+=(_,_)=>{session.Code.Issue(DateTime.UtcNow,session.Expires);RefreshStatus();};
+        RefreshStatus();
+        void Update(object? sender,EventArgs args)=>RefreshStatus();
+        clock.Tick+=Update;
+        status.Unloaded+=(_,_)=>clock.Tick-=Update;
+        Line("若仍在等待手機開啟網頁，請確認手機與電腦在同一區網、沒有使用訪客 Wi-Fi，且 Windows 防火牆允許此程式通過私人網路。");
+        Line($"請勿轉傳。關閉面板仍會連動，至 {session.Expires.AddHours(8):MM/dd HH:mm} 臺北時間停止。");
+        ActionButton("停止連動並重選網路",async (_,_)=>await StopPair());
     }
 }
