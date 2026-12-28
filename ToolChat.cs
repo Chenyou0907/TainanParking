@@ -51,6 +51,7 @@ public partial class MainWindow
         var remember=new CheckBox{Content="記住本機最近 12 組對話（含地點，未加密）",Margin=new(0,8,0,0),IsChecked=db.Value("chatSave")==1};
         remember.Click+=(_,_)=>Safely(s=>s.Put("chatSave",remember.IsChecked==true?"1":"0"));
         var history=ToolChat.Read(db.Setting("chatTurns"));
+        string lastQuestion="";
         var mode=new ComboBox{ItemsSource=RequestPlan.Labels,SelectedIndex=Math.Clamp(db.Value("chatMode"),0,3)};
         var title=Line("輸入地名或「附近」，可追加停留時間、預算及偏好。",true);
         var input=new TextBox{Text="附近，停兩小時，空位最多",MaxLength=165,FontSize=16};
@@ -84,7 +85,7 @@ public partial class MainWindow
             }
             try
             {
-                var plan=RequestPlan.Converse(raw.StartsWith("附近")?"選取點"+raw[2..]:raw,chatPlan,Lot.Now);
+                var plan=RequestPlan.Converse(raw.StartsWith("附近")?"選取點"+(raw.Length>2?"，"+raw[2..]:""):raw,chatPlan,Lot.Now);
                 if(plan.WalkMinutes!=null||plan.Places.Length>1){Emit("有步行上限或多站需求，請用下方「交給 AI 管家」查路網。");return;}
                 title.Text="正在比對地點與偏好…";
                 var key=plan.Places[0];
@@ -116,14 +117,14 @@ public partial class MainWindow
                     history.Add(new(raw,answer.ToString()));history=history.TakeLast(12).ToList();
                     Safely(s=>s.Put("chatTurns",JsonSerializer.Serialize(history)));
                 }
-                input.Clear();input.ToolTip="可追問「最便宜」或「取消預算」";
+                lastQuestion=raw;input.Clear();input.ToolTip="可追問「最便宜」或「取消預算」";
             }
             catch{Emit("無法解析，請試「附近，停兩小時，預算一百元」。");}
             finally{tools.IsEnabled=input.IsEnabled=true;title.Text="可追問「最便宜」「最近的」或「空位最多」。";}
         });
         Add("歷史",(_,_)=>ShowLog());
         Add("清除紀錄",(_,_)=>{history.Clear();log.Children.Clear();chatPlan=null;chatAnchor=null;Safely(s=>s.Put("chatTurns","[]"));});
-        Add("交給 AI 管家",(_,_)=>{CloseSheet(this,e);Concierge(this,e);if(SheetBody.Children.OfType<TextBox>().FirstOrDefault() is TextBox ask)ask.Text=input.Text;});
+        Add("交給 AI 管家",(_,_)=>{CloseSheet(this,e);Concierge(this,e);if(SheetBody.Children.OfType<TextBox>().FirstOrDefault() is TextBox ask)ask.Text=string.IsNullOrWhiteSpace(input.Text)?lastQuestion:input.Text;});
         SheetBody.Children.Add(remember);
         Line("只比對已載入的車種和區域，距離為直線，費用未計個人折抵。"+(ModelDesk.Choice==4?"已啟用外部 API，按送出將傳送文字。":"文字在本機處理。"));
     });

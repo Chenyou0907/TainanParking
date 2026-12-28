@@ -47,7 +47,7 @@ public partial class MainWindow
     DateTime lastWet;
     void LoadAgenda(Store s)
     {
-        try{agenda=AgendaEvent.Read(s.Setting("agenda"));wetAlerts=s.Value("rainAlert")==1;agendaReady=true;}
+        try{agenda=AgendaEvent.Read(s.Setting("agenda"));if(agenda.Any(x=>x==null||string.IsNullOrWhiteSpace(x.Title)||!Guid.TryParseExact(x.Id,"N",out _)||x.When.Year<2000))return;wetAlerts=s.Value("rainAlert")==1;agendaReady=true;}
         catch{agendaReady=false;}
     }
     void CheckAgenda(DateTime now)

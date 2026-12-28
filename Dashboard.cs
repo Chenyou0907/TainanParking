@@ -134,7 +134,7 @@ public partial class MainWindow
         Insights.Visibility=Show(stats);
         SiteCard.Visibility=Show(!stats && !wide);
         MapTools.Visibility=Show(map);
-        Metrics.Visibility=Show(!map);
+        Metrics.Visibility=Show(!map);LayoutHome();
         Settings.Visibility=Show(settings);
         TripPanel.Visibility=Show(trips);
         PlanPanel.Visibility=Show(plan);

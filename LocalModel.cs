@@ -12,13 +12,14 @@ internal static class LocalModel
     internal const string Model="Qwen3-0.6B-Q8_0.gguf";
     const string Engine="llama-b13640-bin-win-cpu-x64.zip";
     const string EngineHash="6aad6b50c5d6e7dccefb16147de87d717b2c43ae310d36d0c967af5b518c9cf6";
-    const string ModelHash="9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031";
+
     static readonly string local=Path.Combine(Store.Folder,"AI-b13640");
     static readonly string portable=Path.Combine(AppContext.BaseDirectory,"AI-b13640");
     static readonly SemaphoreSlim gate=new(1,1);
     static string Root(int c,bool gpu)
     {
-        if(c==1&&!gpu&&File.Exists(Path.Combine(portable,Model))&&File.Exists(Tool(portable)))return portable;
+        var alongside=c==1&&!gpu?portable:portable+"-"+c+(gpu?"-vk":"-cpu");
+        if(File.Exists(Path.Combine(alongside,ModelDesk.Choices[c-1].FileName))&&File.Exists(Tool(alongside)))return alongside;
         return c==1&&!gpu?local:local+"-"+c+(gpu?"-vk":"-cpu");
     }
     static string Tool(string dir)=>Path.Combine(dir,"engine","llama-completion.exe");
@@ -60,7 +61,7 @@ internal static class LocalModel
                         if(pct!=previous){previous=pct;status.Report($"{name}　{pct}%");}
                     }
                 }
-                if(!await Matches(path,expected))throw new InvalidDataException("下載驗證失敗");
+                if(new FileInfo(path).Length!=length||!await Matches(path,expected))throw new InvalidDataException("下載驗證失敗");
                 return path;
             }
             string zip=gpu?await Download("https://github.com/ggml-org/llama.cpp/releases/download/b13640/llama-b13640-bin-win-vulkan-x64.zip","vk.zip","0ff553d37a61fd652bc60baabbc88cf7b6a4160efe4919c1171841877406eb8b",31158123)

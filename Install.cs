@@ -173,7 +173,7 @@ public partial class MainWindow
         }
         Option("安裝目前正式版",Releases.Current);
         Option("取得最新正式版",null);
-        var older=new HashSet<Version>{new(5,8,0),new(5,7,0),new(5,6,0),new(5,5,0),new(5,4,0),new(5,3,0),new(5,2,0),new(5,1,0),new(5,0,0),new(4,9,0),new(4,8,0),new(4,7,0),new(4,6,0),new(4,5,0),new(4,4,0),new(4,3,0),new(4,2,0),new(4,1,0),new(4,0,0),new(3,5,0),new(2,6,0),new(2,0,0)};
+        var older=new HashSet<Version>{new(5,9,0),new(5,8,0),new(5,7,0),new(5,6,0),new(5,5,0),new(5,4,0),new(5,3,0),new(5,2,0),new(5,1,0),new(5,0,0),new(4,9,0),new(4,8,0),new(4,7,0),new(4,6,0),new(4,5,0),new(4,4,0),new(4,3,0),new(4,2,0),new(4,1,0),new(4,0,0),new(3,5,0),new(2,6,0),new(2,0,0)};
         if(Directory.Exists(Distribution.Root))
         foreach(var path in Directory.EnumerateDirectories(Distribution.Root))
             if(Releases.ParseTag(Path.GetFileName(path)) is Version v && v>=new Version(1,8,0))older.Add(v);

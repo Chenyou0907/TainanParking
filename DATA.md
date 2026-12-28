@@ -59,3 +59,11 @@ TDX 容量也可比對靜態 Spaces 陣列中唯一同車種的筆數，已用�
 ## v5.6.0　旅遊與周邊服務
 
 點選「搜尋周邊」才將中心點座標、半徑和分類送到 [Overpass API](https://overpass-api.de/)，使用 OpenStreetMap 的 tourism、amenity 與 opening_hours 標籤。最多取 200 筆再依直線距離篩選，可能缺漏。© OpenStreetMap contributors，ODbL 1.0。
+
+## v5.1.0 至 v6.0.0　模型、行程與資料品質
+
+- 本機分類可使用 Qwen 官方 GGUF [0.6B](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF)、[4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) 或 [8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF)，搭配 [llama.cpp b13640](https://github.com/ggml-org/llama.cpp/releases/tag/b13640) Windows x64 CPU 或 Vulkan 引擎。版本、位元組數與 SHA-256 詳見 ModelDesk.cs 與 LocalModel.cs。發布包沒有內附模型、API 金鑰或個人資料庫。
+- 出發規劃使用 Nominatim、OSRM 及手填分鐘。車庫尺寸、場站限制、能源單價、通行費、轉乘費與提醒時間由使用者輸入。降水取自 [Open-Meteo](https://open-meteo.com/)，採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+- 手機地圖採 [OpenStreetMap](https://www.openstreetmap.org/copyright) 圖磚，標記停車場或電腦目前選取的場站。配對網頁只在點擊開啟底圖後載入圖磚。步行導航交由 Google 地圖。
+- 回測及排行依本機觀測，報告示範的 14 天人工資料僅供介面及計算測試。情境模擬以甲、乙、丙三個虛構場站試算，主程式的即時統計不採用這些數據。
+- 資料品質頁顯示這次載入範圍的各縣市資料集、連線狀態、有效比例與最新一筆回報時間。連線成功只表示取得資料，最新一筆有效也不能代表其餘場站。

@@ -35,7 +35,7 @@ public partial class MainWindow
     void ToggleSidebar(object sender,RoutedEventArgs e)
     {
         folded=!folded;
-        double end=folded?0:158;
+        double end=folded?0:166;
         var from=Sidebar.ActualWidth;
         Sidebar.Width=end;
         Sidebar.IsEnabled=!folded;

@@ -86,15 +86,16 @@ public partial class MainWindow
         foreach(var (label,field) in new (string,Control)[]{("相容 Chat Completions 的完整 HTTPS 網址",url),("模型識別碼",model),("API 金鑰（選用，記憶體暫存）",key)})
         {remote.Children.Add(new TextBlock{Text=label,Margin=new(0,6,0,4)});remote.Children.Add(field);}
         var status=Line("");
-        var install=ActionButton("下載並套用",async (_,_)=>{
+        var install=ActionButton("下載並套用",async (sender,_)=>{
             int choice=select.SelectedIndex;
             if(choice==4&&(!ModelDesk.Allowed(url.Text.Trim())||string.IsNullOrWhiteSpace(model.Text))){status.Text="請輸入 HTTPS 網址與模型識別碼。";return;}
-            var trigger=SheetBody.Children.OfType<Button>().First();select.IsEnabled=gpu.IsEnabled=trigger.IsEnabled=false;
+            var trigger=(Button)sender;select.IsEnabled=gpu.IsEnabled=trigger.IsEnabled=false;
             try
             {
                 bool useGpu=gpu.IsChecked==true&&choice is >=1 and <=3;
                 if(choice is >=1 and <=3&&!LocalModel.Ready(choice,useGpu))
                     await LocalModel.Install(new Progress<string>(s=>status.Text=s),choice,useGpu);
+                if(!Here(status))return;
                 ModelDesk.Choice=choice;ModelDesk.Vulkan=useGpu;
                 ModelDesk.Endpoint=choice==4?url.Text.Trim():"";ModelDesk.Key=choice==4?key.Password:"";ModelDesk.RemoteModel=choice==4?model.Text.Trim():"";
                 key.Clear();
@@ -109,6 +110,7 @@ public partial class MainWindow
             int i=select.SelectedIndex;
             remote.Visibility=Show(i==4);gpu.Visibility=Show(i is >=1 and <=3);
             bool download=i is >=1 and <=3&&!LocalModel.Ready(i,gpu.IsChecked==true);
+            install.IsEnabled=!Showcase.Enabled||i==0;
             install.Content=download?"下載並套用":"套用設定";
             status.Text=i switch{0=>"由 C# 解析時間、地點及偏好。",4=>"按分析會將輸入文字及金鑰送至指定服務，可能產生費用。",_=>download?"需下載選定模型或引擎。模型檔另加約 28 至 32 MB 引擎。":"已安裝，可直接套用。"};
         }

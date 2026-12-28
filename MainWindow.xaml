@@ -123,13 +123,13 @@
  </Window.Resources>
  <Grid>
   <Grid.ColumnDefinitions><ColumnDefinition Name="NavWidth" Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-  <Border Name="Sidebar" Width="158" ClipToBounds="True" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+  <Border Name="Sidebar" Width="166" ClipToBounds="True" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,17,0,12">
      <Border Background="{DynamicResource Brand}" Width="35" Height="35" CornerRadius="11">
       <TextBlock Text="P" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Foreground="#092D32" HorizontalAlignment="Center"/>
      </Border>
-     <TextBlock Text="智慧交通" FontSize="17" FontWeight="Bold" Margin="9,0,0,0"/>
+     <TextBlock Text="智慧停車" FontSize="17" FontWeight="Bold" Margin="9,0,0,0"/>
     </StackPanel>
     <Button Name="V8" Click="Module8" Content="搜尋　Ctrl+K" DockPanel.Dock="Top" Margin="10,0,10,7" Padding="5,10" Style="{StaticResource Primary}" ToolTip="搜尋地點與交通服務"/>
     <Button Name="NationHome" DockPanel.Dock="Top" Content="全臺總覽" Click="GoNation" Foreground="{DynamicResource Mint}" Background="{DynamicResource Select}" Margin="10,0,10,6" Padding="10,8"/>
@@ -150,38 +150,14 @@
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="車位地圖"/></StackPanel>
       </RadioButton>
-      <Button Name="S0" Click="Desk0" Style="{StaticResource RailAction}" Tag="&#xE950;" Content="模型管理"/>
-      <Button Name="S1" Click="Desk1" Style="{StaticResource RailAction}" Tag="&#xE8BD;" Content="停車對話"/>
-      <Button Name="S2" Click="Desk2" Style="{StaticResource RailAction}" Tag="&#xE916;" Content="出發時間"/>
-      <Button Name="S3" Click="Desk3" Style="{StaticResource RailAction}" Tag="&#xE804;" Content="個人車庫"/>
-      <Button Name="S4" Click="Desk4" Style="{StaticResource RailAction}" Tag="&#xE8C7;" Content="交通成本"/>
-      <Button Name="S5" Click="Desk5" Style="{StaticResource RailAction}" Tag="&#xE707;" Content="旅遊周邊"/>
-      <Button Name="S6" Click="Desk6" Style="{StaticResource RailAction}" Tag="&#xE9D2;" Content="歷史排行"/>
-      <Button Name="S7" Click="Desk7" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機尋車"/>
-      <Button Name="S8" Click="Desk8" Style="{StaticResource RailAction}" Tag="&#xE787;" Content="出行提醒"/>
-      <Button Name="Butler" Click="Concierge" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="AI 停車管家"/>
-      <Button Name="V7" Click="Module7" Style="{StaticResource RailAction}" Tag="&#xE77B;" Content="我的通勤"/>
-      <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="出行服務"/>
-      <Button Name="V1" Click="Module1" Style="{StaticResource RailAction}" Tag="&#xE81C;" Content="路線與路速"/>
-      <Button Name="V2" Click="Module2" Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="路況與活動"/>
-      <Button Name="V4" Click="Module4" Style="{StaticResource RailAction}" Tag="&#xE7C1;" Content="大眾運輸"/>
-      <Button Name="V5" Click="Module5" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="電動車補能"/>
-      <Button Name="Transfer" Click="TransferSheet" Style="{StaticResource RailAction}" Tag="&#xE806;" Content="周邊轉乘"/>
-      <Button Name="TourButton" Click="TourView" Style="{StaticResource RailAction}" Tag="&#xE707;" Content="多站行程"/>
-      <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="停車決策"/>
-      <Button Name="V3" Click="Module3" Style="{StaticResource RailAction}" Tag="&#xE8C7;" Content="省錢助手"/>
-      <Button Name="V6" Click="Module6" Style="{StaticResource RailAction}" Tag="&#xE9D9;" Content="預測與備案"/>
-      <RadioButton x:Name="PlanTab" Checked="TabChanged" Tag="推薦試算">
-       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
-        <TextBlock Text="推薦試算"/></StackPanel>
-      </RadioButton>
       <RadioButton x:Name="ChartTab" Checked="TabChanged" Tag="趨勢分析">
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="趨勢分析"/></StackPanel>
       </RadioButton>
-      <Button Name="ArrivalButton" Click="ArrivalView" Style="{StaticResource RailAction}" Tag="&#xE823;" Content="抵達預測"/>
-      <Button Name="Pressure" Click="ShowPressure" Style="{StaticResource RailAction}" Tag="&#xE9D2;" Content="全臺壓力圖"/>
-      <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="個人與資料"/>
+      <RadioButton x:Name="PlanTab" Checked="TabChanged" Tag="推薦試算">
+       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
+        <TextBlock Text="推薦試算"/></StackPanel>
+      </RadioButton>
       <RadioButton x:Name="StarsTab" Checked="TabChanged" Tag="我的收藏">
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="我的收藏"/></StackPanel>
@@ -190,22 +166,64 @@
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="停車紀錄"/></StackPanel>
       </RadioButton>
+      <Expander Header="行程與通勤" Margin="8,3" Padding="2,4" FontWeight="SemiBold" Foreground="{DynamicResource Ink}">
+       <StackPanel>
+      <Button Name="S2" Click="Desk2" Style="{StaticResource RailAction}" Tag="&#xE916;" Content="出發時間"/>
+      <Button Name="S8" Click="Desk8" Style="{StaticResource RailAction}" Tag="&#xE787;" Content="出行提醒"/>
+      <Button Name="V7" Click="Module7" Style="{StaticResource RailAction}" Tag="&#xE77B;" Content="我的通勤"/>
+      <Button Name="V1" Click="Module1" Style="{StaticResource RailAction}" Tag="&#xE81C;" Content="路線與路速"/>
+      <Button Name="V2" Click="Module2" Style="{StaticResource RailAction}" Tag="&#xE7BA;" Content="路況與活動"/>
+      <Button Name="S5" Click="Desk5" Style="{StaticResource RailAction}" Tag="&#xE707;" Content="旅遊周邊"/>
+      <Button Name="TourButton" Click="TourView" Style="{StaticResource RailAction}" Tag="&#xE707;" Content="多站行程"/>
+       </StackPanel>
+      </Expander>
+      <Expander Header="車輛與費用" Margin="8,3" Padding="2,4" FontWeight="SemiBold" Foreground="{DynamicResource Ink}">
+       <StackPanel>
+      <Button Name="S3" Click="Desk3" Style="{StaticResource RailAction}" Tag="&#xE804;" Content="個人車庫"/>
+      <Button Name="S4" Click="Desk4" Style="{StaticResource RailAction}" Tag="&#xE8C7;" Content="交通成本"/>
+      <Button Name="V3" Click="Module3" Style="{StaticResource RailAction}" Tag="&#xE8C7;" Content="省錢助手"/>
+      <Button Name="V5" Click="Module5" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="電動車補能"/>
+      <Button Name="V6" Click="Module6" Style="{StaticResource RailAction}" Tag="&#xE9D9;" Content="預測與備案"/>
+      <Button Name="ArrivalButton" Click="ArrivalView" Style="{StaticResource RailAction}" Tag="&#xE823;" Content="抵達預測"/>
+       </StackPanel>
+      </Expander>
+      <Expander Header="交通與轉乘" Margin="8,3" Padding="2,4" FontWeight="SemiBold" Foreground="{DynamicResource Ink}">
+       <StackPanel>
+      <Button Name="V4" Click="Module4" Style="{StaticResource RailAction}" Tag="&#xE7C1;" Content="大眾運輸"/>
+      <Button Name="Transfer" Click="TransferSheet" Style="{StaticResource RailAction}" Tag="&#xE806;" Content="周邊轉乘"/>
+      <Button Name="S7" Click="Desk7" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機尋車"/>
       <Button Name="PairButton" Click="PairView" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機連動"/>
       <Button Name="CityButton" Click="OpenCity" Style="{StaticResource RailAction}" Tag="&#xE809;" Content="立體地圖"/>
+       </StackPanel>
+      </Expander>
+      <Expander Header="分析與來源" Margin="8,3" Padding="2,4" FontWeight="SemiBold" Foreground="{DynamicResource Ink}">
+       <StackPanel>
+      <Button Name="S6" Click="Desk6" Style="{StaticResource RailAction}" Tag="&#xE9D2;" Content="歷史排行"/>
+      <Button Name="Pressure" Click="ShowPressure" Style="{StaticResource RailAction}" Tag="&#xE9D2;" Content="全臺壓力圖"/>
       <Button Name="Hub" Click="OpenHub" Style="{StaticResource RailAction}" Tag="&#xE80A;" Content="城市數據"/>
       <Button Name="Across" Click="AcrossSheet" Style="{StaticResource RailAction}" Tag="&#xE721;" Content="停車場索引"/>
       <Button Name="Coverage" Click="AreaSheet" Style="{StaticResource RailAction}" Tag="&#xE909;" Content="縣市資料"/>
       <Button Name="V0" Click="Module0" Style="{StaticResource RailAction}" Tag="&#xE72E;" Content="資料與授權"/>
+       </StackPanel>
+      </Expander>
+      <Expander Header="AI 與對話" Margin="8,3" Padding="2,4" FontWeight="SemiBold" Foreground="{DynamicResource Ink}">
+       <StackPanel>
+      <Button Name="S1" Click="Desk1" Style="{StaticResource RailAction}" Tag="&#xE8BD;" Content="停車對話"/>
+      <Button Name="Butler" Click="Concierge" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="AI 停車管家"/>
+      <Button Name="S0" Click="Desk0" Style="{StaticResource RailAction}" Tag="&#xE950;" Content="模型管理"/>
+       </StackPanel>
+      </Expander>
       <RadioButton x:Name="SettingsTab" Checked="TabChanged" Tag="偏好設定">
        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,9,0"/>
         <TextBlock Text="偏好設定"/></StackPanel>
       </RadioButton>
+      <Button Click="ConfigureHome" Style="{StaticResource RailAction}" Tag="&#xE8B9;" Content="自訂首頁"/>
      </StackPanel>
     </ScrollViewer>
    </DockPanel>
   </Border>
   <Grid Grid.Column="1" Margin="18,10,18,6">
-   <Grid.RowDefinitions><RowDefinition Name="HeaderRow" Height="54"/><RowDefinition Height="103"/><RowDefinition/><RowDefinition Height="30"/></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Name="HeaderRow" Height="54"/><RowDefinition Name="InfoHeight" Height="103"/><RowDefinition/><RowDefinition Height="30"/></Grid.RowDefinitions>
    <DockPanel Name="MainBar">
     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
      <TextBlock Name="Countdown" FontSize="12" Margin="0,0,9,0" Foreground="{DynamicResource Muted}"/>
@@ -248,7 +266,7 @@
     </DockPanel>
    </DockPanel>
   </Border>
-  <Grid Grid.Row="1" Name="Metrics" Margin="0,7,0,13">
+  <Grid Grid.Row="1" Name="Metrics" Height="83" VerticalAlignment="Top" Margin="0,7,0,13">
    <Grid.ColumnDefinitions><ColumnDefinition Width="1.52*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
    <Border Name="UsagePanel" Background="#126356" CornerRadius="14" Margin="0,0,6,0" Padding="16,8">
     <StackPanel VerticalAlignment="Center">
@@ -307,6 +325,26 @@
     </StackPanel>
    </Border>
   </Grid>
+  <Grid Name="HomeTools" Grid.Row="1" Height="43" VerticalAlignment="Bottom" Margin="0,0,0,9">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="3.3*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions>
+   <Button Name="HomeSettings" Click="ConfigureHome" Content="自訂首頁" ToolTip="變更三個常用工具或收起數字卡" Padding="2,7" Foreground="{DynamicResource Mint}" Background="{DynamicResource Select}" Margin="0,1,3,1"/>
+   <Button Grid.Column="1" Name="HealthView" Click="StatusView" Content="資料品質" Padding="2,7" Margin="3,1" ToolTip="各縣市來源、回報延遲與有效率"/>
+   <UniformGrid Name="FavoritesBar" Grid.Column="2" Rows="1" Columns="3"/>
+   <Button Grid.Column="3" Name="S9" Click="Desk9" Content="情境模擬" Padding="2,7" Margin="3,1"/>
+   <Button Grid.Column="4" Name="WideStart" Click="FullScreenStart" Content="全螢幕地圖" Margin="3,1" Padding="2,7"/>
+   <Button Grid.Column="5" Name="HelperLaunch" Click="FloatAssistant" Style="{StaticResource Primary}" Margin="3,1,0,1" Padding="3,7" Content="AI 助理"/>
+  </Grid>
+  <Popup Name="HelperBubble" PlacementTarget="{Binding ElementName=HelperLaunch}" Placement="Bottom" PopupAnimation="Fade" AllowsTransparency="True" StaysOpen="False">
+   <Border Style="{StaticResource Panel}" Padding="14" Margin="2" BorderBrush="{DynamicResource Mint}">
+    <StackPanel Width="264">
+     <TextBlock Name="AssistantMode" Foreground="{DynamicResource Mint}" FontWeight="Bold" FontSize="16" Margin="4,0,0,8"/>
+     <TextBlock Name="AssistantFocus" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ink}" Margin="4,0,0,9"/>
+     <Button Name="FastChat" Content="問附近哪裡有位" Click="LaunchHelp" Style="{StaticResource Primary}" Margin="0,3"/>
+     <Button Name="FastRoute" Content="用 AI 管家規劃行程" Click="LaunchHelp" Margin="0,3"/>
+     <Button Name="FastModel" Content="選擇模型或規則" Click="LaunchHelp" Margin="0,3"/>
+    </StackPanel>
+   </Border>
+  </Popup>
   <Grid Grid.Row="2" Name="Explore">
    <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" Name="LeftWidth" MinWidth="464"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Name="ListCard" Style="{StaticResource Panel}">

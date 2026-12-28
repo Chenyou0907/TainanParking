@@ -225,6 +225,17 @@ internal static class Verification
         Check(revise.Budget==150 && revise.WalkMinutes==10 && revise.Arrive==dialog.Arrive && revise.Minutes==180,"續問沿用並修改條件");
         var cheap=RequestPlan.Converse("再便宜一點",revise,atNoon);
         Check(cheap.Mode==2 && cheap.Arrive==dialog.Arrive && RequestPlan.Converse("取消預算",cheap,atNoon).Budget==null,"續問省錢與取消預算");
+        if(args.Contains("--gpu-test"))
+        {
+            ModelDesk.Vulkan=true;
+            try
+            {
+                Check(await LocalModel.Intent("帶長輩不想走太多")==1,"Vulkan 就近");
+                Check(await LocalModel.Intent("我想減少開銷")==2,"Vulkan 省錢");
+                Check(await LocalModel.Intent("不要排隊喜歡好停的")==3,"Vulkan 空位");
+            }
+            finally{ModelDesk.Vulkan=false;}
+        }
         if(args.Contains("--model-test"))
         {
             Check(await LocalModel.Intent("帶長輩不想走太多")==1,"Qwen 就近意圖");
@@ -341,6 +352,10 @@ internal static class Verification
         Check(calendar.Contains("DTSTART:20270101T161500Z")&&calendar.Contains("BEGIN:VALARM"),"ICS 臺灣時間轉 UTC");
         Check(calendar.Split("\r\n").All(x=>System.Text.Encoding.UTF8.GetByteCount(x)<=75)&&calendar.Replace("\r\n ","").Contains("\\,\\n測試"),"ICS 中文換行及跳脫");
         Check(notification.Due(notification.When)&&!(notification with{Done=true}).Due(notification.When),"繳費補發與去重");
+        Check(Practice.Rank(Practice.Options,0,18).First().Name.StartsWith("乙")&&Practice.Rank(Practice.Options,1,18).All(x=>!x.Name.StartsWith("甲")),"雨天與滿位模擬");
+        Check(Practice.Rank(Practice.Options,2,18).Single().Name.StartsWith("丙")&&Practice.Rank(Practice.Options,3,1).All(x=>x.Total>1),"封路與超時模擬");
+        Check(Practice.Delay(null,now)=="無時間"&&Practice.Delay(now.AddMinutes(7),now)=="時間異常","延遲顯示及未來時間");
+        Check(Nation.Reason(new TimeoutException())=="連線逾時"&&Nation.Reason(new System.Net.Http.HttpRequestException(null,null,System.Net.HttpStatusCode.Unauthorized))=="HTTP 401","連線錯誤分類");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v6.0.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.0)　個人首頁與情境模擬
+
+自訂首頁、快速開啟地圖與助理，檢查縣市資料品質，以隔離情境模擬突發變化。
+
 ## [v5.9.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.9.0)　行事曆與出行提醒
 
 將行程匯出至行事曆，設定出發與繳費提醒，搭配降水提示。

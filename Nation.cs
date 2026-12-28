@@ -7,6 +7,13 @@ namespace Parking;
 
 internal record Nation(List<Lot> Rows,string[] Failed)
 {
+    public Dictionary<string,string> Problems {get;init;}=[];
+    public static string Reason(Exception ex)=>ex switch{
+        TimeoutException or OperationCanceledException=>"連線逾時",
+        System.Net.Http.HttpRequestException h when h.StatusCode!=null=>"HTTP "+(int)h.StatusCode,
+        System.Net.Http.HttpRequestException=>"網路或連線錯誤",
+        System.Text.Json.JsonException or System.Xml.XmlException=>"回應格式錯誤",
+        _=>"無法讀取資料"};
     internal const string All="全臺";
     static readonly Lazy<Dictionary<string,List<Lot>>> Local=new(()=>Taiwan.Cities.ToDictionary(c=>c,Taiwan.Points));
 
@@ -20,6 +27,7 @@ internal record Nation(List<Lot> Rows,string[] Failed)
     {
         read??=Taiwan.Load;
         var groups=previous.ToLookup(x=>x.Region);
+        var notes=new System.Collections.Concurrent.ConcurrentDictionary<string,string>();
         var tasks=Taiwan.Cities.Select(async city=>{
             if(!Taiwan.Online(city))return (city,rows:Local.Value[city],failed:false);
             try
@@ -27,7 +35,8 @@ internal record Nation(List<Lot> Rows,string[] Failed)
                 var rows=await Task.Run(()=>read(city)).WaitAsync(TimeSpan.FromSeconds(35));
                 if(rows.Count>0&&rows.All(l=>l.Region==city))return (city,rows,failed:false);
             }
-            catch(Exception) { }
+            catch(Exception ex) {notes[city]=Reason(ex);}
+            notes.TryAdd(city,"場站清單為空或區域不符");
             return (city,rows:groups.Contains(city)?groups[city].ToList():Local.Value[city],failed:true);
         }).ToArray();
         var complete=Task.WhenAll(tasks);
@@ -38,7 +47,7 @@ internal record Nation(List<Lot> Rows,string[] Failed)
             preview(Taiwan.Cities.SelectMany(c=>partial.TryGetValue(c,out var r)?r:groups[c]).ToList());
         }
         var parts=await complete;
-        return new(parts.SelectMany(x=>x.rows).ToList(),parts.Where(x=>x.failed).Select(x=>x.city).ToArray());
+        return new(parts.SelectMany(x=>x.rows).ToList(),parts.Where(x=>x.failed).Select(x=>x.city).ToArray()){Problems=new(notes)};
     }
     internal static List<Lot> Weave(List<Lot> input)
     {
@@ -113,7 +122,7 @@ public partial class MainWindow
         }
         foreach(var name in Taiwan.Cities)
         {
-            var b=new Button{Tag=name,Padding=new(3,7,3,7),Margin=new(2),HorizontalContentAlignment=HorizontalAlignment.Stretch};
+            var b=new Button{Tag=name,Padding=new(3,5,3,5),Margin=new(2),HorizontalContentAlignment=HorizontalAlignment.Stretch};
             b.Click+=(_,_)=>FilterCounty(name);
             CountyButtons.Children.Add(b);countyButtons.Add(name,b);
         }
@@ -133,7 +142,7 @@ public partial class MainWindow
                 int count=group.Count(),valid=group.Count(l=>l.Fresh(now));
                 var b=countyButtons[name];
                 var part=new DockPanel();
-                var number=new TextBlock{Text=$"{count:N0}",Margin=new(6,0,0,0),FontSize=12,HorizontalAlignment=HorizontalAlignment.Right};
+                var number=new TextBlock{Text=$"{count:N0}",Margin=new(3,0,0,0),FontSize=12,HorizontalAlignment=HorizontalAlignment.Right};
                 var caption=new TextBlock{Text=name,FontSize=13,Width=41};
                 if(valid>0){live++;caption.SetResourceReference(TextBlock.ForegroundProperty,"Mint");}
                 DockPanel.SetDock(number,Dock.Right);

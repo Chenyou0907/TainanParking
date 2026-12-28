@@ -215,7 +215,7 @@ public partial class MainWindow
         Grid.SetRowSpan(MapCard,wide?3:1);
         SiteCard.Visibility=Show(!wide);
         FullMap.Content=wide?"退出全螢幕  Esc":"全螢幕";
-        if(!wide)RenderPage();
+        if(!wide)RenderPage();else LayoutHome();
     }
     void ScreenKey(object sender,KeyEventArgs e)
     {

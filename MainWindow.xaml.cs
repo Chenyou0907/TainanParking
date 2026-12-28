@@ -79,7 +79,7 @@ public partial class MainWindow : Window
             }
             catch { StoreError(); }
             SetZones();
-            ready = true;
+            InitHome();ready = true;
             clock.Tick+=(_,_)=>Tick();
             clock.Start();
             Tick();
@@ -170,12 +170,12 @@ public partial class MainWindow : Window
                 });
                 if(!ready||request!=loadId)return;
                 fresh=batch.Rows;
-                failures=batch.Failed;
+                failures=batch.Failed;issues=batch.Problems;
             }
             else try {fresh=await Task.Run(()=>Taiwan.Load(area));}
-            catch(Exception) when(request==loadId && feed.Count==0 && Taiwan.Sources.ContainsKey(area))
+            catch(Exception problem) when(request==loadId && feed.Count==0 && Taiwan.Sources.ContainsKey(area))
             {
-                fallback=true;
+                issues[area]=Nation.Reason(problem);fallback=true;
                 fresh=Taiwan.Points(area);
             }
             if (!ready||request!=loadId) return;
@@ -191,6 +191,8 @@ public partial class MainWindow : Window
                 }
                 catch {Tell("無法讀取空位提醒設定");}
             }
+            if(!National&&!fallback)issues.Remove(area);
+            RecordStatus(area,National?failures:Array.Empty<string>(),!fallback);
             feed=fresh;
             ProjectType();
             if(City.IsVisible)AnimateCity();
@@ -212,12 +214,14 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             if(request!=loadId)return;
+            issues[area]=Nation.Reason(ex);RecordStatus(area,Array.Empty<string>(),false);
             Connection.SetResourceReference(TextBlock.ForegroundProperty,"Amber");
             Connection.Text = lots.Count == 0 ? "無法連線" : "更新失敗，顯示上次資料";
             Notify($"請稍後重新整理。{ex.Message}");
         }
         finally { if(request==loadId){ if(ready){nextRefresh=DateTime.UtcNow.AddMinutes(1);CountDown();timer.Start();} busy = false; RegionBox.IsEnabled=true; Refresh.IsEnabled = true; Skeleton.Visibility=Visibility.Collapsed; }}
         Display();
+        if(Sheet.IsVisible&&SheetTitle.Text=="資料來源與回報品質")StatusView(this,new RoutedEventArgs());
         if(hubStatus!=null && Sheet.IsVisible && SheetBody.Children.Contains(hubStatus))OpenHub(this,new RoutedEventArgs());
         if (alerts.Length > 0)
         {
