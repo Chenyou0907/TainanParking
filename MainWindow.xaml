@@ -156,6 +156,7 @@
       <Button Name="S3" Click="Desk3" Style="{StaticResource RailAction}" Tag="&#xE804;" Content="個人車庫"/>
       <Button Name="S4" Click="Desk4" Style="{StaticResource RailAction}" Tag="&#xE8C7;" Content="交通成本"/>
       <Button Name="S5" Click="Desk5" Style="{StaticResource RailAction}" Tag="&#xE707;" Content="旅遊周邊"/>
+      <Button Name="S6" Click="Desk6" Style="{StaticResource RailAction}" Tag="&#xE9D2;" Content="歷史排行"/>
       <Button Name="Butler" Click="Concierge" Style="{StaticResource RailAction}" Tag="&#xE945;" Content="AI 停車管家"/>
       <Button Name="V7" Click="Module7" Style="{StaticResource RailAction}" Tag="&#xE77B;" Content="我的通勤"/>
       <TextBlock Foreground="{DynamicResource Mint}" Margin="18,12,0,5" FontSize="12" FontWeight="Bold" Text="出行服務"/>

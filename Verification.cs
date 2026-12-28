@@ -332,6 +332,8 @@ internal static class Verification
         var testNearby=Geo.LeisureRows("""{"elements":[{"tags":{"amenity":"fuel","name":"測試"},"center":{"lat":23,"lon":120.2}},{"tags":{"amenity":"toilets","access":"private"},"lat":23,"lon":120.2}]}""",new Place("",23,120.2),1);
         Check(testNearby.Length==1&&testNearby[0].Category=="加油站","設施區域中心與私人設施排除");
         Check(Geo.LeisureRows("""{"elements":[{"tags":{"tourism":"museum"},"lat":24,"lon":121}]}""",new Place("",23,120.2),1).Length==0,"排除範圍外景點");
+        Check(TrendQuality.Quality([0,2,3,5]).Contains("50")&&TrendQuality.Quality([]).Contains("不足"),"回測比例與空樣本");
+        Check(Arrival.Profile(Enumerable.Range(0,7).SelectMany(d=>new[]{(now.Date.AddDays(-d),1),(now.Date.AddDays(-d).AddMinutes(10),0)}).ToList()).All(x=>x.Full==0.5),"平日週末滿位比");
         var demo=Directory.CreateTempSubdirectory("TainanDemo-").FullName;
         using(var isolated=new Store(demo))
         {

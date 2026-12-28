@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v5.7.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.7.0)　預測與歷史排行
+
+對照預估與實際回報、平假日與滿位排行，透過圖表查看各時段。
+
 ## [v5.6.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v5.6.0)　旅遊與周邊服務
 
 以目的地或停車場為中心搜尋景點、餐飲、住宿、廁所及加油站，接續查找車位。
