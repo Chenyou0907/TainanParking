@@ -191,8 +191,8 @@
        <StackPanel>
       <Button Name="V4" Click="Module4" Style="{StaticResource RailAction}" Tag="&#xE7C1;" Content="大眾運輸"/>
       <Button Name="Transfer" Click="TransferSheet" Style="{StaticResource RailAction}" Tag="&#xE806;" Content="周邊轉乘"/>
-      <Button Name="S7" Click="Desk7" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機尋車"/>
-      <Button Name="PairButton" Click="PairView" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機連動"/>
+      <Button Name="S7" Click="Desk7" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="手機外出" ToolTip="掃碼後可關電腦，使用手機導航、計時、尋車"/>
+      <Button Name="PairButton" Click="PairView" Style="{StaticResource RailAction}" Tag="&#xE8EA;" Content="區網同步" ToolTip="須保持電腦開機並連上同一個私人網路"/>
       <Button Name="CityButton" Click="OpenCity" Style="{StaticResource RailAction}" Tag="&#xE809;" Content="立體地圖"/>
        </StackPanel>
       </Expander>
@@ -497,7 +497,7 @@
        <WrapPanel Margin="-4,9,0,4">
         <Button Content="導航" Style="{StaticResource Primary}" x:Name="Navigate" Click="Directions" Padding="11,7" ToolTip="在 Google Maps 開啟行車路線"/>
         <Button DockPanel.Dock="Right" x:Name="Favorite" Click="ToggleStar" Padding="10,7"/>
-        <Button Name="Scan" Content="手機 QR" Click="ShowQr" Padding="10,7"/>
+        <Button Name="Scan" Content="外出 QR" Click="ShowQr" ToolTip="帶到手機，或直接開啟 Google 地圖" Padding="10,7"/>
         <Button Content="比價" Click="GoPlan" Padding="10,7"/>
         <Button Content="計時" Click="GoTrips" Padding="10,7"/>
         <Button Content="轉乘" Click="TransferSheet" Padding="10,7"/>

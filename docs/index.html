@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1827">
+<meta name="referrer" content="no-referrer">
+<meta name="app-version" content="TainanParking-6.1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>停車隨行</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./parking-192.png">
+<link rel="apple-touch-icon" href="./parking-192.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f7ff;--soft:#b2c5d8;--teal:#60e4c1;--line:#2b4056;--card:#142539}
+body{margin:0;background:#0b1827;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+main{width:min(100%,560px);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+header,.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{margin:0 2px 20px}h1,h2,h3,p{margin:0}
+h1{display:flex;gap:9px;align-items:center;font-size:21px}
+h1 span{font:900 23px/33px system-ui;text-align:center;width:33px;border-radius:10px;color:#0c2931;background:var(--teal)}
+h2{font-size:28px;line-height:1.35;margin:3px 0 7px;overflow-wrap:anywhere}
+h3{font-size:18px}p,small,#cache,label,summary{font-size:14px;color:var(--soft)}
+#cache{max-width:50%;text-align:right;font-size:13px}
+#cache.ready,#hint,.mint{color:var(--teal)}
+section{border-radius:19px;padding:18px;background:var(--card);border:1px solid var(--line);margin:0 0 14px}
+#place{position:relative;background:linear-gradient(105deg,#153644,#102b39);border-color:#245056;overflow:hidden}
+#place:before{position:absolute;content:"";right:-42px;top:-50px;opacity:.11;width:146px;height:159px;background:repeating-linear-gradient(90deg,#6eb8bd 0 27px,transparent 27px 32px),repeating-linear-gradient(0deg,#6eb8bd 0 19px,transparent 19px 25px);transform:rotate(26deg);pointer-events:none;mask-image:linear-gradient(90deg,transparent,black)}
+input,button,.btn{font:inherit;border:none;border-radius:12px;padding:12px;min-width:0;min-height:48px;width:100%}
+button,.btn{cursor:pointer;background:#26405a;color:var(--ink);font-weight:680;display:block;text-align:center;text-decoration:none;margin-top:13px}
+button:disabled{opacity:.55}button:active,.btn:active{filter:brightness(.85)}
+.action{background:var(--teal);color:#052e2d}
+button.danger{color:#ffb8ad;background:#37282f}
+input{background:#0f1e31;border:1px solid #36506a;color:white;font-size:16px;margin-top:5px}
+input::placeholder{color:#91a9c1}
+label{display:block;flex:1;min-width:0;margin-top:12px}
+label.btn{font-size:16px}label.file:focus-within{outline:2px solid white}
+.file input{position:absolute;width:1px;height:1px;min-height:1px;opacity:0}
+#slot{font-weight:720;color:var(--teal);font-size:22px;overflow-wrap:anywhere}
+#timer{font-size:clamp(32px,10.8vw,50px);font-weight:740;line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#hint{font-size:15px;font-weight:650;margin-top:6px}
+.note{margin-top:9px}
+#preview{max-height:320px;max-width:100%;display:block;margin:14px auto 0;border-radius:8px}
+#message:empty{display:none}#message{color:#ffda8c;font-size:15px;position:sticky;top:8px;background:#302b20;padding:12px;border:1px solid #705e35;z-index:2;border-radius:12px;margin-bottom:12px}
+#ending{border:1px solid #974b4b;border-radius:12px;padding:14px;margin:14px 0}
+footer{padding:0 5px}summary{padding:12px 0;cursor:pointer;color:var(--teal)}
+details p{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span>P</span>停車隨行</h1><div id="cache" role="status">一般網頁</div></header>
+<noscript>請使用可執行 JavaScript 的瀏覽器。</noscript>
+<div id="message" role="alert"></div>
+<section id="place">
+  <p id="state" class="mint">目的地</p>
+  <h2 id="name"></h2>
+  <p id="target"></p>
+  <div id="slot"></div>
+  <a class="btn action" id="route" target="_blank" rel="noopener noreferrer" hidden>開車導航</a>
+</section>
+<section id="before">
+  <h3>停好車再開始計時</h3>
+  <label id="custom" hidden>停車地點<input id="nickname" maxlength="40" placeholder="例如 市立圖書館地下停車場"></label>
+  <label>預計停幾分鐘<input id="minutes" type="number" inputmode="numeric" min="1" max="1440" value="180"></label>
+  <button id="start">我已停好車，開始計時</button>
+  <p class="note">停車後可記下樓層、車格與照片。使用同一個瀏覽器就能回來查看。</p>
+</section>
+<div id="active" hidden>
+  <section>
+    <div class="row"><h3 id="clockLabel">剩餘時間</h3><small id="arrival"></small></div>
+    <div id="timer"></div>
+    <p id="deadline"></p>
+    <a class="btn" id="calendar" download="parking.ics">加入行事曆提醒</a>
+    <p class="note">鎖定螢幕後網頁無法保證提醒。請匯入行事曆並確認通知設定。</p>
+  </section>
+  <section>
+    <div class="row"><h3>我的車位</h3><small id="saved" role="status"></small></div>
+    <div class="row">
+      <label>樓層<input id="floor" maxlength="12" placeholder="B1" autocomplete="off"></label>
+      <label>區域<input id="area" maxlength="12" placeholder="A" autocomplete="off"></label>
+      <label>車格<input id="bay" maxlength="12" placeholder="32" autocomplete="off"></label>
+    </div>
+    <label>附近標記<input id="memo" maxlength="80" placeholder="例如 靠近 2 號電梯"></label>
+    <img id="preview" hidden alt="已儲存的車位照片">
+    <div class="row">
+      <label class="btn file"><span id="photoLabel">加入車位照片</span><input id="photo" type="file" accept="image/*"></label>
+      <button id="remove" hidden>移除照片</button>
+    </div>
+    <button id="locate">記下手機目前位置</button>
+    <p class="note" id="accuracy">地下室可能無法定位，請優先記下車格。</p>
+    <button id="forget" hidden>改用停車場座標</button>
+  </section>
+  <button id="finish" class="danger">結束停車</button>
+  <div id="ending" hidden>
+    <h3>清除這次停車紀錄？</h3>
+    <p>本次計時、位置、車格和照片都會刪除。已匯入行事曆的提醒請自行移除。</p>
+    <div class="row"><button id="cancel">取消</button><button id="confirm" class="danger">確認清除</button></div>
+  </div>
+</div>
+<footer>
+<p id="hint">手機獨立使用，電腦可以關機。</p>
+<details><summary>資料保存與離線使用</summary>
+<p>請在安全停車後操作。只保存這次行程到本機瀏覽器，不會回傳到電腦。清除網站資料、使用無痕模式或更換瀏覽器可能讓紀錄消失。</p>
+<p>網頁版首次開啟需要網路。看到「離線可用」後可在同一瀏覽器離線重開計時與車格。按導航才會將目標座標交給 Google 地圖，路線查詢可能需要網路。</p>
+<p>如要放到主畫面，請先加入並開啟，再開始記錄。部分系統會將主畫面應用和瀏覽器分開儲存。</p>
+</details>
+<button id="clear">清除目的地</button>
+</footer>
+</main>
+<script src="./trip.js"></script>
+</body></html>

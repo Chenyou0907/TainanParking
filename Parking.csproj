@@ -6,13 +6,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>TainanParking</AssemblyName>
-    <Version>6.0.1</Version>
+    <Version>6.1.0</Version>
     <RootNamespace>Parking</RootNamespace>
     <ApplicationIcon>parking.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App"/>
     <EmbeddedResource Include="pair.html" LogicalName="Parking.Pair"/>
+    <EmbeddedResource Include="docs/index.html" LogicalName="Parking.Outing"/>
+    <EmbeddedResource Include="docs/trip.js" LogicalName="Parking.TripScript"/>
     <EmbeddedResource Include="TransitB.json" LogicalName="Parking.TransitB"/>
     <EmbeddedResource Include="TransitY.json" LogicalName="Parking.TransitY"/>
     <EmbeddedResource Include="TransitE.json" LogicalName="Parking.TransitE"/>

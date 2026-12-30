@@ -82,7 +82,7 @@ public partial class MainWindow
         {
             Line(title,true);Line(note);
             output.Add(title);output.Add(note);
-            if(site!=null)ActionButton("手機導航 QR",(_,_)=>QrFor(site));
+            if(site!=null)ActionButton("外出 QR",(_,_)=>QrFor(site));
         }
         string limit="預算、停留與步行限制逐站檢查。每站最多查 10 場路網，費用按同一入場基準估算。未計塞車、個人加分或未來空位。";
         Line(limit);output.Add(limit);itinerary=output.ToArray();

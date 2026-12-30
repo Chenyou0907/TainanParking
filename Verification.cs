@@ -409,6 +409,20 @@ internal static class Verification
         Check(Arrival.Profile(Enumerable.Range(0,7).SelectMany(d=>new[]{(now.Date.AddDays(-d),1),(now.Date.AddDays(-d).AddMinutes(10),0)}).ToList()).All(x=>x.Full==0.5),"平日週末滿位比");
         Check(PhoneSpot.Create("測試",23,120)?.Name=="測試"&&PhoneSpot.Create("測試",null,120)==null,"手機選點缺座標處理");
         Check(PhoneSpot.Create("不在範圍內",0,0)==null,"手機導航範圍");
+        var carry=new Uri(PhoneSpot.Link(first with{Name="測試 & #1+停車",Fee="私密",Address="住址",Lat=23.1234567}));
+        Check(carry.GetLeftPart(UriPartial.Path)==PhoneSpot.Home && carry.Scheme=="https" && carry.Query=="",
+            "外出網址使用固定 HTTPS 站點，請求不含停車場參數");
+        Check(Uri.UnescapeDataString(carry.Fragment)=="#v=1&lat=23.123457&lon=120.2&n=測試 & #1+停車" &&
+            carry.Fragment.Count(c=>c=='&')==3,"外出連結僅含場名與經緯度，特殊符號編碼");
+        Check(PhoneSpot.Link(null)==PhoneSpot.Home && Planner.QrImage(carry.AbsoluteUri).Take(4).SequenceEqual(new byte[]{137,80,78,71}),
+            "手機可單獨開啟，場站連結可產生圖檔");
+        bool refused=false;
+        try {PhoneSpot.Link(first with {Lat=0});}catch(ArgumentException){refused=true;}
+        Check(refused && PhoneSpot.Link(first with{Name=new string('中',100)}).Length<512,"拒絕無效座標並限制 QR 場名長度");
+        string mobileFile=PhoneSpot.Portable(first with{Name="A & B</script>"});
+        Check(!mobileFile.Contains("A & B") && !mobileFile.Contains("script src=") &&
+            mobileFile.Contains("n=A%20%26%20B%3C%2Fscript%3E") && mobileFile.Contains("script-src 'sha256-"),
+            "單檔手機版內嵌程式與目的地，特殊字元不能變成網頁標籤");
         var notification=new AgendaEvent(Guid.NewGuid().ToString("N"),new string('臺',38)+",\n測試",new DateTime(2027,1,2,0,15,0),true);
         var calendar=AgendaEvent.Calendar([notification],now);
         Check(calendar.Contains("DTSTART:20270101T161500Z")&&calendar.Contains("BEGIN:VALARM"),"ICS 臺灣時間轉 UTC");

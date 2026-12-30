@@ -2,6 +2,10 @@
 
 [最新正式版](https://github.com/Chenyou0907/TainanParking/releases/latest)　[所有版本](https://github.com/Chenyou0907/TainanParking/releases)
 
+## [v6.1.0](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.1.0)　手機外出與獨立計時
+
+「外出 QR」可直接開啟地圖導航。另存單檔網頁後，可在支援的手機瀏覽器計時、保存車格和照片、匯出行事曆並步行尋車。手機網頁可部署到 HTTPS 網站，首次載入後可快取離線。原有電腦配對功能改由「區網同步」進入。
+
 ## [v6.0.1](https://github.com/Chenyou0907/TainanParking/releases/tag/v6.0.1)　語音授權與手機配對
 
 語音輸入先徵求同意，權限不足時可前往 Windows 設定。手機連動優先列出一般區網，分開顯示開啟網頁與同步狀態，支援一次性配對碼。

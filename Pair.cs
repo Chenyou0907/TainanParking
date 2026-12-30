@@ -177,6 +177,8 @@ public partial class MainWindow
         OpenSheet("手機連動");
         if(pair==null)
         {
+            Line("這是區網同步。離開網路或關閉電腦後會中斷。");
+            ActionButton("改用手機外出，掃碼後可關電腦",Desk7);
             Line("手機請連上與電腦同一台路由器的 Wi-Fi",true);
             Line("電腦可接網路線。請避開訪客 Wi-Fi。若 Windows 詢問防火牆權限，只在可信任的私人網路允許。");
             Line("區網 HTTP 未加密。配對者可讀取行程、場站座標與停車資訊，查看或變更收藏、上傳車位照片。連動兩小時後停止。");

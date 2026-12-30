@@ -1,9 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using System.IO;
 
 namespace Parking;
 
@@ -197,22 +195,5 @@ public partial class MainWindow
     {
         if (current is not { Located:true } site) return;
         QrFor(site);
-    }
-    void QrFor(Lot site)
-    {
-        using var stream=new MemoryStream(Planner.Qr(site));
-        var bitmap=new BitmapImage();
-        bitmap.BeginInit();
-        bitmap.StreamSource=stream;
-        bitmap.CacheOption=BitmapCacheOption.OnLoad;
-        bitmap.EndInit();
-        var content=new StackPanel { Margin=new Thickness(20) };
-        content.Children.Add(new TextBlock { Text=site.Name, FontSize=17, FontWeight=FontWeights.Bold,
-            TextWrapping=TextWrapping.Wrap, MaxWidth=310, HorizontalAlignment=HorizontalAlignment.Center });
-        content.Children.Add(new Image { Source=bitmap, Width=bitmap.PixelWidth, Height=bitmap.PixelHeight, Margin=new(0,12,0,12) });
-        content.Children.Add(new TextBlock { Text="用手機相機掃描，開啟 Google Maps 行車路線", HorizontalAlignment=HorizontalAlignment.Center });
-        new Window { Title="手機導航", Owner=this, WindowStartupLocation=WindowStartupLocation.CenterOwner,
-            SizeToContent=SizeToContent.WidthAndHeight, ResizeMode=ResizeMode.NoResize,
-            Background=Background,Foreground=Foreground, Content=content }.ShowDialog();
     }
 }

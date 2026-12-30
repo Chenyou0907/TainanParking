@@ -192,7 +192,7 @@ public partial class MainWindow
                 if(plan.Rain && site.Name.Contains("地下"))best+=" · 推定地下";
                 var caption=Line($"{best}　·　市府 {site.TimeText} 更新　·　近 24 小時{sample}　·　{row.Score:0.0} 分");
                 caption.FontSize=12;
-                var nav=ActionButton("手機導航 QR",(_,_)=>QrFor(site));
+                var nav=ActionButton("外出 QR",(_,_)=>QrFor(site));
                 var bar=new WrapPanel{Orientation=Orientation.Horizontal};
                 SheetBody.Children.Remove(nav);bar.Children.Add(nav);
                 foreach(var place in places)

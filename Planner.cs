@@ -83,8 +83,13 @@ public static class Planner
     public static byte[] Qr(Lot lot)
     {
         if (!lot.Located) throw new ArgumentException("缺少座標");
+        return QrImage(lot.Route);
+    }
+
+    internal static byte[] QrImage(string url)
+    {
         using var gen=new QRCodeGenerator();
-        using var data=gen.CreateQrCode(lot.Route,QRCodeGenerator.ECCLevel.M);
+        using var data=gen.CreateQrCode(url,QRCodeGenerator.ECCLevel.M);
         using var qr=new PngByteQRCode(data);
         return qr.GetGraphic(6);
     }
